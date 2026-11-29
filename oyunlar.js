@@ -139,6 +139,72 @@ const categories = [
 `
       },
       {
+        name: "İkiz Kapılar",
+        file: "ikiz_kapilar.html",
+        desc: "Eş anlamlı sözcüğün kapısından geç, kaykayınla turbo yap! Akıllı tahtada 3 arkadaşınla aynı anda yarış, ikiz sözcük albümünü doldur, yeni pistler aç. 🛹",
+        sinif: "2. - 4. Sınıf — Eş anlamlı sözcükler (1–3 oyunculu, akıllı tahta)",
+        beceri: "Eş anlamlı sözcükler",
+        grades: [2, 3, 4],
+        eklenme: "2026-11-29",
+        thumbBg: "linear-gradient(180deg,#5EC8F8 0%,#E3F5FF 34%,#E6EBFF 35%,#E6EBFF 100%)",
+        customThumb: `
+<div class="ikiz-kapilar-thumb">
+<svg class="ikz-sahne" viewBox="0 0 240 150" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="ikzGok" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5EC8F8"/><stop offset="1" stop-color="#E3F5FF"/></linearGradient>
+    <linearGradient id="ikzYol" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8B7CF6"/><stop offset="1" stop-color="#6D5EE8"/></linearGradient>
+  </defs>
+  <!-- gökyüzü, güneş, bulut, zemin -->
+  <rect width="240" height="150" fill="url(#ikzGok)"/>
+  <rect y="52" width="240" height="98" fill="#E6EBFF"/>
+  <circle cx="206" cy="22" r="17" fill="#FFE27A" opacity=".3"/><circle cx="206" cy="22" r="11" fill="#FFE27A"/>
+  <g class="ikz-bulut" fill="#fff"><ellipse cx="36" cy="26" rx="16" ry="7"/><ellipse cx="46" cy="21" rx="10" ry="7"/><ellipse cx="174" cy="44" rx="12" ry="5"/></g>
+  <!-- gökkuşağı kenarlı yol -->
+  <path d="M108 52 H132 L236 150 H4 Z" fill="#00C9A7"/>
+  <path d="M108 52 H120 V150 H4 Z" fill="#FFD600"/>
+  <path d="M110 52 H130 L224 150 H16 Z" fill="url(#ikzYol)"/>
+  <line class="ikz-serit" x1="116" y1="52" x2="84" y2="150" stroke="#fff" stroke-opacity=".6" stroke-width="2.5"/>
+  <line class="ikz-serit" x1="124" y1="52" x2="156" y2="150" stroke="#fff" stroke-opacity=".6" stroke-width="2.5"/>
+  <!-- hız çizgileri (turbo) -->
+  <g class="ikz-hiz" stroke-linecap="round" stroke-width="2.2">
+    <line x1="64" y1="42" x2="26" y2="32" stroke="#fff"/><line x1="176" y1="42" x2="216" y2="30" stroke="#FF4D8D"/>
+    <line x1="52" y1="70" x2="12" y2="80" stroke="#4D9FFF"/><line x1="190" y1="70" x2="232" y2="82" stroke="#fff"/>
+    <line x1="92" y1="34" x2="76" y2="12" stroke="#fff"/><line x1="150" y1="34" x2="166" y2="10" stroke="#fff"/>
+  </g>
+  <!-- üç kapı: ortadaki (beyaz) doğru -->
+  <g font-family="Nunito, Segoe UI, sans-serif" font-weight="900" font-size="9" text-anchor="middle">
+    <g><path d="M51 112 V80 Q51 66 70 66 Q89 66 89 80 V112" stroke="#FF6B35" stroke-width="5" fill="rgba(255,107,53,.15)" stroke-linecap="round"/>
+      <rect x="53" y="76" width="34" height="13" rx="5" fill="#fff"/><text x="70" y="86" fill="#FF6B35">kalp</text></g>
+    <g class="ikz-orta"><path d="M101 112 V80 Q101 66 120 66 Q139 66 139 80 V112" stroke="#A855F7" stroke-width="5" fill="rgba(168,85,247,.18)" stroke-linecap="round"/>
+      <rect x="102" y="76" width="36" height="13" rx="5" fill="#fff"/><text x="120" y="86" fill="#A855F7">beyaz</text></g>
+    <g><path d="M151 112 V80 Q151 66 170 66 Q189 66 189 80 V112" stroke="#0EA5A0" stroke-width="5" fill="rgba(14,165,160,.15)" stroke-linecap="round"/>
+      <rect x="153" y="76" width="34" height="13" rx="5" fill="#fff"/><text x="170" y="86" fill="#0EA5A0">sene</text></g>
+  </g>
+  <!-- hedef sözcük balonu -->
+  <g class="ikz-balon" font-family="Nunito, Segoe UI, sans-serif" font-weight="900" text-anchor="middle">
+    <rect x="92" y="6" width="56" height="28" rx="10" fill="#fff"/><path d="M114 33 L120 40 L126 33 Z" fill="#fff"/>
+    <text x="120" y="15" font-size="6" fill="#8B8BB0">eş anlamlısı?</text><text x="120" y="29" font-size="13" fill="#2B2350">ak</text>
+  </g>
+  <!-- kapıdan geçiş dalgası -->
+  <ellipse class="ikz-dalga" cx="120" cy="94" rx="26" ry="16" fill="none" stroke="#FFF59D" stroke-width="3"/>
+  <!-- kaykaylı tilki -->
+  <g class="ikz-surucu">
+    <g class="ikz-ates"><path d="M108 139 Q106 148 110 155 Q114 148 112 139 Z" fill="#FF6B35"/><path d="M109 139 Q108 145 110 149 Q112 145 111 139 Z" fill="#FFE27A"/>
+      <path d="M128 139 Q126 148 130 155 Q134 148 132 139 Z" fill="#FF6B35"/><path d="M129 139 Q128 145 130 149 Q132 145 131 139 Z" fill="#FFE27A"/></g>
+    <path d="M130 124 Q144 122 141 108 Q138 117 128 119 Z" fill="#F97316"/>
+    <rect x="115" y="126" width="4" height="8" rx="2" fill="#C2410C"/><rect x="121" y="126" width="4" height="8" rx="2" fill="#C2410C"/>
+    <ellipse cx="120" cy="121" rx="10" ry="9" fill="#FB923C"/><ellipse cx="120" cy="123" rx="5.5" ry="5.5" fill="#FFF7ED"/>
+    <path d="M108 102 L112 87 L118 99 Z" fill="#FB923C"/><path d="M132 102 L128 87 L122 99 Z" fill="#FB923C"/>
+    <ellipse cx="120" cy="104" rx="12.5" ry="10.5" fill="#FB923C"/><ellipse cx="120" cy="108.5" rx="7" ry="5" fill="#fff"/>
+    <circle cx="115" cy="102.5" r="2" fill="#1F2937"/><circle cx="125" cy="102.5" r="2" fill="#1F2937"/>
+    <ellipse cx="120" cy="106.5" rx="2" ry="1.5" fill="#1F2937"/>
+    <rect x="98" y="133" width="44" height="7" rx="3.5" fill="#38BDF8"/><rect x="101" y="134.3" width="38" height="1.8" rx=".9" fill="#fff" opacity=".55"/>
+  </g>
+</svg>
+</div>
+`
+      },
+      {
         name: "Sözcük Müzesi",
         file: "sozcuk_muzesi.html",
         desc: "Sözcük kartlarını cümledeki anlamına göre gerçek, mecaz ya da terim anlam salonuna taşı!",
