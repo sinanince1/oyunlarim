@@ -2,8 +2,8 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<script>/* sinanince.com: oyun doğrudan açılırsa ana sayfanın oyun penceresinde açılır (tam ekran + kapat düğmeleri, oynanma sayacı, bulut kaydı). Tek başına açmak için adrese ?dogrudan=1 ekle. */(function(){try{var s=location.search;if(window.top===window&&/(^|\.)sinanince\.com$/.test(location.hostname)&&!location.hash&&(!s||/^\?sinif=[1-4]$/.test(s))){location.replace("/"+s+"#"+location.pathname.split("/").pop().replace(/\.html$/,""));}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/* sinanince.com: oyun doğrudan açılırsa ana sayfanın oyun penceresinde açılır (tam ekran + kapat düğmeleri, oynanma sayacı, bulut kaydı). Tek başına açmak için adrese ?dogrudan=1 ekle. */(function(){try{var s=location.search;if(window.top===window&&/(^|\.)sinanince\.com$/.test(location.hostname)&&!location.hash&&(!s||/^\?sinif=[1-4]$/.test(s))){location.replace("/"+s+"#"+location.pathname.split("/").pop().replace(/\.html$/,""));}}catch(e){}})();</script>
 <title>Okyanus Kâşifi</title>
 <style>
 /* =========================================================
@@ -312,7 +312,12 @@ img{user-select:none; -webkit-user-drag:none}
 .sergi-salon{flex:1; min-height:0; display:flex; align-items:center; gap:1vmin}
 .salon-ok{width:clamp(52px, 8vmin, 84px); height:clamp(52px, 8vmin, 84px); border-radius:50%; background:#fff; box-shadow:0 0 0 5px rgba(168,85,247,.55), 0 10px 22px rgba(0,0,0,.35); font-size:1.5em; color:#A855F7; flex:none}
 .salon-ok:disabled{opacity:.3}
-.salon-pencere{flex:1; min-width:0; height:100%; display:grid; grid-template-columns:repeat(var(--v,3), minmax(0,1fr)); align-items:end; gap:1.5vmin; padding-bottom:3vmin; touch-action:pan-y}
+.salon-pencere{flex:1; min-width:0; height:100%; overflow:hidden; position:relative; touch-action:pan-y; cursor:grab}
+.salon-pencere.suruklen{cursor:grabbing}
+/* Kayan şerit: her kaide pencerenin 1/v'si genişliğinde, kaydırma transform ile akıcı */
+.salon-ray{display:flex; height:100%; align-items:flex-end; transition:transform .55s cubic-bezier(.22,.85,.25,1); will-change:transform}
+.salon-ray.aninda{transition:none}
+.salon-ray>.kaide-yer, .salon-ray>.sergi-bos{flex:0 0 calc(100% / var(--v,3)); box-sizing:border-box; padding:0 .75vmin 3vmin}
 .kaide-yer{display:flex; flex-direction:column; align-items:center; cursor:pointer; animation:belir .35s both; position:relative; min-width:0}
 .kaide-yer .sub{width:92%; max-width:52vh; position:relative; z-index:2; margin-bottom:-6%; filter:drop-shadow(0 12px 10px rgba(0,0,0,.45)); animation:sallan 3.6s ease-in-out infinite}
 .kaide-yer:nth-child(2) .sub{animation-delay:-1.2s} .kaide-yer:nth-child(3) .sub{animation-delay:-2.4s}
@@ -1823,6 +1828,8 @@ const SERGI_HATA = {
 };
 const sergiHata = h => SERGI_HATA[h && h.hata] || SERGI_HATA.sunucu;
 const TEPKILER = ["❤️","🐟","🌊"];   // kalp, balık, dalga
+// Bir denizaltıya birden fazla emoji verilebilir; eski kayıtlarda tek sayı tutuluyordu
+const verdiklerim = id => { const v=K.sergi.tepkiler[id]; return Array.isArray(v) ? v : (v ? [v] : []); };
 const G_HARF = "A-Za-zÇĞİÖŞÜçğıöşüÂâÎîÛû";
 const sergiAd = s => { s=String(s||"").trim(); return new RegExp(`^[${G_HARF}]{2,12}$`).test(s) ? s.charAt(0).toLocaleUpperCase("tr")+s.slice(1).toLocaleLowerCase("tr") : null; };
 const sergiSinif = s => { const m=String(s||"").replace(/\s+/g,"").toLocaleUpperCase("tr").match(/^([1-8])[-\/.]?([A-ZÇĞİÖŞÜ])$/); return m ? `${m[1]}-${m[2]}` : null; };
@@ -1872,21 +1879,41 @@ async function sergiYukle(bastan){
 }
 function benimSlot(){ return {benim:true, id:K.sergi.id, sahip:K.sergi.sahip, sinif:K.sergi.sinif, ad:K.ad, veri:benimVerim(), t:[0,0,0,0]}; }
 function sergiCiz(){
-  $("#salon-sol").onclick=()=>{ Ses.tik(); salon.idx=Math.max(0, salon.idx-salonV()); salonCiz(); };
-  $("#salon-sag").onclick=()=>{ Ses.tik(); salon.idx+=salonV(); salonCiz(); if(salon.idx+salonV()*2>salon.liste.length+1 && salon.liste.length<salon.toplam) sergiYukle(false); };
-  const p=$("#salon-pencere"); let x0=null;
-  p.onpointerdown=e=>{ x0=e.clientX; }; p.onpointerup=e=>{ if(x0===null) return; const dx=e.clientX-x0; x0=null; if(Math.abs(dx)>50) (dx<0?$("#salon-sag"):$("#salon-sol")).click(); };
+  $("#salon-sol").onclick=()=>{ Ses.tik(); salonGit(salon.idx-1); };
+  $("#salon-sag").onclick=()=>{ Ses.tik(); salonGit(salon.idx+1); };
+  // Sürükleme: şerit parmağı takip eder, bırakınca en yakın denizaltıya yumuşakça oturur (hızlı fiske 1 adım)
+  const p=$("#salon-pencere"); let x0=null, t0=0, dx=0;
+  p.onpointerdown=e=>{ if(e.button>0) return; x0=e.clientX; t0=performance.now(); dx=0; salon.suruklendi=false; };
+  p.onpointermove=e=>{ if(x0===null) return; dx=e.clientX-x0; if(!salon.suruklendi && Math.abs(dx)>8){ salon.suruklendi=true; p.classList.add("suruklen"); try{ p.setPointerCapture(e.pointerId); }catch(_){} }
+    if(salon.suruklendi){ const r=$("#salon-ray"), w=p.clientWidth/salonV(), uc=(salon.idx===0&&dx>0)||(salon.idx>=salonSon()&&dx<0); r.classList.add("aninda"); r.style.transform=`translateX(${-salon.idx*w+(uc?dx*.35:dx)}px)`; } };
+  const birak=()=>{ if(x0===null) return; x0=null; p.classList.remove("suruklen"); if(!salon.suruklendi) return;
+    const w=p.clientWidth/salonV(), hiz=Math.abs(dx)/Math.max(1,performance.now()-t0); let adim=Math.round(-dx/w); if(!adim && (Math.abs(dx)>w*.18 || hiz>.45)) adim=dx<0?1:-1;
+    if(adim) Ses.tik(); salonGit(salon.idx+adim); setTimeout(()=>{ salon.suruklendi=false; },0); };
+  p.onpointerup=birak; p.onpointercancel=birak;
+  if(!salon.boyutDinle){ salon.boyutDinle=true; let z; window.addEventListener("resize", ()=>{ clearTimeout(z); z=setTimeout(()=>{ if(aktifSahne==="sergi") salonCiz(); },120); }); }
   sergiEsitle().finally(()=>sergiYukle(true));
+}
+function salonSon(){ return Math.max(0, salon.sayi - salonV()); }
+// Şeridi idx'e kaydırır; animasyonsuz istenirse (yeniden çizimde) anında konumlanır
+function salonKonum(anim){
+  const r=$("#salon-ray"); if(!r) return; const v=salonV();
+  if(!anim){ r.classList.add("aninda"); } else { r.classList.remove("aninda"); }
+  r.style.transform=`translateX(${-salon.idx*100/v}%)`;
+  if(!anim){ void r.offsetWidth; r.classList.remove("aninda"); }
+  $("#salon-sol").disabled=salon.idx===0; $("#salon-sag").disabled=salon.idx>=salonSon();
+}
+function salonGit(i){
+  salon.idx=Math.max(0, Math.min(salonSon(), i)); salonKonum(true);
+  if(salon.idx+salonV()*2>salon.liste.length && salon.liste.length<salon.toplam) sergiYukle(false);
 }
 function salonCiz(){
   const tum=[benimSlot(), ...salon.liste], v=salonV();
-  salon.idx=Math.min(salon.idx, Math.max(0, tum.length-1));
-  const parca=tum.slice(salon.idx, salon.idx+v);
+  const parca=tum;
   $("#salon-pencere").style.setProperty("--v", v);
   $("#sergi-sayi").textContent = salon.hata ? "Şu an çevrimdışı" : salon.yukleniyor && !salon.liste.length ? "Yükleniyor..." : `Sergide ${salon.toplam||0} denizaltı var`;
   let html=parca.map((s,i)=>{
     const t=s.t||[0,0,0,0];
-    return `<div class="kaide-yer ${s.gizli?"gizli-sergi":""}" data-i="${salon.idx+i}" style="animation-delay:${i*.08}s">
+    return `<div class="kaide-yer ${s.gizli?"gizli-sergi":""}" data-i="${i}" style="animation-delay:${Math.max(0,Math.min(v,i-salon.idx))*.08}s">
       ${s.benim?`<span class="rozet-benim">⭐ Senin denizaltın</span>`:""}
       <div class="sub">${denizaltiSVG(s.veri.sus)}</div>
       <div class="kaide"></div>
@@ -1896,13 +1923,17 @@ function salonCiz(){
         : `<div class="sergi-tepki"><span>🔍 ${s.veri.kesif}</span>${s.veri.rozet.length?`<span>🏅 ${s.veri.rozet.length}</span>`:""}${TEPKILER.map((e,j)=>t[j]?`<span>${e} ${t[j]}</span>`:"").join("")}${s.gizli?"<span>🙈</span>":""}</div>`}</div>
     </div>`;
   }).join("");
-  if(parca.length<v){
+  let bosVar=false;
+  if(parca.length<v || salon.yukleniyor && !salon.liste.length || salon.hata){
     const mesaj = salon.yukleniyor ? "🏮 Denizaltılar geliyor..." : salon.hata ? sergiHata(salon.hata) : !salon.liste.length ? "Sergide henüz başka denizaltı yok. İlk sergileyen sen ol!" : "";
-    if(mesaj) html+=`<div class="sergi-bos"><p style="font-weight:900; margin:0 0 .4em">${mesaj}</p>${salon.hata?`<button class="kucuk-dugme" id="sergi-tekrar">🔄 Tekrar dene</button>`:""}</div>`;
+    if(mesaj){ bosVar=true; html+=`<div class="sergi-bos"><p style="font-weight:900; margin:0 0 .4em">${mesaj}</p>${salon.hata?`<button class="kucuk-dugme" id="sergi-tekrar">🔄 Tekrar dene</button>`:""}</div>`; }
   }
-  $("#salon-pencere").innerHTML=html;
-  $("#salon-sol").disabled=salon.idx===0; $("#salon-sag").disabled=salon.idx+v>=tum.length;
-  $$("#salon-pencere .kaide-yer").forEach(el=>el.onclick=e=>{ Ses.tik(); const s=tum[+el.dataset.i]; (s.benim && !s.id) ? katilAc() : sergiDetay(s); });
+  salon.sayi=tum.length+(bosVar?1:0);
+  salon.idx=Math.min(salon.idx, salonSon());
+  $("#salon-pencere").style.setProperty("--v", v);
+  $("#salon-pencere").innerHTML=`<div class="salon-ray" id="salon-ray">${html}</div>`;
+  salonKonum(false);
+  $$("#salon-pencere .kaide-yer").forEach(el=>el.onclick=e=>{ if(salon.suruklendi) return; Ses.tik(); const s=tum[+el.dataset.i]; (s.benim && !s.id) ? katilAc() : sergiDetay(s); });
   const t=$("#sergi-tekrar"); if(t) t.onclick=e=>{ e.stopPropagation(); sergiYukle(true); };
 }
 function katilAc(){
@@ -1922,7 +1953,7 @@ async function katilGonder(){
   $("#katil-gonder").disabled=false;
 }
 function sergiDetay(s){
-  const v=s.veri, benim=s.benim, verdim=K.sergi.tepkiler[s.id];
+  const v=s.veri, benim=s.benim, verdim=verdiklerim(s.id);
   $("#sergi-ic").innerHTML=`<button class="kapat" data-kapat aria-label="Kapat">✕</button>
     <div style="width:min(340px,70vw); margin:0 auto">${denizaltiSVG(v.sus)}</div>
     <h2 style="margin:.1em 0">${kacis(s.ad)}</h2>
@@ -1933,14 +1964,17 @@ function sergiDetay(s){
     <div class="istat uc"><div>📖 ${v.okunan}<small>metin</small></div><div>⭐ ${v.yildiz}<small>yıldız</small></div><div>🤿 ${v.dalis}<small>dalış</small></div></div>
     <div class="rozetler">${CANLILAR.bolgeler.map(b=>`<span class="${v.rozet.includes(b.no)?"var":""}" title="${b.ad} bölgesinin bütün canlıları">🏅 ${b.ad}</span>`).join("")}</div>
     ${benim ? `<div class="dugme-sira"><button class="kucuk-dugme" id="sergi-duzenle">✏️ Bilgilerimi düzenle</button><button class="kucuk-dugme tehlike" id="sergi-kaldir">Sergiden kaldır</button></div>`
-      : `<div class="tepkiler">${TEPKILER.map((e,i)=>`<button class="tepki ${verdim===i+1?"secili":""}" data-e="${i+1}">${e}<b>${s.t[i]||0}</b></button>`).join("")}</div>`}
+      : `<div class="tepkiler">${TEPKILER.map((e,i)=>`<button class="tepki ${verdim.includes(i+1)?"secili":""}" data-e="${i+1}" aria-pressed="${verdim.includes(i+1)}">${e}<b>${s.t[i]||0}</b></button>`).join("")}</div>`}
     ${yoneticiSifre && !benim ? `<div class="yonetici-cubuk"><b>🔐 Yönetici</b>
       <div class="form-satir"><input class="ad-girdi" id="yon-sahip" value="${kacis(s.sahip)}" style="font-size:1em"><input class="ad-girdi" id="yon-sinif" value="${kacis(s.sinif)}" style="font-size:1em; margin-top:6px"><input class="ad-girdi" id="yon-ad" value="${kacis(s.ad)}" style="font-size:1em; margin-top:6px"></div>
       <div class="dugme-sira"><button class="kucuk-dugme" id="yon-kaydet">💾 Kaydet</button><button class="kucuk-dugme" id="yon-gizle">${s.gizli?"👀 Göster":"🙈 Gizle"}</button><button class="kucuk-dugme tehlike" id="yon-engelle">⛔ Engelle</button></div></div>` : ""}`;
   $("#sergi-ic [data-kapat]").onclick=()=>pencereKapat("perde-sergi");
   $$("#sergi-ic [data-e]").forEach(b=>b.onclick=async()=>{
     const e=+b.dataset.e; Ses.kabarcik();
-    try{ const j=await sergiIstek("/tepki",{veri:{id:s.id, e}}); K.sergi.tepkiler[s.id]=e; kaydet(); Object.assign(s, j.sergi); sergiDetay(s); }
+    try{ const j=await sergiIstek("/tepki",{veri:{id:s.id, e}});
+      // Yeni sunucu verdiğim emojilerin tam listesini döndürür; eski sunucu yalnızca son emojiyi
+      K.sergi.tepkiler[s.id]=Array.isArray(j.verdim) ? j.verdim : [...new Set([...verdiklerim(s.id), e])];
+      kaydet(); Object.assign(s, j.sergi); const i=salon.liste.findIndex(x=>x.id===s.id); if(i>=0) salon.liste[i]=s; sergiDetay(s); salonCiz(); }
     catch(h){ bildir(sergiHata(h)); }
   });
   if(benim){
