@@ -596,6 +596,34 @@
   80% { transform: translateY(0) scale(1); opacity: 0; } 92%,100% { transform: translateY(0) scale(1); opacity: 1; } }
 @keyframes ikzates { from { transform: scaleY(.75); } to { transform: scaleY(1.25); } }
 @media (prefers-reduced-motion: reduce) { .ikz-serit, .ikz-bulut, .ikz-balon, .ikz-orta, .ikz-hiz, .ikz-dalga, .ikz-surucu, .ikz-ates { animation: none; } }
+
+/* Soru Kuşları (soru_kuslari.html) — kuş uçup tele konar, "mı" asılır, nokta soru işaretine döner */
+.soru-kuslari-thumb { position: absolute; inset: 0; overflow: hidden; }
+.skq-sahne { width: 100%; height: 100%; display: block; }
+.skq-bulut { animation: skqbulut 10s ease-in-out infinite alternate; }
+.skq-ucan { animation: skqucan 4.2s cubic-bezier(.45,.05,.35,1) infinite; }
+.skq-ek { transform-box: fill-box; transform-origin: 50% 0; opacity: 0; animation: skqek 4.2s ease infinite; }
+.skq-nokta { animation: skqnokta 4.2s ease infinite; }
+.skq-soru { transform-box: fill-box; transform-origin: center; opacity: 0; animation: skqsoru 4.2s cubic-bezier(.3,1.6,.5,1) infinite; }
+.skq-halka { transform-box: fill-box; transform-origin: center; opacity: 0; animation: skqhalka 4.2s ease-out infinite; }
+.skq-bekle { animation: skqbekle 2.4s ease-in-out infinite; }
+.skq-b2 { animation-delay: .6s; }
+.skq-b3 { animation-delay: 1.2s; }
+@keyframes skqbulut { from { transform: translateX(0); } to { transform: translateX(16px); } }
+@keyframes skqucan { 0%,8% { transform: translate(110px,-70px) rotate(-8deg); opacity: 0; } 12% { opacity: 1; }
+  36% { transform: translate(0,-6px) rotate(4deg); } 42% { transform: translate(0,0) rotate(0); } 47% { transform: translate(0,-4px); }
+  52%,86% { transform: translate(0,0); opacity: 1; } 96%,100% { transform: translate(-120px,-70px) rotate(-10deg); opacity: 0; } }
+@keyframes skqek { 0%,42% { opacity: 0; transform: translateY(-10px) rotate(-10deg); } 50% { opacity: 1; transform: translateY(0) rotate(4deg); }
+  56%,90% { opacity: 1; transform: rotate(0); } 97%,100% { opacity: 0; } }
+@keyframes skqnokta { 0%,58% { opacity: 1; } 62%,94% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes skqsoru { 0%,58% { opacity: 0; transform: scale(.2) rotate(-40deg); } 66%,92% { opacity: 1; transform: scale(1) rotate(0); } 98%,100% { opacity: 0; } }
+@keyframes skqhalka { 0%,44% { opacity: 0; transform: scale(.3); } 48% { opacity: 1; } 60%,100% { opacity: 0; transform: scale(1.8); } }
+@keyframes skqbekle { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+@media (prefers-reduced-motion: reduce) {
+  .skq-bulut, .skq-ucan, .skq-ek, .skq-nokta, .skq-soru, .skq-halka, .skq-bekle { animation: none; }
+  .skq-ek { opacity: 1; } .skq-nokta { opacity: 0; } .skq-soru { opacity: 1; }
+}
+
 /* Zıpzıp Yarışı küçük resmi: kanguru 3'er zıplayarak "?" taşına ilerler */
 .zipzip-yarisi-thumb { position: absolute; inset: 0; overflow: hidden; }
 .zy-sahne { width: 100%; height: 100%; }

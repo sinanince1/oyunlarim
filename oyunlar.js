@@ -139,6 +139,83 @@ const categories = [
 `
       },
       {
+        name: "Soru Kuşları",
+        file: "soru_kuslari.html",
+        desc: "Doğru soru kuşunu (mı, mi, mu, mü) tele kondur, cümleyi soru cümlesine çevir! Sınıf için adım adım ders anlatımı, Yazım Dedektifi ve tüylerle süslenen Kuş Ağacı. 🐦",
+        sinif: "2. Sınıf — Soru eki (mı, mi, mu, mü)",
+        beceri: "Soru eki (mı, mi, mu, mü)",
+        grades: [2],
+        eklenme: "2026-12-01",
+        thumbBg: "linear-gradient(180deg,#9FD8FF 0%,#EAF7FF 75%,#8BD17C 100%)",
+        customThumb: `
+<div class="soru-kuslari-thumb">
+<svg class="skq-sahne" viewBox="0 0 240 150" xmlns="http://www.w3.org/2000/svg" font-family="Nunito, Segoe UI, sans-serif">
+  <defs><linearGradient id="skqGok" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9FD8FF"/><stop offset="1" stop-color="#EAF7FF"/></linearGradient></defs>
+  <rect width="240" height="150" fill="url(#skqGok)"/>
+  <circle cx="212" cy="22" r="15" fill="#FFE766" opacity=".35"/><circle cx="212" cy="22" r="10" fill="#FFD600"/>
+  <g class="skq-bulut" fill="#fff"><ellipse cx="40" cy="22" rx="15" ry="6"/><ellipse cx="49" cy="18" rx="9" ry="6"/><ellipse cx="150" cy="30" rx="11" ry="4.5"/></g>
+  <path d="M0 122 C40 108 80 118 120 114 C160 110 200 104 240 112 V150 H0 Z" fill="#CDEFD0"/>
+  <path d="M0 136 C60 126 120 140 180 130 C210 126 228 130 240 129 V150 H0 Z" fill="#8BD17C"/>
+  <g transform="translate(0 12)">
+  <!-- direkler ve tel -->
+  <rect x="6" y="50" width="5" height="100" rx="2" fill="#8A6A4F"/><rect x="229" y="50" width="5" height="100" rx="2" fill="#8A6A4F"/>
+  <line x1="0" y1="56" x2="240" y2="56" stroke="#3A3B52" stroke-width="1.8"/>
+  <!-- cümle kartları -->
+  <g class=""><rect x="36.4" y="54" width="3.2" height="8" rx="1" fill="#C99A6B"/>
+    <rect x="20" y="60" width="36" height="24" rx="5" fill="#fff" />
+    <text x="38.0" y="77" text-anchor="middle" font-size="15" font-weight="900" fill="#2B2D42">Kar</text></g>
+  <g class=""><rect x="86.4" y="54" width="3.2" height="8" rx="1" fill="#C99A6B"/>
+    <rect x="62" y="60" width="52" height="24" rx="5" fill="#fff" />
+    <text x="88.0" y="77" text-anchor="middle" font-size="15" font-weight="900" fill="#2B2D42">yağdı</text></g>
+  <g><rect x="146.4" y="54" width="3.2" height="8" rx="1" fill="#C99A6B"/>
+    <rect class="skq-yuva" x="120" y="60" width="30" height="24" rx="5" fill="rgba(255,255,255,.55)" stroke="#9AA3B5" stroke-width="1.6" stroke-dasharray="3 2.5"/>
+    <g class="skq-ek"><rect x="120" y="60" width="30" height="24" rx="5" fill="#fff" stroke="#FF6B35" stroke-width="1.8"/>
+      <text x="135" y="77" text-anchor="middle" font-size="15" font-weight="900" fill="#FF6B35">mı</text></g></g>
+  <g><rect x="155.4" y="54" width="3.2" height="8" rx="1" fill="#C99A6B"/><rect x="154" y="60" width="16" height="24" rx="5" fill="#fff"/>
+    <text class="skq-nokta" x="162" y="77" text-anchor="middle" font-size="15" font-weight="900" fill="#2B2D42">.</text>
+    <text class="skq-soru" x="162" y="78" text-anchor="middle" font-size="16" font-weight="900" fill="#FF6B35">?</text></g>
+  <!-- teldeki kardeşler -->
+  <g class="skq-bekle"><g transform="translate(186 56) scale(1)">
+    <ellipse cx="-9.5" cy="-9" rx="3.2" ry="6" fill="#C7366D" transform="rotate(20 -9.5 -9)"/><ellipse cx="9.5" cy="-9" rx="3.2" ry="6" fill="#C7366D" transform="rotate(-20 9.5 -9)"/>
+    <circle cx="0" cy="-11" r="10.5" fill="#FF4D8D"/><ellipse cx="0" cy="-6.5" rx="6.5" ry="4.8" fill="#fff"/>
+    <text x="0" y="-4.6" text-anchor="middle" font-size="5.6" font-weight="900" fill="#C7366D">mi</text>
+    <circle cx="-3.4" cy="-14" r="2.2" fill="#fff"/><circle cx="3.4" cy="-14" r="2.2" fill="#fff"/>
+    <circle cx="-3.1" cy="-13.8" r="1.25" fill="#2B2D42"/><circle cx="3.7" cy="-13.8" r="1.25" fill="#2B2D42"/>
+    <path d="M-1.8 -11.2 L1.8 -11.2 L0 -8.8 Z" fill="#FFD600"/>
+    <path d="M-2.5 -0.6 L-3 1.6 M2.5 -0.6 L3 1.6" stroke="#F08A00" stroke-width="1.3" stroke-linecap="round"/></g></g>
+  <g class="skq-bekle skq-b2"><g transform="translate(206 56) scale(1)">
+    <ellipse cx="-9.5" cy="-9" rx="3.2" ry="6" fill="#3A7BC6" transform="rotate(20 -9.5 -9)"/><ellipse cx="9.5" cy="-9" rx="3.2" ry="6" fill="#3A7BC6" transform="rotate(-20 9.5 -9)"/>
+    <circle cx="0" cy="-11" r="10.5" fill="#4D9FFF"/><ellipse cx="0" cy="-6.5" rx="6.5" ry="4.8" fill="#fff"/>
+    <text x="0" y="-4.6" text-anchor="middle" font-size="5.6" font-weight="900" fill="#3A7BC6">mu</text>
+    <circle cx="-3.4" cy="-14" r="2.2" fill="#fff"/><circle cx="3.4" cy="-14" r="2.2" fill="#fff"/>
+    <circle cx="-3.1" cy="-13.8" r="1.25" fill="#2B2D42"/><circle cx="3.7" cy="-13.8" r="1.25" fill="#2B2D42"/>
+    <path d="M-1.8 -11.2 L1.8 -11.2 L0 -8.8 Z" fill="#FFD600"/>
+    <path d="M-2.5 -0.6 L-3 1.6 M2.5 -0.6 L3 1.6" stroke="#F08A00" stroke-width="1.3" stroke-linecap="round"/></g></g>
+  <g class="skq-bekle skq-b3"><g transform="translate(224 56) scale(0.9)">
+    <ellipse cx="-9.5" cy="-9" rx="3.2" ry="6" fill="#8340C2" transform="rotate(20 -9.5 -9)"/><ellipse cx="9.5" cy="-9" rx="3.2" ry="6" fill="#8340C2" transform="rotate(-20 9.5 -9)"/>
+    <circle cx="0" cy="-11" r="10.5" fill="#A855F7"/><ellipse cx="0" cy="-6.5" rx="6.5" ry="4.8" fill="#fff"/>
+    <text x="0" y="-4.6" text-anchor="middle" font-size="5.6" font-weight="900" fill="#8340C2">mü</text>
+    <circle cx="-3.4" cy="-14" r="2.2" fill="#fff"/><circle cx="3.4" cy="-14" r="2.2" fill="#fff"/>
+    <circle cx="-3.1" cy="-13.8" r="1.25" fill="#2B2D42"/><circle cx="3.7" cy="-13.8" r="1.25" fill="#2B2D42"/>
+    <path d="M-1.8 -11.2 L1.8 -11.2 L0 -8.8 Z" fill="#FFD600"/>
+    <path d="M-2.5 -0.6 L-3 1.6 M2.5 -0.6 L3 1.6" stroke="#F08A00" stroke-width="1.3" stroke-linecap="round"/></g></g>
+  <!-- uçarak gelip konan Mı kuşu -->
+  <g class="skq-ucan"><g class="" transform="translate(135 56) scale(1.15)">
+    <ellipse cx="-9.5" cy="-9" rx="3.2" ry="6" fill="#C94A1C" transform="rotate(20 -9.5 -9)"/><ellipse cx="9.5" cy="-9" rx="3.2" ry="6" fill="#C94A1C" transform="rotate(-20 9.5 -9)"/>
+    <circle cx="0" cy="-11" r="10.5" fill="#FF6B35"/><ellipse cx="0" cy="-6.5" rx="6.5" ry="4.8" fill="#fff"/>
+    <text x="0" y="-4.6" text-anchor="middle" font-size="5.6" font-weight="900" fill="#C94A1C">mı</text>
+    <circle cx="-3.4" cy="-14" r="2.2" fill="#fff"/><circle cx="3.4" cy="-14" r="2.2" fill="#fff"/>
+    <circle cx="-3.1" cy="-13.8" r="1.25" fill="#2B2D42"/><circle cx="3.7" cy="-13.8" r="1.25" fill="#2B2D42"/>
+    <path d="M-1.8 -11.2 L1.8 -11.2 L0 -8.8 Z" fill="#FFD600"/>
+    <path d="M-2.5 -0.6 L-3 1.6 M2.5 -0.6 L3 1.6" stroke="#F08A00" stroke-width="1.3" stroke-linecap="round"/></g></g>
+  <!-- konma pırıltısı -->
+  <circle class="skq-halka" cx="135" cy="72" r="16" fill="none" stroke="#FFD600" stroke-width="2.5"/>
+  </g>
+</svg>
+</div>
+`
+      },
+      {
         name: "İkiz Kapılar",
         file: "ikiz_kapilar.html",
         desc: "Eş anlamlı sözcüğün kapısından geç, kaykayınla turbo yap! Akıllı tahtada 3 arkadaşınla aynı anda yarış, ikiz sözcük albümünü doldur, yeni pistler aç. 🛹",
