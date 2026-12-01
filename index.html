@@ -1332,10 +1332,11 @@ function buildPage() {
 const VITRIN_OZEL_GUN = 30;
 function vitrinYap(g) {
   const hepsi = [];
-  sinifGruplari(g).forEach(cat => cat.games.forEach(o => { if (o.eklenme) hepsi.push({ o, cat }); }));
+  const gun = t => (Date.now() - new Date(t + 'T00:00:00')) / 86400000;
+  /* Eklenme tarihi henüz gelmemiş oyunlar (gelecek haftanın oyunu) vitrine o gün girer */
+  sinifGruplari(g).forEach(cat => cat.games.forEach(o => { if (o.eklenme && gun(o.eklenme) >= 0) hepsi.push({ o, cat }); }));
   if (!hepsi.length) return null;
   hepsi.sort((a, b) => b.o.eklenme.localeCompare(a.o.eklenme));
-  const gun = t => (Date.now() - new Date(t + 'T00:00:00')) / 86400000;
   let buyuk = hepsi.find(x => (x.o.ozelEtiket || '').includes('ÖZEL OYUN') && gun(x.o.eklenme) < VITRIN_OZEL_GUN) || hepsi[0];
   const yan = hepsi.filter(x => x !== buyuk).slice(0, 3);
   const baslik = gun(hepsi[0].o.eklenme) < 7 ? 'Bu Haftanın Oyunları' : 'En Yeni Oyunlar';

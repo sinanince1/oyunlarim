@@ -145,7 +145,7 @@ const categories = [
         sinif: "2. Sınıf — Soru eki (mı, mi, mu, mü)",
         beceri: "Soru eki (mı, mi, mu, mü)",
         grades: [2],
-        eklenme: "2026-12-01",
+        eklenme: "2026-12-07",
         thumbBg: "linear-gradient(180deg,#9FD8FF 0%,#EAF7FF 75%,#8BD17C 100%)",
         customThumb: `
 <div class="soru-kuslari-thumb">
