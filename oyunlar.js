@@ -911,8 +911,8 @@ const categories = [
       {
         name: "Rakam Korsanları",
         file: "rakam_korsanlari.html",
-        desc: "Haritada parlayan rakamın basamak adını, sayı değerini ve basamak değerini bul; hazine sandıklarını aç, altınlarla korsan gemini donat! 4 ada, Rakam Kimlik Kartı ve ters sorular. 🏴‍☠️",
-        sinif: "2. Sınıf — Basamak adı, sayı değeri, basamak değeri",
+        desc: "Haritada parlayan rakamın basamak adını, sayı değerini ve basamak değerini bul; hazine sandıklarını aç, altınlarla korsan gemini donat! 4 ada, Rakam Kimlik Kartı, ters sorular ve akıllı tahtada 2 kişilik yarış. 🏴‍☠️",
+        sinif: "2. Sınıf — Basamak adı, sayı değeri, basamak değeri (1–2 oyunculu, akıllı tahta)",
         beceri: "Basamak ve sayı değeri",
         grades: [2],
         eklenme: "2026-12-03",

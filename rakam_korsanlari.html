@@ -76,6 +76,8 @@ h2.baslik{font-size:clamp(30px,4.5vw,48px);font-weight:900;text-align:center;col
 .oyun-adi small{display:block;font-size:.34em;color:#fff;-webkit-text-stroke:2px var(--koyu);margin-top:10px}
 .giris-orta{position:relative;z-index:2;flex:1;display:flex;align-items:center;justify-content:center;gap:24px}
 .giris-orta .btn{font-size:clamp(28px,4vw,44px);padding:18px 44px;border-radius:32px}
+.giris-dugmeler{display:flex;flex-direction:column;gap:14px;align-items:stretch}
+.giris-orta .btn.yaris-giris{font-size:clamp(20px,2.6vw,30px);padding:12px 28px}
 .giris-pirpir{width:clamp(110px,14vw,170px);animation:sallan 2.4s ease-in-out infinite}
 @keyframes sallan{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
 .giris-gemi{position:absolute;z-index:1;left:3%;bottom:6%;width:clamp(200px,30vw,380px);animation:yuz 3s ease-in-out infinite}
@@ -266,6 +268,82 @@ button.parca-kart{font-family:inherit;text-align:left;width:100%}
 .gemi-parca.var{display:inline}
 
 /* =========================================================
+   7b. 2 KİŞİLİK YARIŞ EKRANI
+   ========================================================= */
+#s-yaris{padding:10px 14px 26px}
+.p1{--pc:#FF4D8D;--pc-koyu:#B8326A}
+.p2{--pc:#00C9A7;--pc-koyu:#00957C}
+.yaris-pist{position:relative;width:100%;background:rgba(255,255,255,.45);border-radius:22px;
+  padding:6px 92px 6px 84px;display:flex;flex-direction:column;gap:6px}
+.yaris-cikis{position:absolute;left:10px;top:50%;transform:translateY(-50%)}
+.yaris-cikis:active{transform:translateY(-50%) scale(.94)}
+.kulvar{position:relative;height:clamp(44px,6.5vh,64px);border-radius:999px;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 calc(10% - 3px),var(--pc) calc(10% - 3px) 10%)}
+.kulvar-gemi{position:absolute;top:50%;left:0;width:clamp(48px,6.5vh,72px);transform:translateY(-55%);
+  transition:left .6s cubic-bezier(.3,1.4,.5,1)}
+.kulvar-gemi svg{width:100%;height:auto}
+.kulvar-gemi.ilerle{animation:gemiIlerle .5s ease}
+@keyframes gemiIlerle{0%,100%{transform:translateY(-55%)}40%{transform:translateY(-55%) scale(1.18) rotate(-6deg)}}
+.yaris-ada{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:clamp(48px,7vh,72px)}
+.yaris-paneller{flex:1;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:14px;min-height:0;margin-top:10px}
+.yaris-panel{background:rgba(255,248,240,.94);border:6px solid var(--pc);border-radius:26px;padding:10px 12px;
+  display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:6px;min-height:0;position:relative}
+.yp-bas{width:100%;display:flex;justify-content:space-between;align-items:center;font-weight:900;
+  font-size:clamp(20px,2.4vw,30px);color:var(--pc-koyu)}
+.yp-skor{background:var(--pc);color:#fff;border-radius:999px;padding:2px 16px}
+.yp-sayi{display:flex;gap:clamp(30px,3.6vw,60px);align-items:flex-start;padding-bottom:30px;min-height:calc(clamp(64px,12vh,130px) + 30px)}
+.yr{position:relative;width:1em;text-align:center;font-size:clamp(64px,12vh,130px);font-weight:900;line-height:1.05;border-radius:18px}
+.yr.onlar{color:var(--onlar)}.yr.birler{color:var(--birler)}
+.yr.parla{background:rgba(255,214,0,.35);animation:parilti 1.4s ease-in-out infinite}
+.yr.sec{cursor:pointer;background:#fff;box-shadow:0 5px 0 rgba(0,0,0,.12)}
+.yr.soldu{opacity:.3;pointer-events:none}
+.yr.bulundu{background:rgba(0,201,167,.3)}
+.yr .yl{display:none;position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:2px;white-space:nowrap;
+  font-size:clamp(14px,1.6vw,19px);line-height:1.5;color:#fff;border-radius:10px;padding:0 8px}
+.yr.onlar .yl{background:var(--onlar)}.yr.birler .yl{background:var(--birler)}
+.yaris-panel.ipucu .yr .yl{display:block}
+.yp-ayrac{align-self:center;font-size:40px;font-weight:900;color:#A57B3A}
+.yp-kart{display:flex;gap:6px}
+.yp-kart span{border:3px dashed #D9B979;border-radius:12px;padding:2px 10px;font-weight:800;font-size:clamp(14px,1.6vw,18px);background:#fff}
+.yp-kart span.aktif{border:3px solid var(--altin);background:#FFFBE6}
+.yp-kart span.dolu{border:3px solid var(--yesil);background:#E0FFF8}
+.yp-balon{background:#fff;border-radius:18px;padding:8px 16px;text-align:center;font-weight:800;
+  font-size:clamp(18px,2.1vw,26px);min-height:2.6em;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 rgba(0,0,0,.1)}
+.yp-balon.yanlis{background:#FFF3E0}.yp-balon.dogru{background:#E0FFF8}
+.yp-secenekler{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.yp-btn{min-width:96px;min-height:76px;padding:8px 18px;border-radius:20px;background:#fff;border:4px solid #D9B979;
+  font-size:clamp(26px,3.2vw,42px);font-weight:900;box-shadow:0 6px 0 rgba(0,0,0,.15);touch-action:manipulation}
+.yp-btn.yazi{font-size:clamp(18px,2.1vw,26px)}
+.yp-btn:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.yp-btn.soldu{opacity:.3;pointer-events:none;filter:grayscale(.7)}
+.yp-btn.dogru{background:#E0FFF8;border-color:var(--yesil);animation:sevinc .5s ease}
+.yaris-panel.bitti{opacity:.55;pointer-events:none}
+.yaris-ortu{position:absolute;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+.yaris-ortu.acik{display:flex;animation:belir .25s ease}
+.yaris-kural{text-align:center;font-size:clamp(18px,2.2vw,24px);font-weight:700;margin-bottom:10px}
+.yaris-oyuncular{display:flex;gap:12px;justify-content:center;margin-bottom:12px;flex-wrap:wrap}
+.oyuncu-cip{background:var(--pc);color:#fff;font-weight:900;border-radius:999px;padding:6px 16px;font-size:20px}
+.yaris-ada-sec{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:16px}
+.yaris-ada-sec button{background:#fff;border:4px solid #E5D3B3;border-radius:16px;padding:8px 4px;font-weight:900;font-size:18px;min-height:80px}
+.yaris-ada-sec button small{display:block;font-size:12px;font-weight:700;color:#7A5A2A;margin-top:4px}
+.yaris-ada-sec button.secili{border-color:var(--altin);background:#FFF1C4;transform:scale(1.04)}
+.yaris-sayac{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:21;pointer-events:none;
+  font-size:clamp(90px,20vh,200px);font-weight:900;color:#fff;-webkit-text-stroke:5px var(--koyu);paint-order:stroke fill}
+.yaris-sayac.acik{display:flex}
+.yaris-sayac span{animation:sayac .8s ease forwards}
+@keyframes sayac{0%{transform:scale(.3);opacity:0}30%{transform:scale(1.1);opacity:1}100%{transform:scale(1);opacity:.9}}
+.yaris-kupa{text-align:center;font-size:80px;animation:sevinc .8s ease infinite}
+.yaris-skorlar{display:flex;gap:12px;justify-content:center;margin-bottom:16px}
+.yaris-skorlar span{background:var(--pc);color:#fff;font-weight:900;font-size:24px;border-radius:16px;padding:8px 18px}
+@media (orientation:portrait){
+  .yaris-paneller{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
+  .yaris-ada-sec{grid-template-columns:repeat(2,1fr)}
+  .yaris-pist{padding:6px 64px 6px 70px}
+  .yr{font-size:clamp(48px,8vh,90px)}
+  .yp-btn{min-height:60px;min-width:76px}
+}
+
+/* =========================================================
    8. AYARLAR EKRANI VE ONAY PENCERESİ
    ========================================================= */
 #s-ayar{justify-content:center}
@@ -410,7 +488,10 @@ footer{position:fixed;bottom:4px;left:0;right:0;text-align:center;font-size:13px
 
     <div class="giris-orta">
       <svg class="giris-pirpir" viewBox="0 0 120 150"><use href="#pirpir"/></svg>
-      <button class="btn" id="yelken-ac">⛵ Yelken Aç!</button>
+      <div class="giris-dugmeler">
+        <button class="btn" id="yelken-ac">⛵ Yelken Aç!</button>
+        <button class="btn mavi yaris-giris" data-git="yaris">👥 2 Kişilik Yarış</button>
+      </div>
     </div>
 
     <div class="giris-gemi gemi-kap"></div>
@@ -488,6 +569,67 @@ footer{position:fixed;bottom:4px;left:0;right:0;text-align:center;font-size:13px
         <div class="parca-listesi" id="parca-listesi"></div>
         <div class="dugme-sirasi" style="margin-top:16px">
           <button class="btn" data-git="oyun">⛵ Yelken Aç!</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================
+       EKRAN 6 — 2 KİŞİLİK YARIŞ (akıllı tahta)
+       ===================================================== -->
+  <section class="ekran" id="s-yaris">
+    <div class="yaris-pist">
+      <button class="ikon-btn yaris-cikis" id="yaris-cikis" aria-label="Yarıştan çık">🏠</button>
+      <div class="kulvar p1"><div class="kulvar-gemi" id="gemi-p1"></div></div>
+      <div class="kulvar p2"><div class="kulvar-gemi" id="gemi-p2"></div></div>
+      <div class="yaris-ada">🏝️</div>
+    </div>
+    <div class="yaris-paneller">
+      <div class="yaris-panel p1" id="yp-p1"></div>
+      <div class="yaris-panel p2" id="yp-p2"></div>
+    </div>
+
+    <!-- Kurulum: ada seçimi -->
+    <div class="yaris-ortu acik" id="yaris-kurulum">
+      <div class="panel">
+        <h2 class="baslik">👥 2 Kişilik Yarış</h2>
+        <p class="yaris-kural">İki korsan aynı anda yarışır.<br><b>10 doğruyu</b> ilk yapan adaya ulaşır!</p>
+        <div class="yaris-oyuncular"><span class="oyuncu-cip p1">🏴‍☠️ Pembe Korsan</span><span class="oyuncu-cip p2">🏴‍☠️ Yeşil Korsan</span></div>
+        <div class="yaris-ada-sec" id="yaris-ada-sec">
+          <button data-ada="1">🏝️ 1. Ada<small>Basamak adı</small></button>
+          <button data-ada="2">🏝️ 2. Ada<small>Sayı ve basamak değeri</small></button>
+          <button data-ada="3">🏝️ 3. Ada<small>Kimlik kartı, 0'lı sayılar</small></button>
+          <button data-ada="4">🏝️ 4. Ada<small>Ters sorular</small></button>
+          <button data-ada="0">🎲 Karışık<small>2.–4. Ada</small></button>
+        </div>
+        <div class="dugme-sirasi">
+          <button class="btn yesil" id="yaris-basla">⚓ Başla!</button>
+          <button class="btn gri" data-git="giris">🏠 Geri</button>
+        </div>
+      </div>
+    </div>
+    <!-- Geri sayım -->
+    <div class="yaris-sayac" id="yaris-sayac"></div>
+    <!-- Yarış sonu -->
+    <div class="yaris-ortu" id="yaris-son">
+      <div class="panel">
+        <div class="yaris-kupa">🏆</div>
+        <h2 class="baslik" id="yaris-kazanan">Pembe Korsan kazandı!</h2>
+        <div class="yaris-skorlar" id="yaris-skorlar"></div>
+        <div class="dugme-sirasi">
+          <button class="btn" id="yaris-rovans">🔁 Rövanş</button>
+          <button class="btn mavi" id="yaris-ada-degis">🏝️ Ada değiştir</button>
+          <button class="btn gri" data-git="giris">🏠 Ana menü</button>
+        </div>
+      </div>
+    </div>
+    <!-- Çıkış onayı -->
+    <div class="yaris-ortu" id="yaris-cik-onay">
+      <div class="panel" style="text-align:center">
+        <p style="font-size:26px;font-weight:900;margin-bottom:16px">Yarışı bitirmek istiyor musunuz?</p>
+        <div class="dugme-sirasi">
+          <button class="btn kirmizi" data-git="giris">Evet, bitir</button>
+          <button class="btn gri" id="yaris-devam">Yarışa dön</button>
         </div>
       </div>
     </div>
@@ -726,10 +868,11 @@ function altinlariYaz(){ document.querySelectorAll('.altin-sayi').forEach(e => e
 /* =========================================================
    5. SAHNE YÖNETİCİSİ
    ========================================================= */
-const EKRANLAR = { giris:'s-giris', oyun:'s-oyun', son:'s-son', gemi:'s-gemi', ayar:'s-ayar' };
-const GIRIS_FN = { giris:girisCiz, oyun:turBaslat, son:sonCiz, gemi:gemiCiz, ayar:ayarCiz };
+const EKRANLAR = { giris:'s-giris', oyun:'s-oyun', son:'s-son', gemi:'s-gemi', ayar:'s-ayar', yaris:'s-yaris' };
+const GIRIS_FN = { giris:girisCiz, oyun:turBaslat, son:sonCiz, gemi:gemiCiz, ayar:ayarCiz, yaris:yarisKurulum };
 let aktifEkran = 'giris';
 function git(ad){
+  if (aktifEkran === 'yaris' && ad !== 'yaris') yarisDurdur();
   if (aktifEkran === 'son' && ad !== 'son' && tur && !tur.sandikAcildi) sandikAc(true);
   document.querySelectorAll('.ekran').forEach(e => e.classList.remove('aktif'));
   document.getElementById(EKRANLAR[ad]).classList.add('aktif');
@@ -1257,6 +1400,199 @@ document.getElementById('parca-listesi').addEventListener('click', e => {
   const g = document.querySelector('.tersane-gemi');
   g.classList.remove('sars'); void g.offsetWidth; g.classList.add('sars');
 });
+
+/* =========================================================
+   9b. 2 KİŞİLİK YARIŞ (akıllı tahta)
+   İki oyuncu ekranın iki yarısında aynı anda oynar. Adil olsun diye
+   iki oyuncuya sırayla AYNI soru tipi gelir ama sayılar farklıdır.
+   İlk 10 doğruyu yapan kazanır. Yanlış cevap geri götürmez (cezasız);
+   yalnızca açıklama ve ipucu etiketi açılır. Yarış altın/kayıt değiştirmez.
+   ========================================================= */
+const YARIS_HEDEF = 10;
+const OYUNCULAR = [
+  { id:'p1', ad:'Pembe Korsan', renk:'#FF4D8D', ton:'triangle' },
+  { id:'p2', ad:'Yeşil Korsan', renk:'#00C9A7', ton:'sine' }
+];
+let yaris = null;
+let yarisAda = 2;
+const yarisZamanlar = [];
+function yarisZaman(fn, ms){ const t = setTimeout(fn, ms); yarisZamanlar.push(t); return t; }
+function yarisDurdur(){ yarisZamanlar.splice(0).forEach(clearTimeout); if (yaris) yaris.bitti = true; }
+
+// Pist gemisi (oyuncu renginde yelken)
+function kucukGemi(renk){
+  return `<svg viewBox="0 0 80 64"><rect x="38" y="4" width="4" height="44" fill="#5D3A1A"/>
+    <path d="M42 5 L58 9 L42 13 Z" fill="${renk}"/>
+    <path d="M18 14 Q40 9 62 14 L60 42 Q40 46 20 42 Z" fill="${renk}" stroke="#fff" stroke-width="2"/>
+    <path d="M6 46 L74 46 L66 60 Q40 64 14 60 Z" fill="#8D5524" stroke="#5D3A1A" stroke-width="2.5"/></svg>`;
+}
+
+function yarisKurulum(){
+  yarisDurdur();
+  yaris = null;
+  ['p1','p2'].forEach((id, i) => {
+    const g = document.getElementById('gemi-' + id);
+    g.innerHTML = kucukGemi(OYUNCULAR[i].renk); g.style.left = '0px';
+    const p = document.getElementById('yp-' + id);
+    p.className = 'yaris-panel ' + id;
+    p.innerHTML = `<div class="yp-bas"><span>🏴‍☠️ ${OYUNCULAR[i].ad}</span><span class="yp-skor">0 / ${YARIS_HEDEF}</span></div>`;
+  });
+  adaSecimiCiz();
+  ['yaris-son', 'yaris-cik-onay'].forEach(id => document.getElementById(id).classList.remove('acik'));
+  document.getElementById('yaris-kurulum').classList.add('acik');
+}
+function adaSecimiCiz(){
+  document.querySelectorAll('#yaris-ada-sec button').forEach(b => b.classList.toggle('secili', Number(b.dataset.ada) === yarisAda));
+}
+document.getElementById('yaris-ada-sec').addEventListener('click', e => {
+  const b = e.target.closest('[data-ada]'); if (!b) return;
+  yarisAda = Number(b.dataset.ada); SES.tik(); adaSecimiCiz();
+});
+document.getElementById('yaris-basla').addEventListener('click', () => { SES.tik(); yarisBaslat(); });
+document.getElementById('yaris-rovans').addEventListener('click', () => { SES.tik(); yarisBaslat(); });
+document.getElementById('yaris-ada-degis').addEventListener('click', () => { SES.tik(); yarisKurulum(); });
+document.getElementById('yaris-cikis').addEventListener('click', () => {
+  SES.tik();
+  if (yaris && !yaris.bitti) document.getElementById('yaris-cik-onay').classList.add('acik'); else git('giris');
+});
+document.getElementById('yaris-devam').addEventListener('click', () => { SES.tik(); document.getElementById('yaris-cik-onay').classList.remove('acik'); });
+
+function yarisBaslat(){
+  yarisDurdur();
+  ['yaris-kurulum', 'yaris-son', 'yaris-cik-onay'].forEach(id => document.getElementById(id).classList.remove('acik'));
+  yaris = { bitti:false, basladi:false, tipSirasi:[],
+            ortak:{ kademe: yarisAda || 2, soruNo:0, sonTipler:[], sonSayilar:[] },   // tip sırası için ortak durum
+            oyuncular: OYUNCULAR.map(o => ({ ...o, skor:0, seri:0, soru:null, kilit:true, sira:0,
+              durum:{ kademe: yarisAda || 2, soruNo:0, sonTipler:[], sonSayilar:[], tekrar:[] } })) };
+  yaris.oyuncular.forEach(o => {
+    document.getElementById('gemi-' + o.id).style.left = '0px';
+    const p = document.getElementById('yp-' + o.id);
+    p.className = 'yaris-panel ' + o.id;
+    yarisSoruVer(o);
+  });
+  // 3-2-1 geri sayım; o sırada sorular görünür ama dokunma kapalı
+  const sayac = document.getElementById('yaris-sayac');
+  sayac.classList.add('acik');
+  ['3', '2', '1', 'Başla!'].forEach((t, i) => yarisZaman(() => {
+    sayac.innerHTML = `<span>${t}</span>`;
+    ton(i === 3 ? 880 : 523, i === 3 ? .35 : .15, 'triangle', 0, .18);
+  }, i * 800));
+  yarisZaman(() => {
+    sayac.classList.remove('acik'); sayac.innerHTML = '';
+    yaris.basladi = true;
+    yaris.oyuncular.forEach(o => o.kilit = false);
+  }, 3300);
+}
+
+// i. soru için ortak tip (iki oyuncuya da aynı tip gelir)
+function yarisTip(i){
+  while (yaris.tipSirasi.length <= i){
+    const eski = tur; tur = yaris.ortak;
+    if (yarisAda === 0) tur.kademe = rastgele(2, 4);
+    const t = tipSec();
+    tur.sonTipler.push(t); tur.soruNo++;
+    tur = eski;
+    yaris.tipSirasi.push({ tip:t, kademe:yaris.ortak.kademe });
+  }
+  return yaris.tipSirasi[i];
+}
+function yarisSoruVer(o){
+  const { tip, kademe } = yarisTip(o.sira);
+  const eski = tur; tur = o.durum;                 // soru üreticisi oyuncunun kendi durumunu kullanır
+  tur.kademe = kademe;
+  o.soru = soruUret(tip);
+  tur.soruNo++;
+  tur = eski;
+  yarisPanelCiz(o);
+}
+
+function yarisPanelCiz(o){
+  const p = document.getElementById('yp-' + o.id), q = o.soru, a = q.adimlar[q.adimNo];
+  p.classList.remove('ipucu');
+  // sayılar
+  let sayiHtml = '';
+  if (!q.gosterim.length) sayiHtml = '<span class="yr" style="color:#A57B3A">?</span>';
+  q.gosterim.forEach((g, gi) => {
+    if (gi > 0) sayiHtml += '<span class="yp-ayrac">·</span>';
+    String(g.sayi).split('').forEach((r, i) => {
+      const n = Number(r);
+      sayiHtml += `<span class="yr ${i === 0 ? 'onlar' : 'birler'}${i === g.hedef ? ' parla' : ''}${g.secilebilir ? ' sec' : ''}" data-i="${i}">${r}`
+        + `<span class="yl">${i === 0 ? `${n} onluk = ${n * 10}` : `${n} birlik = ${n}`}</span></span>`;
+    });
+  });
+  // kart ilerlemesi
+  const kartHtml = q.kart ? `<div class="yp-kart">${q.adimlar.map((s, i) =>
+    `<span class="${i < q.adimNo ? 'dolu' : i === q.adimNo ? 'aktif' : ''}">${s.kisa}: ${i < q.adimNo ? s.dogru : '?'}</span>`).join('')}</div>` : '';
+  const secHtml = a.secenekler.map(s => `<button class="yp-btn${typeof s === 'string' ? ' yazi' : ''}" data-v="${s}">${s}</button>`).join('');
+  p.innerHTML = `<div class="yp-bas"><span>🏴‍☠️ ${o.ad}</span><span class="yp-skor">${o.skor} / ${YARIS_HEDEF}</span></div>
+    <div class="yp-sayi">${sayiHtml}</div>${kartHtml}
+    <div class="yp-balon">${a.metin}</div>
+    <div class="yp-secenekler">${secHtml}</div>`;
+  // dokunma: pointerdown — iki oyuncu aynı anda dokunabilir
+  p.querySelectorAll('.yp-btn').forEach(b => b.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    const v = b.dataset.v, secim = isNaN(Number(v)) ? v : Number(v);
+    yarisCevap(o, secim, b);
+  }));
+  p.querySelectorAll('.yr.sec').forEach(r => r.addEventListener('pointerdown', e => {
+    e.preventDefault(); yarisCevap(o, Number(r.dataset.i), r);
+  }));
+}
+
+function yarisBalon(o, metin, durum){
+  const b = document.querySelector(`#yp-${o.id} .yp-balon`);
+  b.textContent = metin; b.className = 'yp-balon' + (durum ? ' ' + durum : '');
+}
+
+function yarisCevap(o, secim, el){
+  if (!yaris || yaris.bitti || !yaris.basladi || o.kilit) return;
+  const q = o.soru, a = q.adimlar[q.adimNo];
+  if (secim !== a.dogru){
+    o.seri = 0;
+    el.classList.add('soldu');
+    ton(262, .16, 'sine', 0, .1);
+    yarisBalon(o, aciklama(a, secim), 'yanlis');
+    if (a.alt !== 'ayni') document.getElementById('yp-' + o.id).classList.add('ipucu');
+    return;
+  }
+  if (q.adimNo < q.adimlar.length - 1){            // kartın ara adımı
+    q.adimNo++;
+    ton(784, .12, o.ton, 0, .15);
+    o.kilit = true;
+    yarisZaman(() => { o.kilit = false; yarisPanelCiz(o); }, 300);
+    return;
+  }
+  // soru tamam → gemi bir adım ilerler
+  o.kilit = true;
+  o.seri++;
+  o.skor++;
+  el.classList.add(el.classList.contains('yr') ? 'bulundu' : 'dogru');
+  const taban = 784 * Math.pow(2, Math.min(o.seri, 12) / 12);
+  ton(taban, .16, o.ton, 0, .2); ton(taban * 1.5, .22, o.ton, .1, .16);
+  yarisBalon(o, sec(OVGU), 'dogru');
+  document.querySelector(`#yp-${o.id} .yp-skor`).textContent = `${o.skor} / ${YARIS_HEDEF}`;
+  const g = document.getElementById('gemi-' + o.id);
+  g.style.left = `calc(${o.skor / YARIS_HEDEF} * (100% - ${g.offsetWidth}px))`;
+  g.classList.remove('ilerle'); void g.offsetWidth; g.classList.add('ilerle');
+  if (o.skor >= YARIS_HEDEF){ yarisBitir(o); return; }
+  o.sira++;
+  yarisZaman(() => { if (!yaris.bitti){ yarisSoruVer(o); o.kilit = false; } }, 800);
+}
+
+function yarisBitir(kazanan){
+  yaris.bitti = true;
+  yaris.oyuncular.forEach(o => { o.kilit = true; if (o !== kazanan) document.getElementById('yp-' + o.id).classList.add('bitti'); });
+  yarisZaman(() => {
+    konfeti(90);
+    SES.fanfar();
+    const k = document.getElementById('yaris-kazanan');
+    k.textContent = `${kazanan.ad} adaya ulaştı!`;
+    k.style.color = kazanan.renk;
+    document.getElementById('yaris-skorlar').innerHTML = yaris.oyuncular.map(o =>
+      `<span class="${o.id}">${o.ad}: ${o.skor}</span>`).join('');
+    document.getElementById('yaris-son').classList.add('acik');
+  }, 900);
+}
 
 /* =========================================================
    10. AYARLAR VE SIFIRLAMA
