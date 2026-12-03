@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rakam Korsanları</title>
+<style>
+/* =========================================================
+   1. TEMEL DEĞİŞKENLER VE SIFIRLAMA
+   ========================================================= */
+:root{
+  --onlar:#FF6B35; --onlar-koyu:#C4461B;
+  --birler:#4D9FFF; --birler-koyu:#2A6FC2;
+  --altin:#FFD600; --altin-koyu:#E0A800;
+  --yesil:#00C9A7; --yesil-koyu:#00957C;
+  --pembe:#FF4D8D; --mor:#A855F7;
+  --parsomen:#F6E3B4; --parsomen-kenar:#D9B979;
+  --ahsap:#8D5524; --ahsap-koyu:#5D3A1A;
+  --koyu:#3E2723; --zemin:#FFF8F0;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{
+  font-family:'Nunito','Trebuchet MS','Segoe UI',sans-serif;
+  color:var(--koyu);
+  background:linear-gradient(#87D3F8 0%,#BDE9FB 52%,#4FC3F7 52%,#0277BD 100%);
+  user-select:none;-webkit-user-select:none;touch-action:manipulation;
+}
+button{font-family:inherit;cursor:pointer;border:none;color:inherit}
+
+/* =========================================================
+   2. SAHNE YÖNETİCİSİ — EKRAN KAPLARI
+   ========================================================= */
+#sahne{position:relative;width:100%;height:100%}
+.ekran{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;
+  padding:12px 16px 30px;overflow:hidden}
+.ekran.aktif{display:flex;animation:belir .35s ease}
+@keyframes belir{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* =========================================================
+   3. ORTAK DÜĞMELER VE ROZETLER
+   ========================================================= */
+.btn{min-height:60px;min-width:60px;padding:12px 28px;border-radius:24px;
+  font-size:clamp(20px,2.6vw,28px);font-weight:900;color:#fff;
+  background:var(--onlar);box-shadow:0 6px 0 var(--onlar-koyu);transition:transform .1s,box-shadow .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--onlar-koyu)}
+.btn.mavi{background:var(--birler);box-shadow:0 6px 0 var(--birler-koyu)}
+.btn.yesil{background:var(--yesil);box-shadow:0 6px 0 var(--yesil-koyu)}
+.btn.gri{background:#9E9E9E;box-shadow:0 6px 0 #6D6D6D}
+.btn.kirmizi{background:#E53935;box-shadow:0 6px 0 #A62824}
+.ikon-btn{width:64px;height:64px;border-radius:50%;font-size:30px;background:#fff;
+  box-shadow:0 4px 0 rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center}
+.ikon-btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.2)}
+.ust-cubuk{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:3}
+.altin-rozet{display:flex;align-items:center;gap:6px;background:#fff;border-radius:999px;
+  padding:6px 18px 6px 8px;font-size:clamp(20px,2.6vw,28px);font-weight:900;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.altin-rozet svg{width:36px;height:36px}
+.panel{background:var(--zemin);border-radius:28px;padding:22px 26px;
+  box-shadow:0 10px 0 rgba(0,0,0,.15);width:min(680px,100%)}
+h2.baslik{font-size:clamp(30px,4.5vw,48px);font-weight:900;text-align:center;color:#fff;
+  -webkit-text-stroke:2px var(--koyu);paint-order:stroke fill;text-shadow:0 4px 0 rgba(0,0,0,.25);margin:4px 0 10px}
+
+/* =========================================================
+   4. GİRİŞ EKRANI
+   ========================================================= */
+#s-giris{justify-content:flex-start}
+.giris-arka{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.dalga{animation:dalgala 4s ease-in-out infinite alternate}
+.dalga.ikinci{animation-duration:5.5s}
+@keyframes dalgala{from{transform:translateX(-30px)}to{transform:translateX(30px)}}
+.bulut{animation:suruklen 40s linear infinite}
+@keyframes suruklen{from{transform:translateX(-200px)}to{transform:translateX(1400px)}}
+.oyun-adi{position:relative;z-index:2;margin-top:clamp(40px,9vh,110px);text-align:center;
+  font-size:clamp(46px,8vw,100px);font-weight:900;line-height:1;color:var(--altin);
+  -webkit-text-stroke:4px var(--koyu);paint-order:stroke fill;text-shadow:0 8px 0 rgba(0,0,0,.25)}
+.oyun-adi small{display:block;font-size:.34em;color:#fff;-webkit-text-stroke:2px var(--koyu);margin-top:10px}
+.giris-orta{position:relative;z-index:2;flex:1;display:flex;align-items:center;justify-content:center;gap:24px}
+.giris-orta .btn{font-size:clamp(28px,4vw,44px);padding:18px 44px;border-radius:32px}
+.giris-pirpir{width:clamp(110px,14vw,170px);animation:sallan 2.4s ease-in-out infinite}
+@keyframes sallan{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.giris-gemi{position:absolute;z-index:1;left:3%;bottom:6%;width:clamp(200px,30vw,380px);animation:yuz 3s ease-in-out infinite}
+@keyframes yuz{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-10px) rotate(1.5deg)}}
+.giris-ust{position:absolute;top:12px;left:16px;right:16px;z-index:3}
+
+/* =========================================================
+   5. OYUN EKRANI
+   ========================================================= */
+.oyun-govde{flex:1;width:100%;max-width:1150px;display:flex;flex-direction:column;
+  align-items:center;justify-content:space-evenly;gap:8px;min-height:0}
+/* Harita parşömeni ve sayı */
+.harita{position:relative;background:var(--parsomen);border:5px solid var(--parsomen-kenar);
+  border-radius:30px 12px 34px 16px;padding:6px 40px 22px;box-shadow:0 8px 0 rgba(0,0,0,.18);
+  display:flex;flex-direction:column;align-items:center}
+.harita::before,.harita::after{content:"";position:absolute;top:-10px;bottom:-10px;width:22px;
+  background:linear-gradient(90deg,#C9A15E,#F0D9A4,#C9A15E);border-radius:12px}
+.harita::before{left:-16px}.harita::after{right:-16px}
+.harita-x{position:absolute;right:10px;top:4px;font-size:26px;font-weight:900;color:#C62828;opacity:.6}
+.sayi{display:flex;gap:clamp(6px,1.5vw,20px)}
+.rakam{position:relative;width:1em;text-align:center;font-size:clamp(84px,17vh,180px);font-weight:900;line-height:1.05;
+  border-radius:22px;transition:transform .2s}
+.rakam.onlar{color:var(--onlar)}
+.rakam.birler{color:var(--birler)}
+.rakam::after{content:attr(data-rozet);position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);
+  width:34px;height:34px;border-radius:50%;font-size:20px;line-height:34px;color:#fff;font-weight:900}
+.rakam.onlar::after{background:var(--onlar)}
+.rakam.birler::after{background:var(--birler)}
+.rakam.parla{background:rgba(255,214,0,.35);animation:parilti 1.4s ease-in-out infinite;cursor:pointer}
+@keyframes parilti{0%,100%{box-shadow:0 0 0 0 rgba(255,214,0,.0)}50%{box-shadow:0 0 28px 10px rgba(255,214,0,.85)}}
+.rakam.zipla{animation:zipla .45s ease}
+@keyframes zipla{0%,100%{transform:translateY(0)}40%{transform:translateY(-22px) scale(1.08)}}
+/* Pırpır ve soru balonu */
+.soru-satir{display:flex;align-items:center;gap:12px;max-width:100%}
+.soru-pirpir{width:clamp(78px,10vw,118px);flex:0 0 auto;transform-origin:50% 90%}
+.soru-pirpir.hopla{animation:hopla .5s ease}
+@keyframes hopla{0%,100%{transform:none}40%{transform:translateY(-14px) rotate(-6deg)}}
+.soru-pirpir.cirp{animation:cirp .9s ease}
+@keyframes cirp{0%,100%{transform:none}15%,45%,75%{transform:translateY(-20px) scale(1.08,.94) rotate(-8deg)}30%,60%,90%{transform:translateY(-8px) scale(.94,1.08) rotate(8deg)}}
+/* Konfeti ve altın yağmuru */
+#konfeti{position:fixed;inset:0;pointer-events:none;z-index:90;overflow:hidden}
+.kp{position:absolute;top:-40px;width:12px;height:18px;border-radius:3px;animation:dus linear forwards}
+.kp.altin-kp{width:30px;height:30px;border-radius:50%;background:#FFD600;border:3px solid #E0A800}
+@keyframes dus{to{transform:translate(var(--dx),110vh) rotate(var(--rot))}}
+.kombo-rozet{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(0);z-index:91;pointer-events:none;
+  background:var(--pembe);color:#fff;font-weight:900;font-size:clamp(28px,4vw,44px);padding:10px 26px;border-radius:24px;
+  box-shadow:0 6px 0 #B8326A;animation:kombo 1.3s ease forwards}
+@keyframes kombo{0%{transform:translate(-50%,-50%) scale(0)}20%{transform:translate(-50%,-50%) scale(1.15)}35%,75%{transform:translate(-50%,-50%) scale(1)}100%{transform:translate(-50%,-90%) scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  #konfeti{display:none}
+}
+.balon{position:relative;background:#fff;border-radius:24px;padding:12px 22px;
+  font-size:clamp(20px,3vw,32px);font-weight:800;box-shadow:0 5px 0 rgba(0,0,0,.15)}
+.balon::before{content:"";position:absolute;left:-16px;top:50%;transform:translateY(-50%);
+  border:10px solid transparent;border-right:16px solid #fff}
+/* Sandıklar */
+.sandiklar{display:flex;justify-content:center;gap:clamp(14px,3.5vw,48px);flex-wrap:wrap}
+.sandik{background:none;width:clamp(130px,17vw,200px);display:flex;flex-direction:column;align-items:center;
+  transition:transform .15s,opacity .3s}
+.sandik svg{width:100%;height:auto;filter:drop-shadow(0 6px 0 rgba(0,0,0,.2))}
+.sandik .etiket{margin-top:-10px;background:#fff;border-radius:16px;padding:6px 16px;min-width:80%;
+  font-size:clamp(24px,3.6vw,40px);font-weight:900;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.sandik:active{transform:scale(.95)}
+.sandik .etiket.yazi{font-size:clamp(18px,2.4vw,28px);white-space:nowrap;min-width:auto}
+.sandik svg{max-height:15vh}
+.sandik:has(.yazi){width:auto;padding:0 8px}
+.sandik .kapak{transform-box:view-box;transform-origin:12px 44px;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.sandik .ic-altin{opacity:0;transition:opacity .2s}
+.sandik.acik .kapak{transform:rotate(-28deg) translateY(-6px)}
+.sandik.acik .ic-altin{opacity:1}
+.sandik.acik{animation:sevinc .5s ease}
+@keyframes sevinc{0%,100%{transform:scale(1)}40%{transform:scale(1.12)}}
+.sandik.soldu{opacity:.3;pointer-events:none;filter:grayscale(.7)}
+.ucan-altin{position:fixed;width:44px;height:44px;z-index:60;pointer-events:none;
+  transition:transform .7s cubic-bezier(.5,-.3,.7,1),opacity .7s}
+/* Görsel iskele: rakamların altında altın keseleri / tek altınlar */
+.sutun{display:flex;flex-direction:column;align-items:center}
+.kese-alani{display:none;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:3px;
+  width:clamp(140px,min(26vh,38vw),240px);margin-top:22px;min-height:0}
+.harita.iskeleli .kese-alani{display:flex}
+.harita.iskeleli .rakam{font-size:clamp(64px,12vh,130px)}
+.kese-alani svg{width:calc(20% - 3px);aspect-ratio:1;opacity:0;transform:scale(.3);transition:all .25s}
+.kese-alani svg.goster{opacity:1;transform:scale(1)}
+.iskele-etiket{display:none;margin-top:4px;padding:2px 10px;border-radius:12px;color:#fff;
+  font-size:clamp(15px,2vw,20px);font-weight:900;white-space:nowrap}
+.harita.iskeleli .iskele-etiket{display:block}
+.sutun.onlar .iskele-etiket{background:var(--onlar)}
+.sutun.birler .iskele-etiket{background:var(--birler)}
+.sutun.hedef .iskele-etiket{outline:4px solid var(--altin);animation:sars .5s ease 2}
+.balon.dogru{background:#E0FFF8}
+/* Ada (kademe) rozeti */
+.ada-rozet{background:#fff;border-radius:999px;padding:8px 18px;font-size:clamp(18px,2.4vw,24px);font-weight:900;
+  box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.ada-rozet.yeni{animation:sevinc .6s ease 2;background:#FFF1C4}
+/* İki sayılı ters sorular ve dokunulabilir rakamlar */
+.sayi-ayrac{align-self:center;font-size:clamp(30px,5vh,50px);font-weight:900;color:#A57B3A;padding:0 6px}
+.rakam.secilebilir{cursor:pointer;background:rgba(255,255,255,.6);box-shadow:0 5px 0 rgba(0,0,0,.12)}
+.rakam.secilebilir:active{transform:scale(.94)}
+.rakam.soldu{opacity:.3;pointer-events:none}
+.rakam.bulundu{background:rgba(0,201,167,.3)}
+/* Rakam Kimlik Kartı */
+.kimlik{display:none;gap:10px;background:#fff;border:4px solid var(--parsomen-kenar);border-radius:20px;
+  padding:8px 12px;position:relative;box-shadow:0 5px 0 rgba(0,0,0,.12)}
+.kimlik.acik{display:flex}
+.kimlik-alan{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:clamp(110px,15vw,170px)}
+.kimlik-alan small{font-size:clamp(14px,1.8vw,18px);font-weight:800;color:#7A5A2A}
+.kimlik-alan .deger{min-width:100%;min-height:48px;border:3px dashed #D9B979;border-radius:14px;
+  font-size:clamp(20px,2.8vw,30px);font-weight:900;display:flex;align-items:center;justify-content:center;padding:2px 10px}
+.kimlik-alan.aktif .deger{border:4px solid var(--altin);background:#FFFBE6;animation:sars .6s ease}
+.kimlik-alan.dolu .deger{border-style:solid;border-color:var(--yesil);background:#E0FFF8}
+.muhur{position:absolute;right:-14px;top:-18px;background:#E53935;color:#fff;font-weight:900;font-size:18px;
+  padding:6px 12px;border-radius:12px;transform:rotate(12deg) scale(0);transition:transform .35s cubic-bezier(.3,1.8,.5,1)}
+.kimlik.tamam .muhur{transform:rotate(12deg) scale(1)}
+/* Kart ve evet/hayır sorularında seçenekler sandıksız düğme olur */
+.sandiklar.cip .sandik svg{display:none}
+.sandiklar.cip .sandik .etiket{margin:0;padding:10px 22px;border:4px solid #D9B979}
+@media (orientation:portrait){
+  .kimlik{flex-direction:column;width:min(92vw,460px)}
+  .kimlik-alan{flex-direction:row;justify-content:space-between}
+  .kimlik-alan .deger{min-width:50%}
+  .ada-rozet{padding:6px 12px}
+}
+.balon.yanlis{background:#FFF3E0}
+.balon.sars{animation:sars .4s ease}
+@keyframes sars{0%,100%{transform:none}50%{transform:scale(1.05)}}
+/* Halat ve tur sandığı */
+.alt-serit{width:100%;max-width:1000px;display:flex;align-items:center;gap:14px}
+.halat{flex:1;position:relative;display:flex;justify-content:space-between;align-items:center;height:40px;padding:0 6px}
+.halat::before{content:"";position:absolute;left:0;right:0;top:50%;height:8px;transform:translateY(-50%);
+  border-radius:4px;background:repeating-linear-gradient(45deg,#C9A15E 0 8px,#A57B3A 8px 16px)}
+.dugum{position:relative;width:26px;height:26px;border-radius:50%;background:#EAD7AE;border:4px solid #A57B3A;transition:all .3s}
+.dugum.dolu{background:var(--altin);border-color:var(--altin-koyu);transform:scale(1.2)}
+.tur-sandigi{width:64px;flex:0 0 auto}
+
+/* =========================================================
+   6. TUR SONU EKRANI
+   ========================================================= */
+#s-son{justify-content:center}
+.son-altin{display:flex;align-items:center;justify-content:center;gap:12px;font-size:clamp(40px,6vw,64px);font-weight:900}
+.son-altin svg{width:64px;height:64px}
+.son-yildiz{text-align:center;font-size:26px;font-weight:800;margin:4px 0 10px}
+.tip-tablo{display:grid;grid-template-columns:1fr auto;gap:6px 18px;font-size:clamp(18px,2.4vw,24px);font-weight:700;
+  background:#fff;border-radius:18px;padding:12px 18px;margin-bottom:12px}
+.tip-tablo b{text-align:right}
+.son-orta{display:flex;gap:16px;align-items:stretch;margin-bottom:12px}
+.son-orta .tip-tablo{flex:1;margin:0}
+.odul-sandik{width:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:#FFF1C4;border-radius:18px;padding:8px}
+.odul-btn{background:none;width:140px}
+.odul-btn svg{width:100%;height:auto;filter:drop-shadow(0 6px 0 rgba(0,0,0,.2))}
+.odul-btn:not(.acik){animation:sallan 1.2s ease-in-out infinite}
+.odul-btn .kapak{transform-box:view-box;transform-origin:12px 44px;transition:transform .4s cubic-bezier(.3,1.6,.5,1)}
+.odul-btn .ic-altin{opacity:0;transition:opacity .2s}
+.odul-btn.acik .kapak{transform:rotate(-30deg) translateY(-8px)}
+.odul-btn.acik .ic-altin{opacity:1}
+.odul-yazi{font-size:22px;font-weight:900;text-align:center;min-height:30px}
+.odul-yazi.bonus{color:#C62828;animation:sevinc .5s ease 3}
+.odul-kural{font-size:13px;font-weight:700;color:#7A5A2A;text-align:center;margin-top:2px}
+.merak{display:flex;align-items:center;gap:14px;background:#FFF1C4;border:3px dashed var(--altin-koyu);
+  border-radius:18px;padding:10px 16px;font-size:clamp(18px,2.4vw,24px);font-weight:800;margin-bottom:16px}
+.merak .siluet{font-size:44px;filter:brightness(0) opacity(.45)}
+.dugme-sirasi{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+
+/* =========================================================
+   7. GEMİM (TERSANE) EKRANI
+   ========================================================= */
+.tersane{flex:1;width:100%;max-width:1150px;display:flex;align-items:center;justify-content:center;gap:24px;min-height:0}
+.tersane-gemi{width:min(44vw,460px);animation:yuz 3s ease-in-out infinite}
+.parca-listesi{display:grid;grid-template-columns:repeat(2,minmax(150px,1fr));gap:12px}
+.parca-kart{background:#fff;border-radius:20px;padding:10px 14px;display:flex;align-items:center;gap:10px;
+  box-shadow:0 5px 0 rgba(0,0,0,.15);min-height:72px;font-weight:800;font-size:clamp(16px,2vw,20px)}
+.parca-kart .ikon{font-size:34px}
+.parca-kart .fiyat{margin-left:auto;display:flex;align-items:center;gap:4px;font-weight:900;white-space:nowrap}
+.parca-kart .fiyat svg{width:24px;height:24px}
+.parca-kart.kilitli{opacity:.65}
+.parca-kart.takili{background:#E0FFF8;border:3px solid var(--yesil)}
+button.parca-kart{font-family:inherit;text-align:left;width:100%}
+.parca-kart.alinabilir{border:4px solid var(--altin);background:#FFFBE6;animation:nabiz 1.4s ease-in-out infinite;cursor:pointer}
+@keyframes nabiz{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+.parca-kart.alinabilir .fiyat{background:var(--yesil);color:#fff;border-radius:12px;padding:4px 10px}
+.parca-kart .eksik{font-size:13px;font-weight:700;color:#7A5A2A;display:block}
+.gemi-parca.parlak{animation:takildi 1.2s ease 2}
+@keyframes takildi{0%,100%{filter:none}50%{filter:drop-shadow(0 0 10px #FFD600) brightness(1.3)}}
+.tersane-gemi.sars{animation:sevinc .6s ease}
+/* Gemi katmanları: sahip olunmayan parçalar gizli */
+.gemi-parca{display:none}
+.gemi-parca.var{display:inline}
+
+/* =========================================================
+   8. AYARLAR EKRANI VE ONAY PENCERESİ
+   ========================================================= */
+#s-ayar{justify-content:center}
+.ayar-satir{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;
+  border-bottom:2px dashed #E5D3B3;font-size:clamp(20px,2.6vw,26px);font-weight:800}
+.ayar-satir:last-of-type{border-bottom:none}
+.ortu{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
+.ortu.acik{display:flex;animation:belir .25s ease}
+.ortu .panel{text-align:center;font-size:clamp(20px,2.6vw,26px);font-weight:800}
+.ortu p{margin:8px 0 18px}
+
+/* =========================================================
+   9. ALTBİLGİ VE DİKEY (TELEFON) YERLEŞİMİ
+   ========================================================= */
+footer{position:fixed;bottom:4px;left:0;right:0;text-align:center;font-size:13px;font-weight:700;
+  color:rgba(255,255,255,.9);pointer-events:none;z-index:50}
+@media (orientation:landscape) and (max-height:500px){
+  .ekran{padding:6px 12px 20px}
+  .ikon-btn{width:52px;height:52px;font-size:24px}
+  .oyun-adi{margin-top:14px;font-size:clamp(36px,7vw,64px)}
+  .rakam{font-size:clamp(56px,19vh,96px)}
+  .harita{padding:0 30px 14px}
+  .harita.iskeleli .rakam{font-size:clamp(44px,13vh,70px)}
+  .kese-alani{margin-top:16px;width:clamp(110px,30vh,150px)}
+  .soru-pirpir{width:60px}
+  .balon{font-size:18px;padding:8px 16px}
+  .ust-cubuk{position:absolute;top:6px;left:12px;right:12px;width:auto}
+  .ada-rozet{position:absolute;left:62px;top:8px;font-size:15px;padding:6px 12px}
+  .oyun-govde{gap:4px;justify-content:center}
+  .rakam{font-size:clamp(50px,17vh,80px)}
+  .rakam::after{width:24px;height:24px;line-height:24px;font-size:14px;bottom:-10px}
+  .soru-pirpir{width:44px}
+  .sandiklar{gap:12px}
+  .sandik{width:auto;min-width:96px}
+  .sandik svg{display:none}
+  .sandik .etiket{margin:0;font-size:22px;padding:6px 16px;border:3px solid #D9B979}
+  .kimlik{padding:4px 10px}
+  .kimlik-alan .deger{min-height:38px;font-size:18px}
+  .halat{height:28px}.dugum{width:20px;height:20px}.tur-sandigi{width:44px}
+  #s-son{justify-content:flex-start;overflow-y:auto}
+  .panel{padding:12px 18px}
+  .tersane{overflow-y:auto}
+  .tersane-gemi{width:min(36vw,300px)}
+}
+@media (orientation:portrait){
+  .son-orta{flex-direction:column}
+  .odul-sandik{width:100%;flex-direction:row;gap:10px}
+  .odul-btn{width:90px}
+  .giris-orta{flex-direction:column;gap:10px}
+  .giris-gemi{left:50%;transform:translateX(-50%);bottom:5%;width:min(70vw,340px);animation:none}
+  .rakam{font-size:clamp(78px,13vh,150px)}
+  .sandiklar{flex-direction:column;align-items:center;gap:10px;width:100%}
+  .sandik{flex-direction:row;width:min(92vw,460px);background:#fff;border-radius:22px;padding:6px 14px;
+    box-shadow:0 5px 0 rgba(0,0,0,.15);gap:12px}
+  .sandik svg{width:70px;filter:none}
+  .sandik .etiket{margin:0;box-shadow:none;text-align:left;padding:4px 6px}
+  .tersane{flex-direction:column;overflow-y:auto;justify-content:flex-start}
+  .tersane-gemi{width:min(80vw,380px)}
+  .parca-listesi{grid-template-columns:1fr;width:min(92vw,460px)}
+  .parca-kart{min-height:60px;padding:6px 14px}
+}
+</style>
+</head>
+<body>
+
+<!-- =========================================================
+     SVG SEMBOLLERİ (altın, sandık, Pırpır)
+     ========================================================= -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- Altın para -->
+    <symbol id="altin" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="18" fill="#FFD600" stroke="#E0A800" stroke-width="3"/>
+      <circle cx="20" cy="20" r="11" fill="none" stroke="#E0A800" stroke-width="2"/>
+      <path d="M14 12 Q18 9 22 11" stroke="#FFF59D" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </symbol>
+    <!-- 10 altınlık kese (onluk) -->
+    <symbol id="kese" viewBox="0 0 40 40">
+      <path d="M13 9 Q20 13 27 9 L24 15 Q36 22 34 32 Q32 38 20 38 Q8 38 6 32 Q4 22 16 15 Z" fill="#C98A3E" stroke="#6D4520" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M15 15 Q20 17 25 15" stroke="#6D4520" stroke-width="2.5" fill="none"/>
+      <text x="20" y="32" text-anchor="middle" font-size="13" font-weight="900" fill="#FFD600" font-family="Nunito,Trebuchet MS,sans-serif">10</text>
+    </symbol>
+    <!-- Hazine sandığı -->
+    <symbol id="sandik" viewBox="0 0 120 100">
+      <path d="M12 44 Q60 4 108 44 Z" fill="#A0652E" stroke="#5D3A1A" stroke-width="4" stroke-linejoin="round"/>
+      <rect x="12" y="44" width="96" height="48" rx="6" fill="#8D5524" stroke="#5D3A1A" stroke-width="4"/>
+      <rect x="24" y="18" width="12" height="74" fill="#FFD600" stroke="#5D3A1A" stroke-width="3"/>
+      <rect x="84" y="18" width="12" height="74" fill="#FFD600" stroke="#5D3A1A" stroke-width="3"/>
+      <rect x="12" y="40" width="96" height="10" fill="#FFD600" stroke="#5D3A1A" stroke-width="3"/>
+      <rect x="51" y="46" width="18" height="22" rx="4" fill="#FFD600" stroke="#5D3A1A" stroke-width="3"/>
+      <circle cx="60" cy="56" r="3" fill="#5D3A1A"/>
+      <path d="M44 74 h32" stroke="#5D3A1A" stroke-width="3" opacity=".35"/>
+    </symbol>
+    <!-- Pırpır: korsan papağan (özgün karakter) -->
+    <symbol id="pirpir" viewBox="0 0 120 150">
+      <path d="M52 118 L40 146 L58 130 L62 148 L70 122 Z" fill="#1E9B5C" stroke="#14683D" stroke-width="3" stroke-linejoin="round"/>
+      <ellipse cx="60" cy="90" rx="32" ry="38" fill="#2EB872" stroke="#14683D" stroke-width="3"/>
+      <ellipse cx="62" cy="98" rx="16" ry="24" fill="#FFD600"/>
+      <ellipse cx="36" cy="92" rx="13" ry="26" fill="#1E9B5C" stroke="#14683D" stroke-width="3" transform="rotate(12 36 92)"/>
+      <ellipse cx="86" cy="92" rx="11" ry="24" fill="#1E9B5C" stroke="#14683D" stroke-width="3" transform="rotate(-12 86 92)"/>
+      <circle cx="60" cy="50" r="27" fill="#2EB872" stroke="#14683D" stroke-width="3"/>
+      <circle cx="71" cy="45" r="7" fill="#fff"/><circle cx="72" cy="46" r="3.5" fill="#263238"/>
+      <path d="M36 34 L86 40" stroke="#263238" stroke-width="3"/>
+      <circle cx="49" cy="45" r="8" fill="#263238"/>
+      <path d="M52 58 Q60 80 68 58 Q60 62 52 58 Z" fill="#FF8F00" stroke="#C66A00" stroke-width="2"/>
+      <path d="M26 32 Q60 -2 94 32 Q60 20 26 32 Z" fill="#263238" stroke="#111" stroke-width="2"/>
+      <circle cx="60" cy="18" r="5" fill="#fff"/>
+      <path d="M48 126 v10 M72 126 v10" stroke="#FF8F00" stroke-width="5" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div id="sahne">
+
+  <!-- =====================================================
+       EKRAN 1 — GİRİŞ
+       ===================================================== -->
+  <section class="ekran aktif" id="s-giris">
+    <svg class="giris-arka" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <circle cx="1040" cy="110" r="60" fill="#FFE57F"/>
+      <g class="bulut"><ellipse cx="100" cy="120" rx="70" ry="24" fill="#fff" opacity=".9"/><ellipse cx="140" cy="104" rx="40" ry="24" fill="#fff" opacity=".9"/></g>
+      <g class="bulut" style="animation-delay:-18s"><ellipse cx="200" cy="200" rx="60" ry="20" fill="#fff" opacity=".8"/></g>
+      <!-- Ada -->
+      <ellipse cx="1000" cy="380" rx="190" ry="44" fill="#FFE0A3"/>
+      <path d="M990 372 Q996 280 1010 230" stroke="#8D5524" stroke-width="14" fill="none" stroke-linecap="round"/>
+      <path d="M1010 232 q-70 -10 -100 30 M1010 232 q-40 -50 -100 -40 M1010 232 q30 -60 90 -50 M1010 232 q70 0 90 50" stroke="#2EB872" stroke-width="20" fill="none" stroke-linecap="round"/>
+      <path d="M1060 360 l22 16 M1082 360 l-22 16" stroke="#C62828" stroke-width="7" stroke-linecap="round"/>
+      <!-- Dalgalar -->
+      <path class="dalga" d="M-60 420 q50 -18 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 V700 H-60Z" fill="#29B6F6" opacity=".7"/>
+      <path class="dalga ikinci" d="M-60 520 q50 -18 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 V700 H-60Z" fill="#0288D1" opacity=".8"/>
+    </svg>
+
+    <div class="ust-cubuk giris-ust">
+      <div class="altin-rozet"><svg><use href="#altin"/></svg><span class="altin-sayi">0</span></div>
+      <div style="display:flex;gap:10px">
+        <button class="ikon-btn" data-git="gemi" aria-label="Gemim">⚓</button>
+        <button class="ikon-btn" data-git="ayar" aria-label="Ayarlar">⚙️</button>
+      </div>
+    </div>
+
+    <h1 class="oyun-adi">Rakam Korsanları<small>Basamak · Sayı Değeri · Basamak Değeri</small></h1>
+
+    <div class="giris-orta">
+      <svg class="giris-pirpir" viewBox="0 0 120 150"><use href="#pirpir"/></svg>
+      <button class="btn" id="yelken-ac">⛵ Yelken Aç!</button>
+    </div>
+
+    <div class="giris-gemi gemi-kap"></div>
+  </section>
+
+  <!-- =====================================================
+       EKRAN 2 — OYUN
+       ===================================================== -->
+  <section class="ekran" id="s-oyun">
+    <div class="ust-cubuk">
+      <button class="ikon-btn" data-git="giris" aria-label="Ana menü">🏠</button>
+      <div class="ada-rozet" id="ada-rozet">🏝️ 1. Ada</div>
+      <div class="altin-rozet"><svg><use href="#altin"/></svg><span id="tur-altin">0</span></div>
+    </div>
+
+    <div class="oyun-govde">
+      <div class="harita">
+        <span class="harita-x">✕</span>
+        <div class="sayi" id="sayi"></div>
+      </div>
+
+      <div class="soru-satir">
+        <svg class="soru-pirpir" viewBox="0 0 120 150"><use href="#pirpir"/></svg>
+        <div class="balon" id="soru-metni">Parlayan rakama dokun!</div>
+      </div>
+
+      <div class="kimlik" id="kimlik"></div>
+
+      <div class="sandiklar" id="sandiklar"></div>
+    </div>
+
+    <div class="alt-serit">
+      <div class="halat" id="halat"></div>
+      <svg class="tur-sandigi" viewBox="0 0 120 100"><use href="#sandik"/></svg>
+    </div>
+  </section>
+
+  <!-- =====================================================
+       EKRAN 3 — TUR SONU
+       ===================================================== -->
+  <section class="ekran" id="s-son">
+    <div class="panel">
+      <h2 class="baslik">Tur Bitti! 🏴‍☠️</h2>
+      <div class="son-altin"><svg><use href="#altin"/></svg>+<span id="son-altin">0</span></div>
+      <div class="son-yildiz" id="son-yildiz">⭐ 0 ustalık yıldızı</div>
+      <div class="son-orta">
+        <div class="tip-tablo" id="tip-tablo"></div>
+        <div class="odul-sandik">
+          <button class="odul-btn" id="odul-btn" aria-label="Sandığı aç"></button>
+          <div class="odul-yazi" id="odul-yazi">Sandığı aç!</div>
+          <div class="odul-kural">Her sandıkta 5 altın var.<br>5'te 1 şansla +5 bonus!</div>
+        </div>
+      </div>
+      <div class="merak" id="merak"></div>
+      <div class="dugme-sirasi">
+        <button class="btn" data-git="oyun">🔁 Bir tur daha</button>
+        <button class="btn mavi" data-git="gemi">⚓ Gemime git</button>
+        <button class="btn gri" data-git="giris">🏠 Ana menü</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================
+       EKRAN 4 — GEMİM (TERSANE)
+       ===================================================== -->
+  <section class="ekran" id="s-gemi">
+    <div class="ust-cubuk">
+      <button class="ikon-btn" data-git="giris" aria-label="Ana menü">🏠</button>
+      <h2 class="baslik" style="margin:0">Gemim</h2>
+      <div class="altin-rozet"><svg><use href="#altin"/></svg><span class="altin-sayi">0</span></div>
+    </div>
+    <div class="tersane">
+      <div class="tersane-gemi gemi-kap"></div>
+      <div>
+        <div class="parca-listesi" id="parca-listesi"></div>
+        <div class="dugme-sirasi" style="margin-top:16px">
+          <button class="btn" data-git="oyun">⛵ Yelken Aç!</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================
+       EKRAN 5 — AYARLAR
+       ===================================================== -->
+  <section class="ekran" id="s-ayar">
+    <div class="panel">
+      <h2 class="baslik">Ayarlar ⚙️</h2>
+      <div class="ayar-satir">
+        <span>🔊 Ses</span>
+        <button class="btn yesil" id="ses-dugme">Açık</button>
+      </div>
+      <div class="ayar-satir">
+        <span>🗑️ Tüm ilerleme</span>
+        <button class="btn kirmizi" id="sifirla-dugme">Sıfırla</button>
+      </div>
+      <div class="dugme-sirasi" style="margin-top:14px">
+        <button class="btn gri" data-git="giris">⬅️ Geri</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Sıfırlama onay penceresi (tarayıcı uyarısı yerine) -->
+<div class="ortu" id="onay">
+  <div class="panel">
+    <div style="font-size:54px">🏴‍☠️</div>
+    <p>Emin misin?<br>Tüm altınlar, gemi parçaları ve rekor silinecek.</p>
+    <div class="dugme-sirasi">
+      <button class="btn kirmizi" id="onay-evet">Evet, sil</button>
+      <button class="btn gri" id="onay-hayir">Vazgeç</button>
+    </div>
+  </div>
+</div>
+
+<div id="konfeti" aria-hidden="true"></div>
+<footer>Sinan İnce 2026</footer>
+
+<script>
+/* =========================================================
+   1. SABİTLER
+   ========================================================= */
+const KAYIT_ANAHTARI = 'rakam_korsanlari_v1';
+const OZET_ANAHTARI  = 'sinanince_ozet';
+const DOSYA_ADI      = 'rakam_korsanlari.html';
+const KAZANIM        = 'MAT.2.1.2';
+const TUR_SORU       = 10;
+
+// Tersane parçaları (hepsi kozmetik). Satın alma 5. aşamada açılır.
+const PARCALAR = [
+  { id:'yelken', ad:'Kırmızı yelken', ikon:'⛵', fiyat:15 },
+  { id:'bayrak', ad:'Korsan bayrağı', ikon:'🏴‍☠️', fiyat:30 },
+  { id:'dumen',  ad:'Altın dümen',    ikon:'☸️', fiyat:45 },
+  { id:'durbun', ad:'Dürbün',         ikon:'🔭', fiyat:60 },
+  { id:'figur',  ad:'Köpekbalığı başı', ikon:'🦈', fiyat:80 },
+  { id:'hazine', ad:'Güverte hazinesi', ikon:'💰', fiyat:100 }
+];
+
+// Soru tipleri (istatistik ve tur sonu tablosu için)
+const TIPLER = [
+  { id:'ad',      ad:'Basamak adı' },
+  { id:'sayi',    ad:'Sayı değeri' },
+  { id:'basamak', ad:'Basamak değeri' },
+  { id:'kart',    ad:'Kimlik kartı' },
+  { id:'ters',    ad:'Ters soru' }
+];
+
+/* =========================================================
+   2. KAYIT (localStorage)
+   ========================================================= */
+function varsayilanKayit(){
+  const ist = {};
+  TIPLER.forEach(t => ist[t.id] = { d:0, t:0 });
+  return { surum:1, altin:0, parcalar:[], kademe:1, ustaKademe:1, enIyi:0, ses:true, istatistik:ist };
+}
+function kayitYukle(){
+  const v = varsayilanKayit();
+  try{
+    const h = JSON.parse(localStorage.getItem(KAYIT_ANAHTARI));
+    if (h && typeof h === 'object') return { ...v, ...h, istatistik:{ ...v.istatistik, ...(h.istatistik || {}) } };
+  }catch(e){}
+  return v;
+}
+function kaydet(){ try{ localStorage.setItem(KAYIT_ANAHTARI, JSON.stringify(kayit)); }catch(e){} }
+let kayit = kayitYukle();
+
+// Yerel tarih: YYYY-MM-DD
+function bugun(){
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+// Ortak site özeti — yalnızca bu oyunun kaydına dokunur (tur sonunda çağrılacak)
+function ozetYaz(ustaOldu){
+  try{
+    let o = JSON.parse(localStorage.getItem(OZET_ANAHTARI));
+    if (!o || typeof o !== 'object' || Array.isArray(o)) o = {};
+    const eski = o[DOSYA_ADI] || {};
+    const usta = new Set(eski.usta || []);
+    if (ustaOldu) usta.add(KAZANIM);
+    o[DOSYA_ADI] = { son:bugun(), enIyi:kayit.enIyi, usta:[...usta] };
+    localStorage.setItem(OZET_ANAHTARI, JSON.stringify(o));
+  }catch(e){}
+}
+function ozetSil(){
+  try{
+    const o = JSON.parse(localStorage.getItem(OZET_ANAHTARI));
+    if (o && typeof o === 'object'){ delete o[DOSYA_ADI]; localStorage.setItem(OZET_ANAHTARI, JSON.stringify(o)); }
+  }catch(e){}
+}
+
+/* =========================================================
+   3. SES (Web Audio API — dosya yok)
+   ========================================================= */
+let actx = null;
+function sesBaslat(){
+  if (!actx){ try{ actx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){} }
+  if (actx && actx.state === 'suspended') actx.resume();
+}
+function ton(frek, sure, tip='triangle', gecikme=0, hacim=.18){
+  if (!kayit.ses || !actx) return;
+  const t = actx.currentTime + gecikme;
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = tip; o.frequency.setValueAtTime(frek, t);
+  g.gain.setValueAtTime(.0001, t);
+  g.gain.exponentialRampToValueAtTime(hacim, t + .02);
+  g.gain.exponentialRampToValueAtTime(.0001, t + sure);
+  o.connect(g).connect(actx.destination);
+  o.start(t); o.stop(t + sure + .05);
+}
+const SES = {
+  tik(){ ton(660, .08) },
+  adim(){ ton(880, .12, 'sine') },
+  yelken(){ [523,659,784,1047].forEach((f,i) => ton(f, .2, 'triangle', i*.09)) },
+  // Doğru: sandık gıcırtısı + kombo ile yarım nota yükselen altın şıngırtısı
+  dogru(kombo){
+    if (!kayit.ses || !actx) return;
+    const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(140, t); o.frequency.linearRampToValueAtTime(260, t + .18);
+    g.gain.setValueAtTime(.05, t); g.gain.exponentialRampToValueAtTime(.0001, t + .2);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + .22);
+    const taban = 784 * Math.pow(2, Math.min(kombo, 12) / 12);
+    ton(taban, .18, 'sine', .16, .2); ton(taban * 1.5, .25, 'sine', .26, .16);
+  },
+  sandik(bonus){ [392,523,659,784].forEach((f,i) => ton(f, .22, 'triangle', i*.08));
+    if (bonus) [1047,1319,1568,2093].forEach((f,i) => ton(f, .2, 'sine', .4 + i*.07, .15)); },
+  seri(){ [784,988,1175,1568].forEach((f,i) => ton(f, .14, 'square', .25 + i*.06, .07)) },
+  fanfar(){ [523,523,659,784,659,784,1047].forEach((f,i) => ton(f, i === 6 ? .5 : .16, 'triangle', i*.13, .16)) },
+  satin(){ ton(523,.12,'square',0,.08); ton(784,.12,'square',.1,.08); ton(1047,.3,'triangle',.2,.18) },
+  // Yanlış: yumuşak, alçak "hmm"
+  yanlis(){ ton(262, .18, 'sine', 0, .14); ton(220, .26, 'sine', .16, .12) }
+};
+document.addEventListener('pointerdown', sesBaslat);
+
+/* =========================================================
+   3b. KUTLAMA EFEKTLERİ (konfeti, altın yağmuru, kombo rozeti)
+   ========================================================= */
+const KONFETI_RENK = ['#FF6B35', '#FFD600', '#FF4D8D', '#00C9A7', '#4D9FFF', '#A855F7'];
+function konfeti(adet = 60, altinMi = false){
+  const kap = document.getElementById('konfeti');
+  for (let i = 0; i < adet; i++){
+    const k = document.createElement('div');
+    k.className = 'kp' + (altinMi ? ' altin-kp' : '');
+    if (!altinMi) k.style.background = KONFETI_RENK[i % KONFETI_RENK.length];
+    k.style.left = Math.random() * 100 + 'vw';
+    k.style.setProperty('--dx', (Math.random() * 200 - 100) + 'px');
+    k.style.setProperty('--rot', (Math.random() * 900 - 450) + 'deg');
+    const sure = 1.6 + Math.random() * 1.4;
+    k.style.animationDuration = sure + 's';
+    k.style.animationDelay = Math.random() * .5 + 's';
+    kap.appendChild(k);
+    setTimeout(() => k.remove(), (sure + .6) * 1000);
+  }
+}
+function komboRozet(n){
+  const r = document.createElement('div');
+  r.className = 'kombo-rozet';
+  r.textContent = `🔥 ${n}'li seri!`;
+  document.body.appendChild(r);
+  setTimeout(() => r.remove(), 1400);
+}
+function pirpirOynat(tip){
+  const p = document.querySelector('#s-oyun .soru-pirpir');
+  p.classList.remove('hopla', 'cirp'); void p.getBoundingClientRect(); p.classList.add(tip);
+}
+
+/* =========================================================
+   4. GEMİ ÇİZİMİ (sahip olunan parçalar görünür)
+   ========================================================= */
+function gemiSVG(yeniId){
+  const v = id => (kayit.parcalar.includes(id) ? ' var' : '') + (id === yeniId ? ' parlak' : '');
+  return `
+  <svg viewBox="0 0 300 260" aria-label="Korsan gemisi">
+    <rect x="146" y="20" width="8" height="160" fill="#5D3A1A"/>
+    <path d="M154 22 L186 30 L154 38 Z" fill="#fff" stroke="#999" stroke-width="2"/>
+    <g class="gemi-parca${v('bayrak')}">
+      <rect x="154" y="14" width="50" height="32" fill="#263238"/>
+      <circle cx="179" cy="27" r="7" fill="#fff"/>
+      <path d="M168 40 l22 -6 M168 34 l22 6" stroke="#fff" stroke-width="3"/>
+    </g>
+    <path d="M96 54 Q150 42 204 54 L198 144 Q150 154 102 144 Z" fill="#FFF8E1" stroke="#D9C9A0" stroke-width="3"/>
+    <g class="gemi-parca${v('yelken')}">
+      <path d="M96 54 Q150 42 204 54 L198 144 Q150 154 102 144 Z" fill="#E53935" stroke="#A62824" stroke-width="3"/>
+      <path d="M99 84 Q150 76 201 84 M101 114 Q150 106 199 114" stroke="#fff" stroke-width="8" fill="none"/>
+    </g>
+    <path d="M24 170 L276 170 L248 226 Q150 244 52 226 Z" fill="#8D5524" stroke="#5D3A1A" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M34 190 H266 M42 208 H258" stroke="#5D3A1A" stroke-width="3" opacity=".5"/>
+    <circle cx="100" cy="199" r="7" fill="#FFE57F" stroke="#5D3A1A" stroke-width="3"/>
+    <circle cx="150" cy="199" r="7" fill="#FFE57F" stroke="#5D3A1A" stroke-width="3"/>
+    <circle cx="200" cy="199" r="7" fill="#FFE57F" stroke="#5D3A1A" stroke-width="3"/>
+    <g class="gemi-parca${v('dumen')}">
+      <circle cx="56" cy="150" r="17" fill="none" stroke="#FFD600" stroke-width="5"/>
+      <path d="M56 128 V172 M34 150 H78 M41 135 L71 165 M71 135 L41 165" stroke="#FFD600" stroke-width="3"/>
+      <rect x="53" y="150" width="6" height="22" fill="#5D3A1A"/>
+    </g>
+    <g class="gemi-parca${v('durbun')}">
+      <rect x="196" y="150" width="40" height="10" rx="4" fill="#FFD600" stroke="#5D3A1A" stroke-width="2" transform="rotate(-20 216 155)"/>
+      <rect x="202" y="160" width="6" height="12" fill="#5D3A1A"/>
+    </g>
+    <g class="gemi-parca${v('figur')}">
+      <path d="M272 172 Q300 160 296 186 Q286 196 262 190 Z" fill="#90A4AE" stroke="#455A64" stroke-width="3"/>
+      <circle cx="284" cy="174" r="3" fill="#263238"/>
+      <path d="M270 186 l4 -5 l4 5 l4 -5 l4 5" stroke="#fff" stroke-width="2" fill="none"/>
+    </g>
+    <g class="gemi-parca${v('hazine')}">
+      <svg x="120" y="140" width="40" height="34"><use href="#sandik"/></svg>
+    </g>
+  </svg>`;
+}
+function gemileriCiz(yeniId){ document.querySelectorAll('.gemi-kap').forEach(k => k.innerHTML = gemiSVG(yeniId)); }
+function altinlariYaz(){ document.querySelectorAll('.altin-sayi').forEach(e => e.textContent = kayit.altin); }
+
+/* =========================================================
+   5. SAHNE YÖNETİCİSİ
+   ========================================================= */
+const EKRANLAR = { giris:'s-giris', oyun:'s-oyun', son:'s-son', gemi:'s-gemi', ayar:'s-ayar' };
+const GIRIS_FN = { giris:girisCiz, oyun:turBaslat, son:sonCiz, gemi:gemiCiz, ayar:ayarCiz };
+let aktifEkran = 'giris';
+function git(ad){
+  if (aktifEkran === 'son' && ad !== 'son' && tur && !tur.sandikAcildi) sandikAc(true);
+  document.querySelectorAll('.ekran').forEach(e => e.classList.remove('aktif'));
+  document.getElementById(EKRANLAR[ad]).classList.add('aktif');
+  aktifEkran = ad;
+  if (GIRIS_FN[ad]) GIRIS_FN[ad]();
+}
+// data-git="..." taşıyan tüm düğmeler
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-git]');
+  if (!b) return;
+  SES.tik();
+  git(b.dataset.git);
+});
+
+/* =========================================================
+   6. GİRİŞ EKRANI
+   ========================================================= */
+function girisCiz(){ altinlariYaz(); gemileriCiz(); }
+document.getElementById('yelken-ac').addEventListener('click', () => { SES.yelken(); git('oyun'); });
+
+/* =========================================================
+   7. OYUN EKRANI — MEKANİK, İÇERİK VE ZORLUK (Aşama 4)
+   Adalar (kademeler):
+   1. Ada  basamak adı, keseler baştan açık
+   2. Ada  sayı değeri / basamak değeri, görsel kapalı
+   3. Ada  Rakam Kimlik Kartı; 0'lı ve tekrar eden rakamlı sayılar
+   4. Ada  ters sorular + kart + basamak değeri
+   Geçiş: ilk denemede art arda 3 doğru → üst ada; art arda 2 hatalı soru → sessizce alt ada.
+   ========================================================= */
+let tur = null;
+let kilit = false;                       // geçiş sırasında dokunmaları kilitler
+const rastgele = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const karistir = d => { const a = [...d]; for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const sec = d => d[Math.floor(Math.random() * d.length)];
+
+const OVGU = ['Harika!', 'Hazine senin!', 'Yo-ho-ho!', 'Süper korsan!', 'Tam isabet!'];
+const BASAMAK_AD = ['Onlar basamağı', 'Birler basamağı'];
+const MAKS_KADEME = 4;
+const KADEME_TIPLERI = {
+  1: ['ad'],
+  2: ['sayi', 'basamak', 'basamak', 'ad'],
+  3: ['kart', 'kart', 'sayi', 'basamak'],
+  4: ['ters', 'ters', 'kart', 'basamak']
+};
+
+// --- Türkçe bulunma eki: 67'deki, 43'teki, 90'daki ---------------
+const SON_SOZCUK_EKI = {
+  1:'de', 2:'de', 3:'te', 4:'te', 5:'te', 6:'da', 7:'de', 8:'de', 9:'da',          // birler
+  10:'da', 20:'de', 30:'da', 40:'ta', 50:'de', 60:'ta', 70:'te', 80:'de', 90:'da'   // onlar (birler 0)
+};
+const ekDe = n => SON_SOZCUK_EKI[n % 10 === 0 ? n : n % 10];
+const deki = n => `${n}'${ekDe(n)}ki`;
+
+// --- Tur başlangıcı ve ada rozeti -------------------------------
+function turBaslat(){
+  tur = { soruNo:0, altin:0, yildiz:0, kombo:0, tipler:{}, sonSayilar:[], sonTipler:[], soru:null, tekrar:[],
+          kademe:Math.max(1, kayit.kademe - 1),         // ısınma: son adanın bir altından başla
+          seri:0, yanlisArka:0, ilkDogru:0 };
+  kilit = false;
+  document.getElementById('tur-altin').textContent = 0;
+  adaRozet(false);
+  halatCiz();
+  sonrakiSoru();
+}
+function adaRozet(yeni){
+  const r = document.getElementById('ada-rozet');
+  r.textContent = `🏝️ ${tur.kademe}. Ada`;
+  r.classList.remove('yeni');
+  if (yeni){ void r.offsetWidth; r.classList.add('yeni'); }
+}
+function kademeDegistir(yon){
+  const yeniK = Math.min(MAKS_KADEME, Math.max(1, tur.kademe + yon));
+  if (yeniK === tur.kademe) return false;
+  tur.kademe = yeniK;
+  kayit.kademe = yeniK;
+  kayit.ustaKademe = Math.max(kayit.ustaKademe, yeniK);
+  kaydet();
+  adaRozet(yon > 0);                                  // inişte kutlama yok (sessiz)
+  return true;
+}
+
+function halatCiz(){
+  const h = document.getElementById('halat');
+  h.innerHTML = '';
+  for (let i = 0; i < TUR_SORU; i++){
+    const d = document.createElement('span');
+    d.className = 'dugum' + (i < tur.soruNo ? ' dolu' : '');
+    h.appendChild(d);
+  }
+}
+
+// --- Sayı seçimi -------------------------------------------------
+// tur: 'duz' (rakamlar 1–9, farklı) | 'sifir' (x0) | 'ikiz' (44) | 'karisik' (kademe 3–4 dağılımı)
+function sayiSec(tur_ = 'duz'){
+  let tip = tur_;
+  if (tip === 'karisik'){ const r = Math.random(); tip = r < .25 ? 'sifir' : r < .45 ? 'ikiz' : 'duz'; }
+  let s, deneme = 0;
+  do {
+    const o = rastgele(1, 9);
+    if (tip === 'sifir') s = o * 10;
+    else if (tip === 'ikiz') s = o * 11;
+    else { let b; do { b = rastgele(1, 9); } while (b === o); s = o * 10 + b; }
+  } while (tur.sonSayilar.includes(s) && ++deneme < 60);
+  tur.sonSayilar.push(s); if (tur.sonSayilar.length > 8) tur.sonSayilar.shift();
+  return s;
+}
+const rakamAl = (sayi, hedef) => hedef === 0 ? Math.floor(sayi / 10) : sayi % 10;
+const basDegeri = (sayi, hedef) => hedef === 0 ? rakamAl(sayi, 0) * 10 : rakamAl(sayi, 1);
+
+// Doğru + 2 benzersiz çeldirici (0'lı ve ikiz sayılarda çakışma olmaz)
+function sayisalSecenekler(dogru, sayi, hedef){
+  const d = rakamAl(sayi, hedef), diger = rakamAl(sayi, 1 - hedef);
+  const adaylar = [d, d * 10, sayi, diger, diger * 10, d + 1, (d + 1) * 10];
+  const sec_ = [dogru];
+  for (const a of adaylar){ if (sec_.length === 3) break; if (!sec_.includes(a) && a <= 99) sec_.push(a); }
+  return karistir(sec_);
+}
+
+// --- Adım (tek cevaplık parça) üretimi ---------------------------
+function adimUret(tip, sayi, hedef){
+  const d = rakamAl(sayi, hedef);
+  const ortak = { tip, sayi, hedef, d };
+  if (tip === 'ad')
+    return { ...ortak, metin:'Parlayan rakam hangi basamakta?', kisa:'Basamak adı', secenekler:BASAMAK_AD, dogru:BASAMAK_AD[hedef] };
+  if (tip === 'sayi')
+    return { ...ortak, metin:'Parlayan rakamın sayı değeri kaç?', kisa:'Sayı değeri', secenekler:sayisalSecenekler(d, sayi, hedef), dogru:d };
+  return { ...ortak, tip:'basamak', metin:'Parlayan rakamın basamak değeri kaç?', kisa:'Basamak değeri',
+           secenekler:sayisalSecenekler(basDegeri(sayi, hedef), sayi, hedef), dogru:basDegeri(sayi, hedef) };
+}
+
+// --- Soru üretimi -------------------------------------------------
+function tipSec(){
+  if (tur.kademe === 1 && tur.soruNo < 3) return 'ad';
+  let adaylar = KADEME_TIPLERI[tur.kademe];
+  const son3 = tur.sonTipler.slice(-3);
+  if (son3.length === 3 && son3.every(t => t === son3[0])){
+    const kalan = adaylar.filter(t => t !== son3[0]);
+    if (kalan.length) adaylar = kalan;
+  }
+  return sec(adaylar);
+}
+function hedefSec(){                                   // onlar/birler dengeli
+  const son = tur.sonHedef;
+  tur.sonHedef = Math.random() < (son === 0 ? .35 : son === 1 ? .65 : .5) ? 0 : 1;
+  return tur.sonHedef;
+}
+
+function soruUret(sabitTip, sabitHedef){
+  const tip = sabitTip || tipSec();
+  const sayiTuru = tur.kademe >= 3 ? 'karisik' : 'duz';
+  if (tip === 'ters') return tersUret(sabitHedef);
+  const sayi = sayiSec(sayiTuru);
+  const hedef = sabitHedef !== undefined ? sabitHedef : hedefSec();
+  if (tip === 'kart'){
+    return { tip, sayi, hedef, gosterim:[{ sayi, hedef }], kart:true,
+             adimlar:['ad', 'sayi', 'basamak'].map(t => adimUret(t, sayi, hedef)), adimNo:0, yanlisSayisi:0 };
+  }
+  return { tip, sayi, hedef, gosterim:[{ sayi, hedef }], adimlar:[adimUret(tip, sayi, hedef)], adimNo:0, yanlisSayisi:0 };
+}
+
+// --- Ters sorular (4. Ada) ---------------------------------------
+function tersUret(sabitHedef){
+  const tur3 = sec(['bul', 'bul', 'ayni', 'dokun']);
+  const hedef = sabitHedef !== undefined ? sabitHedef : hedefSec();
+
+  if (tur3 === 'bul'){
+    // "Basamak değeri 60 olan rakam hangi sayıda?"
+    const r = rastgele(1, 9), deger = hedef === 0 ? r * 10 : r;
+    const dogru = hedef === 0 ? r * 10 + farkli(r) : farkli(r) * 10 + r;
+    const yanlisYer = hedef === 0 ? farkli(r) * 10 + r : r * 10 + farkli(r);       // aynı rakam, öbür basamakta
+    let yok; do { const a = farkli(r), b = farkli(r); yok = a * 10 + b; } while ([dogru, yanlisYer].includes(yok) || yok % 11 === 0);
+    tur.sonSayilar.push(dogru);
+    return { tip:'ters', alt:'bul', hedef, gosterim:[], yanlisSayisi:0, adimNo:0,
+      adimlar:[{ tip:'ters', alt:'bul', r, deger, hedef, metin:`Basamak değeri ${deger} olan rakam hangi sayıda?`,
+                 secenekler:karistir([dogru, yanlisYer, yok]), dogru }] };
+  }
+  if (tur3 === 'ayni'){
+    // "67'deki 6 ile 76'daki 6'nın basamak değerleri aynı mı?"
+    const r = rastgele(1, 9), k1 = farkli(r);
+    const s1 = r * 10 + k1;                                   // r onlarda
+    const ayni = Math.random() < .4;
+    const s2 = ayni ? r * 10 + farkli(r, k1) : k1 * 10 + r;   // aynı: yine onlarda; farklı: birlerde
+    return { tip:'ters', alt:'ayni', hedef:0, gosterim:[{ sayi:s1, hedef:0 }, { sayi:s2, hedef:ayni ? 0 : 1 }], yanlisSayisi:0, adimNo:0,
+      adimlar:[{ tip:'ters', alt:'ayni', r, s1, s2, ayni,
+                 metin:`${deki(s1)} ${r} ile ${deki(s2)} ${r}: basamak değerleri aynı mı?`,
+                 secenekler:['Aynı', 'Farklı'], dogru: ayni ? 'Aynı' : 'Farklı' }] };
+  }
+  // 'dokun': "Basamak değeri 30 olan rakama dokun!"
+  const sayi = sayiSec(Math.random() < .4 ? 'ikiz' : 'duz');
+  const deger = basDegeri(sayi, hedef);
+  return { tip:'ters', alt:'dokun', sayi, hedef, gosterim:[{ sayi, hedef:-1, secilebilir:true }], yanlisSayisi:0, adimNo:0,
+    adimlar:[{ tip:'ters', alt:'dokun', sayi, hedef, d:rakamAl(sayi, hedef), deger,
+               metin:`Basamak değeri ${deger} olan rakama dokun!`, secenekler:[], dogru:hedef }] };
+}
+function farkli(...haric){ let x; do { x = rastgele(1, 9); } while (haric.includes(x)); return x; }
+
+// --- Çizim: sayılar ve iskele ------------------------------------
+// gosterim: [{sayi, hedef, secilebilir}] — hedef -1: parlayan yok
+function sayiCiz(gosterim){
+  const kap = document.getElementById('sayi');
+  kap.innerHTML = '';
+  document.querySelector('#s-oyun .harita').classList.remove('iskeleli');
+  if (!gosterim.length) kap.innerHTML = '<span class="rakam" style="color:#A57B3A">?</span>';
+  gosterim.forEach((g, gi) => {
+    if (gi > 0) kap.insertAdjacentHTML('beforeend', '<span class="sayi-ayrac">·</span>');
+    String(g.sayi).split('').forEach((r, i) => {
+      const sutun = document.createElement('div');
+      sutun.className = 'sutun ' + (i === 0 ? 'onlar' : 'birler') + (i === g.hedef ? ' hedef' : '');
+      const s = document.createElement('span');
+      s.className = 'rakam ' + (i === 0 ? 'onlar' : 'birler') + (i === g.hedef ? ' parla' : '') + (g.secilebilir ? ' secilebilir' : '');
+      s.dataset.rozet = i === 0 ? 'O' : 'B';
+      s.textContent = r;
+      if (g.secilebilir){
+        s.addEventListener('click', () => cevapla(i, s));
+      } else if (i === g.hedef){
+        s.addEventListener('click', () => { s.classList.remove('zipla'); void s.offsetWidth; s.classList.add('zipla'); SES.tik(); });
+      }
+      const alan = document.createElement('div');
+      alan.className = 'kese-alani';
+      const n = Number(r);
+      for (let k = 0; k < n; k++) alan.insertAdjacentHTML('beforeend', `<svg><use href="#${i === 0 ? 'kese' : 'altin'}"/></svg>`);
+      const etiket = document.createElement('div');
+      etiket.className = 'iskele-etiket';
+      etiket.textContent = i === 0 ? `${n} onluk = ${n * 10}` : `${n} birlik = ${n}`;
+      sutun.append(s, alan, etiket);
+      kap.appendChild(sutun);
+    });
+  });
+}
+
+// Görsel iskeleyi açar: keseler ve altınlar tek tek belirir (bir soruda bir kez)
+function iskeleGoster(sessiz){
+  const harita = document.querySelector('#s-oyun .harita');
+  if (harita.classList.contains('iskeleli')) return;
+  harita.classList.add('iskeleli');
+  let gecikme = 0;
+  document.querySelectorAll('#sayi .kese-alani').forEach(alan => {
+    alan.querySelectorAll('svg').forEach(el => {
+      setTimeout(() => { el.classList.add('goster'); if (!sessiz) ton(990, .05, 'sine', 0, .06); }, gecikme);
+      gecikme += sessiz ? 30 : 110;
+    });
+    gecikme += sessiz ? 0 : 200;
+  });
+}
+
+// --- Çeldiriciye özel kısa açıklama (Pırpır söyler) --------------
+function aciklama(a, secim){
+  if (a.tip === 'ters'){
+    if (a.alt === 'bul'){
+      const yer = Math.floor(secim / 10) === a.r ? 0 : secim % 10 === a.r ? 1 : -1;
+      if (yer === -1) return `${secim} sayısında hiç ${a.r} yok! Önce ${a.r} rakamını ara.`;
+      return `${deki(secim)} ${a.r} ${yer === 0 ? 'onlar' : 'birler'} basamağında, basamak değeri ${basDegeri(secim, yer)}.`;
+    }
+    if (a.alt === 'ayni'){
+      const b1 = a.r * 10, b2 = basDegeri(a.s2, Math.floor(a.s2 / 10) === a.r ? 0 : 1);
+      return `${deki(a.s1)} ${a.r} → ${b1}, ${deki(a.s2)} ${a.r} → ${b2}. ${b1 === b2 ? 'Aynı!' : 'Farklı!'}`;
+    }
+    // dokun
+    const yanlisYer = 1 - a.hedef, yd = rakamAl(a.sayi, yanlisYer);
+    return `Bu ${yd} ${yanlisYer === 0 ? 'onlar' : 'birler'} basamağında: değeri ${basDegeri(a.sayi, yanlisYer)}. Öbür rakama bak!`;
+  }
+  const d = a.d;
+  if (a.tip === 'ad')
+    return a.hedef === 0 ? 'Soldaki ev onlar basamağı, sağdaki ev birler!' : 'Sağdaki ev birler basamağı, soldaki ev onlar!';
+  if (secim === a.sayi) return `${a.sayi} bütün hazine! Biz yalnızca parlayan rakama bakıyoruz.`;
+  if (d === 0) return 'Sıfır demek hiç yok demek: 0 birlik = 0.';
+  if (a.tip === 'sayi') return `Sayı değeri rakamın kendisidir: ${d}.`;
+  if (a.hedef === 0) return `${d} onlar basamağında oturuyor. ${d} onluk = ${d * 10}!`;
+  return `${d} birler basamağında. ${d} birlik = ${d}, basamak değeri ${d}!`;
+}
+
+// Kapağı açılabilen sandık (içinde altın)
+function sandikSVG(){
+  return `<svg viewBox="0 0 120 100">
+    <g class="ic-altin"><circle cx="45" cy="44" r="10" fill="#FFD600" stroke="#E0A800" stroke-width="3"/>
+      <circle cx="62" cy="40" r="10" fill="#FFD600" stroke="#E0A800" stroke-width="3"/>
+      <circle cx="78" cy="45" r="10" fill="#FFD600" stroke="#E0A800" stroke-width="3"/></g>
+    <rect x="12" y="44" width="96" height="48" rx="6" fill="#8D5524" stroke="#5D3A1A" stroke-width="4"/>
+    <rect x="24" y="44" width="12" height="48" fill="#FFD600" stroke="#5D3A1A" stroke-width="3"/>
+    <rect x="84" y="44" width="12" height="48" fill="#FFD600" stroke="#5D3A1A" stroke-width="3"/>
+    <rect x="51" y="46" width="18" height="22" rx="4" fill="#FFD600" stroke="#5D3A1A" stroke-width="3"/>
+    <circle cx="60" cy="56" r="3" fill="#5D3A1A"/>
+    <g class="kapak">
+      <path d="M12 44 Q60 4 108 44 Z" fill="#A0652E" stroke="#5D3A1A" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M24 33 L24 44 H36 V22 Z M84 22 V44 H96 V33 Z" fill="#FFD600" stroke="#5D3A1A" stroke-width="3"/>
+      <rect x="12" y="40" width="96" height="8" fill="#FFD600" stroke="#5D3A1A" stroke-width="3"/>
+    </g>
+  </svg>`;
+}
+
+// --- Soru çizimi -------------------------------------------------
+function soruCiz(){
+  const q = tur.soru;
+  sayiCiz(q.gosterim);
+  kimlikCiz();
+  adimCiz();
+  if (tur.kademe === 1 && q.gosterim.length) iskeleGoster(true);   // 1. Ada: keseler baştan açık
+}
+function adimCiz(){
+  const q = tur.soru, a = q.adimlar[q.adimNo];
+  balonYaz(a.metin, '');
+  const kap = document.getElementById('sandiklar');
+  kap.innerHTML = '';
+  kap.classList.toggle('cip', !!q.kart || a.alt === 'ayni');
+  a.secenekler.forEach(s => {
+    const b = document.createElement('button');
+    b.className = 'sandik';
+    b.innerHTML = sandikSVG() + `<span class="etiket${typeof s === 'string' ? ' yazi' : ''}">${s}</span>`;
+    b.addEventListener('click', () => cevapla(s, b));
+    kap.appendChild(b);
+  });
+}
+// Rakam Kimlik Kartı: 3 alan; etkin alan vurgulu, dolanlar yeşil
+function kimlikCiz(){
+  const k = document.getElementById('kimlik'), q = tur.soru;
+  if (!q.kart){ k.className = 'kimlik'; k.innerHTML = ''; return; }
+  k.className = 'kimlik acik';
+  k.innerHTML = q.adimlar.map((a, i) => `
+    <div class="kimlik-alan ${i < q.adimNo ? 'dolu' : i === q.adimNo ? 'aktif' : ''}">
+      <small>${a.kisa}</small><div class="deger">${i < q.adimNo ? a.dogru : '?'}</div>
+    </div>`).join('') + '<div class="muhur">✔ ONAY</div>';
+}
+
+function balonYaz(metin, durum){
+  const b = document.getElementById('soru-metni');
+  b.textContent = (tur.soru && tur.soru.tekrarMi && !durum ? '🔁 ' : '') + metin;
+  b.className = 'balon' + (durum ? ' ' + durum : '');
+  if (durum){ void b.offsetWidth; b.classList.add('sars'); }
+}
+
+// --- Cevap akışı --------------------------------------------------
+function cevapla(secim, dugme){
+  if (kilit) return;
+  const q = tur.soru, a = q.adimlar[q.adimNo];
+  if (secim !== a.dogru){
+    q.yanlisSayisi++;
+    tur.kombo = 0; tur.seri = 0;
+    dugme.classList.add('soldu');                     // cezasız: yanlış seçenek yalnızca solar
+    SES.yanlis();
+    balonYaz(aciklama(a, secim), 'yanlis');
+    if (q.gosterim.length && a.alt !== 'ayni') iskeleGoster();
+    return;
+  }
+  // Doğru — kartın ara adımı mı?
+  if (q.adimNo < q.adimlar.length - 1){
+    if (a.alt === undefined && dugme.classList) dugme.classList.add('acik');
+    SES.dogru(tur.kombo);
+    q.adimNo++;
+    kilit = true;
+    setTimeout(() => { kimlikCiz(); adimCiz(); kilit = false; }, 450);
+    return;
+  }
+  soruBitti(dugme);
+}
+
+function soruBitti(dugme){
+  const q = tur.soru;
+  kilit = true;
+  const ilkDeneme = q.yanlisSayisi === 0;
+  tur.kombo = ilkDeneme ? tur.kombo + 1 : 0;
+  const kazanc = (q.kart ? 2 : 1) + (ilkDeneme ? 1 : 0);    // ipucusuz çözüm = +1 ustalık bonusu
+  tur.altin += kazanc;
+  if (ilkDeneme){ tur.yildiz++; tur.ilkDogru++; }
+  kayit.altin += kazanc;                            // anında kaydedilir; turdan çıkılsa da kaybolmaz
+  istatistikEkle(q.tip, ilkDeneme);
+  if (!ilkDeneme && !q.tekrarMi)                    // yanlış yapılan soru 2 soru sonra yeni sayıyla döner
+    tur.tekrar.push({ tip:q.tip, hedef:q.hedef, zaman:Math.min(tur.soruNo + 3, TUR_SORU - 1) });
+  kaydet();
+  if (q.kart){ kimlikCiz(); const k = document.getElementById('kimlik'); k.querySelectorAll('.kimlik-alan').forEach(e => { e.classList.remove('aktif'); e.classList.add('dolu'); });
+               k.querySelectorAll('.deger')[2].textContent = q.adimlar[2].dogru; k.classList.add('tamam'); }
+  if (dugme.classList.contains('sandik')) dugme.classList.add('acik');
+  if (dugme.classList.contains('rakam')) dugme.classList.add('bulundu');
+  SES.dogru(tur.kombo);
+  // Kademe: ilk denemede 3 doğru → üst ada
+  let yukseldi = false;
+  if (ilkDeneme){ tur.seri++; tur.yanlisArka = 0; if (tur.seri >= 3){ tur.seri = 0; yukseldi = kademeDegistir(+1); } }
+  else { tur.seri = 0; tur.yanlisArka++; if (tur.yanlisArka >= 2){ tur.yanlisArka = 0; kademeDegistir(-1); } }   // art arda 2 hatalı soru → sessizce alt ada
+  balonYaz(yukseldi ? `Yeni adaya yelken açtık! 🏝️ ${tur.kademe}. Ada` : sec(OVGU) + (ilkDeneme ? ' ⭐' : ''), 'dogru');
+  // Kutlama anları: turun 3. doğrusu (erken sevinç), 5'li seri, yeni ada
+  const kombo5 = tur.kombo > 0 && tur.kombo % 5 === 0;
+  pirpirOynat(kombo5 || yukseldi ? 'cirp' : 'hopla');
+  if (tur.soruNo === 2 || yukseldi) konfeti(yukseldi ? 80 : 50);
+  if (kombo5){ komboRozet(tur.kombo); SES.seri(); }
+  altinUcur(dugme, kazanc);
+  tur.soruNo++;
+  setTimeout(() => {
+    halatCiz();
+    document.getElementById('tur-altin').textContent = tur.altin;
+    if (tur.soruNo >= TUR_SORU) setTimeout(turBitir, 450);
+    else sonrakiSoru();
+  }, yukseldi ? 1600 : 1100);
+}
+
+function sonrakiSoru(){
+  const i = tur.tekrar.findIndex(t => t.zaman <= tur.soruNo);
+  // Tekrar sorusu yalnızca o tip bulunduğumuz adada varsa sorulur (inişten sonra kart/ters sorulmaz)
+  if (i >= 0){
+    const t = tur.tekrar.splice(i, 1)[0];
+    const tip = KADEME_TIPLERI[tur.kademe].includes(t.tip) ? t.tip : undefined;
+    tur.soru = soruUret(tip, t.hedef);
+    tur.soru.tekrarMi = true;
+  } else {
+    tur.soru = soruUret();
+  }
+  tur.sonTipler.push(tur.soru.tip);
+  soruCiz();
+  kilit = false;
+}
+
+function istatistikEkle(tip, ilkDeneme){
+  if (!tur.tipler[tip]) tur.tipler[tip] = { d:0, t:0 };
+  tur.tipler[tip].t++; kayit.istatistik[tip].t++;
+  if (ilkDeneme){ tur.tipler[tip].d++; kayit.istatistik[tip].d++; }
+}
+
+// Sandıktan üst köşedeki altın rozetine uçan altınlar
+function altinUcur(kaynak, adet, hedefEl){
+  const hedef = (hedefEl || document.querySelector('#s-oyun .altin-rozet svg')).getBoundingClientRect();
+  const k = kaynak.getBoundingClientRect();
+  for (let i = 0; i < adet; i++){
+    const a = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    a.setAttribute('class', 'ucan-altin');
+    a.innerHTML = '<use href="#altin"/>';
+    a.style.left = (k.left + k.width / 2 - 22) + 'px';
+    a.style.top = (k.top + k.height * .3) + 'px';
+    document.body.appendChild(a);
+    setTimeout(() => {
+      a.style.transform = `translate(${hedef.left - k.left - k.width / 2 + 22}px, ${hedef.top - k.top - k.height * .3}px) scale(.7)`;
+      a.style.opacity = '.3';
+    }, 60 + i * 140);
+    setTimeout(() => a.remove(), 950 + i * 140);
+  }
+}
+
+function turBitir(){
+  if (tur.altin > kayit.enIyi) kayit.enIyi = tur.altin;
+  kaydet();
+  // Ustalık: 3. veya 4. Adada biten turda ilk denemede %80 ve üzeri
+  const usta = tur.kademe >= 3 && tur.ilkDogru / TUR_SORU >= .8;
+  ozetYaz(usta);
+  git('son');
+}
+
+/* =========================================================
+   8. TUR SONU EKRANI
+   ========================================================= */
+function sonCiz(){
+  if (tur && !tur.sandikAcildi){ konfeti(30, true); SES.fanfar(); }
+  document.getElementById('son-altin').textContent = tur ? tur.altin : 0;
+  document.getElementById('son-yildiz').textContent = '⭐ ' + (tur ? tur.yildiz : 0) + ' ustalık yıldızı';
+  const tablo = document.getElementById('tip-tablo');
+  tablo.innerHTML = TIPLER.map(t => {
+    const v = tur && tur.tipler[t.id];
+    return `<span>${t.ad}</span><b>${v ? v.d + '/' + v.t : '—'}</b>`;
+  }).join('');
+  const btn = document.getElementById('odul-btn');
+  btn.className = 'odul-btn';
+  btn.innerHTML = sandikSVG();
+  const yazi = document.getElementById('odul-yazi');
+  yazi.className = 'odul-yazi'; yazi.textContent = 'Sandığı aç!';
+  merakCiz();
+}
+// Garantili tur sandığı: her zaman 5 altın + %20 şansla +5 bonus (asla boş değil)
+const SANDIK_TEMEL = 5, SANDIK_BONUS = 5, BONUS_SANS = .2;
+function sandikAc(sessiz){
+  if (!tur || tur.sandikAcildi) return;
+  tur.sandikAcildi = true;
+  const bonus = Math.random() < BONUS_SANS;
+  const toplam = SANDIK_TEMEL + (bonus ? SANDIK_BONUS : 0);
+  kayit.altin += toplam;
+  tur.altin += toplam;
+  if (tur.altin > kayit.enIyi) kayit.enIyi = tur.altin;
+  kaydet();
+  if (sessiz) return;
+  const btn = document.getElementById('odul-btn');
+  btn.classList.add('acik');
+  SES.sandik(bonus);
+  const yazi = document.getElementById('odul-yazi');
+  yazi.textContent = bonus ? `+${toplam} altın! 🎉 Bonus!` : `+${toplam} altın!`;
+  if (bonus) yazi.classList.add('bonus');
+  altinUcur(btn, Math.min(toplam, 6), document.querySelector('#son-altin'));
+  setTimeout(() => { document.getElementById('son-altin').textContent = tur.altin; merakCiz(); }, 800);
+}
+document.getElementById('odul-btn').addEventListener('click', () => sandikAc(false));
+// Merak kancası: bir sonraki kilitli parça
+function merakCiz(){
+  const m = document.getElementById('merak');
+  const sonraki = PARCALAR.find(p => !kayit.parcalar.includes(p.id));
+  if (!sonraki){ m.innerHTML = '<span style="font-size:40px">🏆</span> Geminin tüm parçaları tamam!'; return; }
+  const kalan = Math.max(0, sonraki.fiyat - kayit.altin);
+  m.innerHTML = `<span class="siluet">${sonraki.ikon}</span>
+    <span>${kalan > 0 ? '🔒' : '🔓'} Sıradaki: <b>${sonraki.ad}</b><br>${kalan > 0 ? kalan + ' altın kaldı' : 'Almaya yetiyor! Tersaneye koş ⚓'}</span>`;
+}
+
+/* =========================================================
+   9. GEMİM (TERSANE) EKRANI
+   ========================================================= */
+function gemiCiz(yeniId){
+  altinlariYaz();
+  gemileriCiz(yeniId);
+  const liste = document.getElementById('parca-listesi');
+  liste.innerHTML = PARCALAR.map(p => {
+    const var_ = kayit.parcalar.includes(p.id);
+    const yeter = kayit.altin >= p.fiyat;
+    const sinif = var_ ? 'takili' : yeter ? 'alinabilir' : 'kilitli';
+    const fiyat = var_ ? '✔ Takılı' : `${yeter ? 'Al' : '🔒'} ${p.fiyat}<svg><use href="#altin"/></svg>`;
+    const eksik = !var_ && !yeter ? `<span class="eksik">${p.fiyat - kayit.altin} altın daha</span>` : '';
+    return `<button class="parca-kart ${sinif}" data-parca="${p.id}" ${var_ || !yeter ? 'disabled' : ''}>
+      <span class="ikon">${p.ikon}</span><span>${p.ad}${eksik}</span>
+      <span class="fiyat">${fiyat}</span>
+    </button>`;
+  }).join('');
+}
+// Parça satın alma (kozmetik): altın düşer, parça gemiye takılır ve parlar
+document.getElementById('parca-listesi').addEventListener('click', e => {
+  const b = e.target.closest('[data-parca]');
+  if (!b || b.disabled) return;
+  const p = PARCALAR.find(x => x.id === b.dataset.parca);
+  if (!p || kayit.parcalar.includes(p.id) || kayit.altin < p.fiyat) return;
+  kayit.altin -= p.fiyat;
+  kayit.parcalar.push(p.id);
+  kaydet();
+  SES.satin();
+  gemiCiz(p.id);
+  const g = document.querySelector('.tersane-gemi');
+  g.classList.remove('sars'); void g.offsetWidth; g.classList.add('sars');
+});
+
+/* =========================================================
+   10. AYARLAR VE SIFIRLAMA
+   ========================================================= */
+const sesDugme = document.getElementById('ses-dugme');
+function ayarCiz(){
+  sesDugme.textContent = kayit.ses ? 'Açık' : 'Kapalı';
+  sesDugme.className = 'btn ' + (kayit.ses ? 'yesil' : 'gri');
+}
+sesDugme.addEventListener('click', () => { kayit.ses = !kayit.ses; kaydet(); ayarCiz(); SES.tik(); });
+
+const onay = document.getElementById('onay');
+document.getElementById('sifirla-dugme').addEventListener('click', () => { SES.tik(); onay.classList.add('acik'); });
+document.getElementById('onay-hayir').addEventListener('click', () => { SES.tik(); onay.classList.remove('acik'); });
+document.getElementById('onay-evet').addEventListener('click', () => {
+  const ses = kayit.ses;               // ses tercihi korunur
+  kayit = varsayilanKayit(); kayit.ses = ses;
+  kaydet(); ozetSil();
+  onay.classList.remove('acik');
+  git('giris');
+});
+
+/* =========================================================
+   11. BAŞLANGIÇ
+   ========================================================= */
+girisCiz();
+</script>
+</body>
+</html>

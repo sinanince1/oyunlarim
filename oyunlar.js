@@ -909,6 +909,57 @@ const categories = [
     lineColor: "linear-gradient(90deg, #FF6B35, #FFD600)",
     games: [
       {
+        name: "Rakam Korsanları",
+        file: "rakam_korsanlari.html",
+        desc: "Haritada parlayan rakamın basamak adını, sayı değerini ve basamak değerini bul; hazine sandıklarını aç, altınlarla korsan gemini donat! 4 ada, Rakam Kimlik Kartı ve ters sorular. 🏴‍☠️",
+        sinif: "2. Sınıf — Basamak adı, sayı değeri, basamak değeri",
+        beceri: "Basamak ve sayı değeri",
+        grades: [2],
+        eklenme: "2026-12-03",
+        thumbBg: "linear-gradient(180deg,#87D3F8 0%,#BDE9FB 55%,#4FC3F7 56%,#0277BD 100%)",
+        customThumb: `
+<div class="rakam-korsanlari-thumb">
+<svg class="rk-sahne" viewBox="0 0 240 150" xmlns="http://www.w3.org/2000/svg" font-family="Nunito, Segoe UI, sans-serif">
+  <rect width="240" height="150" fill="#9FDDFA"/>
+  <circle cx="214" cy="20" r="12" fill="#FFE57F"/>
+  <!-- deniz -->
+  <path class="rk-dalga" d="M-20 108 q15 -6 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 V150 H-20Z" fill="#29B6F6"/>
+  <path class="rk-dalga rk-d2" d="M-20 124 q15 -6 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 V150 H-20Z" fill="#0288D1"/>
+  <!-- gemi -->
+  <g class="rk-gemi">
+    <rect x="35" y="44" width="4" height="62" fill="#5D3A1A"/>
+    <rect x="39" y="40" width="22" height="13" fill="#263238"/><circle cx="50" cy="46" r="3" fill="#fff"/>
+    <path d="M14 58 Q37 52 60 58 L58 92 Q37 96 16 92 Z" fill="#E53935" stroke="#A62824" stroke-width="2"/>
+    <path d="M15 70 Q37 66 59 70 M15 82 Q37 78 59 82" stroke="#fff" stroke-width="3" fill="none"/>
+    <path d="M6 104 L72 104 L64 120 Q37 125 12 120 Z" fill="#8D5524" stroke="#5D3A1A" stroke-width="2.5"/>
+    <circle cx="26" cy="112" r="2.5" fill="#FFE57F"/><circle cx="38" cy="112" r="2.5" fill="#FFE57F"/><circle cx="50" cy="112" r="2.5" fill="#FFE57F"/>
+  </g>
+  <!-- harita parşömeni -->
+  <g class="rk-harita">
+    <rect x="92" y="18" width="128" height="74" rx="10" fill="#F6E3B4" stroke="#D9B979" stroke-width="3"/>
+    <rect x="86" y="14" width="9" height="82" rx="4" fill="#C9A15E"/><rect x="217" y="14" width="9" height="82" rx="4" fill="#C9A15E"/>
+    <rect class="rk-parilti" x="112" y="24" width="42" height="56" rx="10" fill="#FFD600"/>
+    <text x="133" y="72" text-anchor="middle" font-size="52" font-weight="900" fill="#FF6B35">4</text>
+    <text x="180" y="72" text-anchor="middle" font-size="52" font-weight="900" fill="#4D9FFF">7</text>
+    <text x="210" y="32" text-anchor="middle" font-size="12" font-weight="900" fill="#C62828" opacity=".6">✕</text>
+  </g>
+  <!-- etiket: 4 onluk = 40 -->
+  <g class="rk-etiket">
+    <rect x="104" y="96" width="62" height="18" rx="9" fill="#FF6B35"/>
+    <text x="135" y="109" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">40</text>
+  </g>
+  <!-- sandık ve altın -->
+  <g class="rk-sandik">
+    <rect x="182" y="112" width="36" height="22" rx="3" fill="#8D5524" stroke="#5D3A1A" stroke-width="2.5"/>
+    <rect x="197" y="114" width="6" height="9" rx="1.5" fill="#FFD600" stroke="#5D3A1A" stroke-width="1.5"/>
+    <path class="rk-kapak" d="M182 112 Q200 94 218 112 Z" fill="#A0652E" stroke="#5D3A1A" stroke-width="2.5"/>
+  </g>
+  <circle class="rk-altin" cx="200" cy="108" r="6" fill="#FFD600" stroke="#E0A800" stroke-width="2"/>
+  <circle class="rk-altin rk-a2" cx="200" cy="108" r="6" fill="#FFD600" stroke="#E0A800" stroke-width="2"/>
+</svg>
+</div>`
+      },
+      {
         name: "Zıpzıp Yarışı",
         file: "zipzip_yarisi.html",
         desc: "İleri ve geri 2'şer, 3'er, 5'er say; karakterinle taştan taşa zıpla! Akıllı tahtada 3 arkadaşınla aynı anda yarış ya da tek başına gölgeni geç.",

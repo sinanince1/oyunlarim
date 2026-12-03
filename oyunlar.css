@@ -988,3 +988,22 @@
   .thumb-emoji, .ts { animation: none; }
   .ts { opacity: .5; }
 }
+
+/* Rakam Korsanları küçük resmi */
+.rakam-korsanlari-thumb { position: absolute; inset: 0; overflow: hidden; }
+.rk-sahne { width: 100%; height: 100%; display: block; }
+.rk-dalga { animation: rkdalga 3s ease-in-out infinite alternate; }
+.rk-d2 { animation-duration: 4s; }
+.rk-gemi { transform-box: fill-box; transform-origin: 50% 100%; animation: rkgemi 3s ease-in-out infinite; }
+.rk-parilti { animation: rkparilti 1.6s ease-in-out infinite; }
+.rk-etiket { transform-box: fill-box; transform-origin: center; animation: rketiket 3.2s ease-in-out infinite; }
+.rk-kapak { transform-box: fill-box; transform-origin: 0% 100%; animation: rkkapak 3.2s ease-in-out infinite; }
+.rk-altin { opacity: 0; animation: rkaltin 3.2s ease-out infinite; }
+.rk-a2 { animation-delay: .25s; }
+@keyframes rkdalga { from { transform: translateX(-12px); } to { transform: translateX(12px); } }
+@keyframes rkgemi { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-4px) rotate(2deg); } }
+@keyframes rkparilti { 0%,100% { opacity: .25; } 50% { opacity: .75; } }
+@keyframes rketiket { 0%,20% { opacity: 0; transform: scale(.4); } 32%,85% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1); } }
+@keyframes rkkapak { 0%,40% { transform: rotate(0); } 50%,80% { transform: rotate(-30deg); } 90%,100% { transform: rotate(0); } }
+@keyframes rkaltin { 0%,45% { opacity: 0; transform: translateY(0); } 55% { opacity: 1; } 80% { opacity: 0; transform: translateY(-34px); } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .rakam-korsanlari-thumb * { animation: none !important; } .rk-etiket { opacity: 1; } }
