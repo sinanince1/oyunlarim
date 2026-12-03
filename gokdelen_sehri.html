@@ -167,8 +167,6 @@ body.oyunda #altbilgi,body.derste #altbilgi{display:none}
 .sekme small{display:block;font-size:.65em;opacity:.7}
 .sekme.secik{border-color:currentColor}
 .seviye-govde{flex:1;overflow:auto;padding:4px 18px 30px}
-.kilit-uyari{font-weight:900;font-size:clamp(15px,1.8vw,20px);color:#B0173F;background:#fff;padding:6px 16px;border-radius:999px;box-shadow:0 3px 0 rgba(43,35,64,.12);opacity:0;transition:opacity .3s;pointer-events:none}
-.kilit-uyari.acik{opacity:1}
 .dugme.kilitli{background:#9AA6B8;box-shadow:0 5px 0 #6F7B8C}
 .dugme.salla{animation:salla .45s}
 .dugme.dikkat{animation:siradaki 1s ease-in-out 3}
@@ -309,7 +307,6 @@ body.oyunda #altbilgi,body.derste #altbilgi{display:none}
       <button class="dugme mavi" id="g-oyna">🏙️ Bulmaca Çöz<small id="g-oyna-alt"></small></button>
       <button class="dugme sari" id="g-market" hidden>🛒 Şehir Marketi<small>Yıldızlarınla şehrini süsle</small></button>
     </div>
-    <div class="kilit-uyari" id="kilit-uyari"></div>
     <div class="g-ilerleme" id="g-ilerleme"></div>
   </div>
   <button class="ses-dugme" id="ses-dugme" aria-label="Ses">🔊</button>
@@ -396,6 +393,8 @@ body.oyunda #altbilgi,body.derste #altbilgi{display:none}
   </div>
 </section>
 
+<!-- Bulmaca kilidi -->
+<div class="kaplama" id="kilit"><div class="kart" id="kilit-kart"></div></div>
 <!-- Kazandın -->
 <div class="kaplama" id="kazandin"><div class="kart" id="kazandin-kart"></div></div>
 <!-- Yardım -->
@@ -1077,7 +1076,7 @@ class Kontroller{
    ========================================================= */
 let dersSehir=null, oyunSehir=null, dersKontrol=null, oyunKontrol=null, marketSehir=null;
 function ekran(id){
-  if((id==='s-seviye'||id==='s-market') && !ogrenmeTamam()) id='s-okul';
+  if((id==='s-seviye'||id==='s-market') && !bulmacaAcik()) id='s-okul';
   if(id!=='s-market') temaUygula();
   if(marketSehir){ id==='s-market'?marketSehir.baslat():marketSehir.durdur(); }
   $$('.sahne').forEach(s=>s.classList.toggle('aktif',s.id===id)); $$('.kaplama').forEach(k=>k.classList.remove('acik'));
@@ -1111,9 +1110,7 @@ function siluetCiz(){
 }
 function girisDugmeleri(){
   $('#g-oyna').onclick=()=>{ Ses.hazir();
-    if(!ogrenmeTamam()){ Ses.yanlis(); const b=$('#g-oyna'), u=$('#kilit-uyari'), o=$('#g-okul');
-      b.classList.remove('salla'); void b.offsetWidth; b.classList.add('salla'); o.classList.remove('dikkat'); void o.offsetWidth; o.classList.add('dikkat');
-      u.textContent=`🔒 Önce 🎓 Oyunu Öğren'deki 7 dersi bitir! (${dersSayisi()}/7 tamam)`; u.classList.add('acik'); clearTimeout(u._t); u._t=setTimeout(()=>u.classList.remove('acik'),3200); return; }
+    if(!bulmacaAcik()){ Ses.yanlis(); kilitDiyalog(1); return; }
     Ses.tik(); ekran('s-seviye'); };
   const sd=$('#ses-dugme'); const sy=()=>sd.textContent=Kayit.v.ses?'🔊':'🔇'; sy();
   sd.onclick=()=>{ Kayit.v.ses=!Kayit.v.ses; Kayit.kaydet(); sy(); Ses.hazir(); Ses.tik(); };
@@ -1157,11 +1154,32 @@ function bakiyeYaz(){ const b=bakiye(); ['#g-yildiz','#sv-bakiye','#m-bakiye'].f
 
 function dersSayisi(){ return DERSLER.filter((_,i)=>Kayit.v.dersler[i+1]).length; }
 function ogrenmeTamam(){ return dersSayisi()===DERSLER.length; }
+function bulmacaAcik(){ return ogrenmeTamam() || !!Kayit.v.atla; }
+// Kilitli "Bulmaca Çöz": önce öğretici önerilir; kuralları bilen öğrenci iki kez onaylayarak atlayabilir
+function kilitDiyalog(adim){
+  const k=$('#kilit-kart'), ad=[null,
+    {b:'Bulmacalar kilitli', p:`Gökdelen Şehri'ni ilk kez oynuyorsan önce <b>öğreticiyi</b> oyna. 7 kısa derste kuralları 3 boyutlu şehirde öğrenirsin. <br><span style="opacity:.7">(${dersSayisi()}/7 ders tamam)</span>`,
+     d:[['🎓 Öğreticiye git','ana','okul'],['Ben kuralları biliyorum','','2']]},
+    {b:'Emin misin?', p:'Bulmacaları çözebilmek için tabelaların ne anlama geldiğini ve hangi binaların saklandığını bilmen gerekiyor.',
+     d:[['🎓 Öğreticiye git','ana','okul'],['Evet, eminim','','3']]},
+    {b:'Gerçekten emin misin?', p:'Gökdelen Şehri (Skyscrapers) çok bilinen bir oyun değil. Kurallarını <b>gerçekten bildiğine</b> emin misin?',
+     d:[['Hayır, öğreticiye git','ana','okul'],['Evet, kuralları biliyorum','','ac']]}][adim];
+  k.innerHTML=`<div style="font-size:64px;line-height:1">${adim===1?'🔒':adim===2?'🤔':'🧐'}</div><h2>${ad.b}</h2><p>${ad.p}</p><div class="dugmeler"></div>`;
+  const dd=k.querySelector('.dugmeler');
+  for(const [yazi,sinif,hedef] of ad.d){ const b=el('button','dugme '+sinif,yazi); dd.appendChild(b);
+    b.onclick=()=>{ Ses.tik();
+      if(hedef==='okul'){ $('#kilit').classList.remove('acik'); ekran('s-okul'); }
+      else if(hedef==='ac'){ Kayit.v.atla=true; Kayit.kaydet(); $('#kilit').classList.remove('acik'); Ses.kazan(); girisGuncelle(); ekran('s-seviye'); }
+      else kilitDiyalog(+hedef); }; }
+  const kap=$('#kilit'); kap.classList.add('acik'); k.style.animation='none'; void k.offsetWidth; k.style.animation='';
+}
+$('#kilit').addEventListener('click',e=>{ if(e.target.id==='kilit') e.currentTarget.classList.remove('acik'); });
+
 function girisGuncelle(){
-  const acik=ogrenmeTamam(), toplamB=Object.values(SEVIYE_AYAR).reduce((t,a)=>t+a.verilen.length,0);
+  const acik=bulmacaAcik(), toplamB=Object.values(SEVIYE_AYAR).reduce((t,a)=>t+a.verilen.length,0);
   $('#g-oyna').classList.toggle('kilitli',!acik);
   $('#g-oyna').firstChild.textContent=acik?'🏙️ Bulmaca Çöz':'🔒 Bulmaca Çöz';
-  $('#g-oyna-alt').textContent=acik?`3×3'ten 6×6'ya ${toplamB} bulmaca`:`Oyunu Öğren bitince açılır (${dersSayisi()}/7)`;
+  $('#g-oyna-alt').textContent=acik?`3×3'ten 6×6'ya ${toplamB} bulmaca`:`Önce öğreticiyi oyna (${dersSayisi()}/7)`;
   const cozulen=Object.keys(Kayit.v.seviyeler).length;
   $('#g-ilerleme').textContent=`🎓 Dersler ${dersSayisi()}/7 · 🏙️ Çözülen ${cozulen}/${toplamB}`;
   $('#g-market').hidden=!acik; bakiyeYaz(); siluetCiz();
@@ -1542,12 +1560,13 @@ const Oyun={
   ac(b, o){
     o=o||{}; this.b=b; this.N=b.N; this.rehber=o.rehber||null; this.rk=0; this.bitti=false; this.secili=null; this.notMod=false; this.gecmis=[]; this.ipuclu=new Set();
     this.anahtar=b.no>=0?seviyeAnahtar(b.N,b.no):'';
+    this._rehberMesgul=false; this.oturum=(this.oturum||0)+1; // önceki girişten kalan "Devam bekleniyor" durumu sıfırlanır
     const N=b.N, dv=this.anahtar && Kayit.v.devam[this.anahtar];
     this.g=dv?dv.g.map(r=>r.slice()):b.verilen.map(r=>r.slice());
     this.n=dv&&dv.n?dv.n.map(r=>r.slice()):[...Array(N)].map(()=>new Array(N).fill(0));
     this.sure=dv?dv.sure||0:0; this.ipucuSay=dv?dv.ipucu||0:0; if(dv&&dv.ipuclu) this.ipuclu=new Set(dv.ipuclu);
     $('#o-baslik').innerHTML=this.rehber?'🧩 İlk Bulmacam <span class="kucuk">· Kulecik ile</span>':`${N}×${N} ${SEVIYE_AYAR[N].ad} <span class="kucuk">· Bulmaca ${b.no+1}</span>`;
-    $('#o-ipucu').hidden=!!this.rehber; $('#o-not').hidden=!!this.rehber; $('#o-kontrol').hidden=!!this.rehber;
+    for(const id of ['#o-ipucu','#o-not','#o-kontrol','#o-sil','#o-geri-al']) $(id).hidden=!!this.rehber;
     this.tahtaKur(); this.tuslarKur();
     const ip=[]; for(const t of ['ust','alt','sol','sag']) for(let i=0;i<N;i++) if(b.ip[t][i]) ip.push({taraf:t,i,deger:b.ip[t][i]});
     oyunSehir.kur({R:N,C:N,N,yukseklik:this.g,ipuclari:ip,yaw:0.42,pitch:0.86});
@@ -1589,6 +1608,8 @@ const Oyun={
     if(this.bitti||!this.secili) return; const [r,c]=this.secili;
     if(this.b.verilen[r][c]){ Ses.yanlis(); return; }
     if(this.rehber){
+      if(this._rehberMesgul){ const e=$('#o-rehber-eylem .dugme'); if(e){ e.classList.remove('salla'); void e.offsetWidth; e.classList.add('salla'); } return; }
+      if(this.g[r][c]===h) return; // doğru binayı ikinci dokunuşla silme
       const a=this.rehber[this.rk]; if(!a.hedef.some(([x,y])=>x===r&&y===c)){ Ses.yanlis(); this.rehberYaz(a.metin+'<br><b>Şimdilik parlayan arsalara bina koyalım.</b>'); return; }
       if(this.b.cozum[r][c]!==h){ Ses.yanlis(); this.rehberYaz(a.metin+`<br><b style="color:#E2335F">${a.hata}</b>`); const e=this.hEl[r*this.N+c]; e.classList.remove('kontrol-yanlis'); void e.offsetWidth; e.classList.add('kontrol-yanlis'); return; }
     }
@@ -1639,10 +1660,10 @@ const Oyun={
     e.innerHTML=`👀 Buradan <b>${n}</b> bina görünüyor · Tabela: <b>${v}</b> ${d}`;
     et.textContent=`👀 ${v} yazan tabeladan bakıyorsun`; et.classList.toggle('acik',S.mod!=='kus');
   },
-  async ipucuDokun(taraf,i){
+  async ipucuDokun(taraf,i,bak){
     const S=oyunSehir; Ses.tik();
     const ayni=S.izleyici && S.izleyici.taraf===taraf && S.izleyici.i===i;
-    if(ayni && S.mod==='goz'){ await this.kusa(); return; }
+    if(ayni && S.mod==='goz'){ if(bak){ this.gozRozet(); this.ciz(); return; } await this.kusa(); return; }
     S.izleyici={taraf,i}; S.rozetler=[]; S.lazer=false; this.ciz(); oyunKontrol.guncelle();
     await S.goze(); this.gozRozet(); Ses.say(1); this.ciz(); oyunKontrol.guncelle();
   },
@@ -1700,10 +1721,11 @@ const Oyun={
     this._rehberMesgul=true; Ses.dogru();
     if(this.rk===this.rehber.length-1){ this._rehberMesgul=false; this.bitti=true; const ilk=!Kayit.v.dersler[7]; Kayit.v.dersler[7]=true; Kayit.kaydet(); $('#o-rehber').hidden=true;
       this.zafer('<p style="font-size:22px">İlk bulmacanı çözdün! 🎉</p>'+(ilk?`<div class="yildiz-kazanc">+${DERS_YILDIZ} ⭐ kazandın! · Toplam ⭐ ${bakiye()}</div>`:'')+'<p>'+(ogrenmeTamam()?'🔓 <b>Bulmaca Çöz</b> ve <b>🛒 Şehir Marketi</b> açıldı! Bulmaca çözdükçe yıldız kazan, yıldızlarınla şehrini süsle!':'Bulmaca Çöz\'ü açmak için kalan dersleri de bitir!')+'</p>'); return; }
-    if(a.bak){ await this.ipucuDokun(a.bak.taraf,a.bak.i); }
+    const ot=this.oturum;
+    if(a.bak){ await this.ipucuDokun(a.bak.taraf,a.bak.i,true); if(ot!==this.oturum) return; }
     const b=el('button','dugme ana','Devam ▶');
     this.rehberYaz(a.tamam,b);
-    b.onclick=async()=>{ Ses.tik(); b.disabled=true; await this.kusa(); this._rehberMesgul=false; this.rehberAdim(this.rk+1); };
+    b.onclick=async()=>{ Ses.tik(); b.disabled=true; await this.kusa(); if(ot!==this.oturum) return; this._rehberMesgul=false; this.rehberAdim(this.rk+1); };
   }
 };
 $('#o-geri').onclick=()=>{ Ses.tik(); clearInterval(Oyun.zaman); Oyun.kaydet(); if(Oyun.rehber) ekran('s-okul'); else ekran('s-seviye'); };
@@ -1734,7 +1756,7 @@ addEventListener('resize',()=>{ if($('#s-oyun').classList.contains('aktif')) Oyu
 const Market={
   kat:'renk', secili:null,
   ac(){
-    if(!ogrenmeTamam()){ ekran('s-okul'); return; }
+    if(!bulmacaAcik()){ ekran('s-okul'); return; }
     this.secili=null;
     const cozum=[[2,4,1,3],[3,1,4,2],[1,3,2,4],[4,2,3,1]], ip=ipuclariHesapla(cozum), l=[];
     for(const t of ['ust','alt','sol','sag']) for(let i=0;i<4;i++) l.push({taraf:t,i,deger:ip[t][i]});
