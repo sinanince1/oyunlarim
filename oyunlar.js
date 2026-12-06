@@ -909,6 +909,39 @@ const categories = [
     lineColor: "linear-gradient(90deg, #FF6B35, #FFD600)",
     games: [
       {
+        name: "Örüntü Adası",
+        file: "oruntu_adasi.html",
+        desc: "Milo ile adayı keşfet! Şekil ve sayı örüntülerini tamamla, kuralı bozan parçayı bul, kuralı söyle ve kendi örüntünü oluştur. 4 bölge, kristal koleksiyonu, süslenebilir bahçe ve rozetler. 💎",
+        sinif: "2. Sınıf — Şekil ve sayı örüntüleri (tek oyunculu, akıllı tahta modu)",
+        beceri: "Örüntüler",
+        grades: [2],
+        eklenme: "2026-12-06",
+        thumbBg: "linear-gradient(180deg,#A9E3E1 0%,#E6F5D2 55%,#8BD1D2 56%,#399CAE 100%)",
+        customThumb: `
+<div class="oruntu-adasi-thumb">
+<svg class="oa-sahne" viewBox="0 0 240 150" xmlns="http://www.w3.org/2000/svg" font-family="Nunito, Segoe UI, sans-serif">
+  <rect width="240" height="150" fill="#A9E3E1"/>
+  <rect y="96" width="240" height="54" fill="#5BB7C4"/>
+  <path class="oa-dalga" d="M-20 104 q15 -5 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0" stroke="#E8FFF3" stroke-width="2.5" fill="none" opacity=".7"/>
+  <ellipse cx="120" cy="108" rx="112" ry="26" fill="#F3DFA6"/>
+  <ellipse cx="120" cy="104" rx="100" ry="20" fill="#7FC27E"/>
+  <g class="oa-dizi">
+    <circle cx="40" cy="58" r="13" fill="#DC7967" stroke="#AA5148" stroke-width="2"/>
+    <path d="M78 44 94 72H62Z" fill="#6BB7CE" stroke="#377E9A" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="120" cy="58" r="13" fill="#DC7967" stroke="#AA5148" stroke-width="2"/>
+    <path d="M158 44 174 72H142Z" fill="#6BB7CE" stroke="#377E9A" stroke-width="2" stroke-linejoin="round"/>
+  </g>
+  <rect x="186" y="40" width="34" height="36" rx="8" fill="#FFFAF0" stroke="#709B8C" stroke-width="2.5" stroke-dasharray="5 4"/>
+  <circle class="oa-cevap" cx="203" cy="58" r="13" fill="#DC7967" stroke="#AA5148" stroke-width="2"/>
+  <text class="oa-soru" x="203" y="66" text-anchor="middle" font-size="22" font-weight="900" fill="#56766E">?</text>
+  <g class="oa-kristal">
+    <path d="M120 82 132 94 128 112 120 120 112 112 108 94Z" fill="#B9A3F0" stroke="#665397" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M120 82 124 96 120 120 116 96Z" fill="#EADFFF"/>
+  </g>
+</svg>
+</div>`
+      },
+      {
         name: "Rakam Korsanları",
         file: "rakam_korsanlari.html",
         desc: "Haritada parlayan rakamın basamak adını, sayı değerini ve basamak değerini bul; hazine sandıklarını aç, altınlarla korsan gemini donat! 4 ada, Rakam Kimlik Kartı, ters sorular ve akıllı tahtada 2 kişilik yarış. 🏴‍☠️",
