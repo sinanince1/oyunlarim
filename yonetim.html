@@ -638,15 +638,16 @@ function agacCiz() {
   $('a-o-toplam').textContent = agacVeri.length;
   $('a-o-bugun').textContent = agacVeri.filter(x => new Date(ms(x.z)).toDateString() === bugun).length;
   const q = trKucuk($('a-ara').value.trim());
-  const l = agacVeri.filter(x => !q || trKucuk(x.ad).includes(q) || trKucuk(x.kullanici).includes(q));
+  const l = agacVeri.filter(x => !q || trKucuk(x.ad).includes(q) || trKucuk(x.kullanici).includes(q) || trKucuk(x.d).includes(q));
   if (!agacVeri.length) { $('agac-liste').innerHTML = '<div class="bos">Ağaçta henüz süs yok.</div>'; return; }
   if (!l.length) { $('agac-liste').innerHTML = '<div class="bos">Aramayla eşleşen süs yok.</div>'; return; }
-  $('agac-liste').innerHTML = `<table><thead><tr><th>Ad (ağaçta)</th><th>Kullanıcı adı</th><th>Sınıf</th><th>Süs</th><th class="gizle-mobil">Tarih</th><th></th></tr></thead><tbody>
+  $('agac-liste').innerHTML = `<table><thead><tr><th>Ad (ağaçta)</th><th>Kullanıcı adı</th><th>Sınıf</th><th>Süs</th><th>Dilek</th><th class="gizle-mobil">Tarih</th><th></th></tr></thead><tbody>
     ${l.map(x => `<tr data-id="${esc(x.uid)}">
       <td style="font-weight:900">${esc(x.ad)}</td>
       <td class="soluk">${esc(x.kullanici || '–')}</td>
       <td>${x.s ? x.s + '. Sınıf' : '–'}</td>
       <td>${esc(SUS_ADLARI[x.t] || '?')}</td>
+      <td class="soluk" style="max-width:260px;white-space:normal">${x.d ? esc(x.d) : '–'}</td>
       <td class="gizle-mobil soluk">${x.z ? esc(tarihYaz(x.z)) : '–'}</td>
       <td><button class="mini" data-a="sil">🗑️ Sil</button></td>
     </tr>`).join('')}</tbody></table>`;
