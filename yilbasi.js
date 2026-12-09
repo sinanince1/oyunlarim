@@ -26,6 +26,9 @@
   function oku(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function yaz(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
+  /* Kartların üstündeki kar deseni (140×24 döşeme) */
+  var KAR_DESEN = 'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27140%27 height=%2724%27 viewBox=%270 0 140 24%27%3E%3Cpath d=%27M0 0h140v9c-8 3-14 1-20 3-4 1-5 8-8 8s-3-6-7-7c-9-2-16 3-25 1-6-1-9 4-13 4-3 0-2-4-6-5-8-2-14 3-22 2-6-1-8 6-11 6s-2-5-6-6C15 7 8 12 0 9z%27 fill=%27%23D5E2F7%27/%3E%3Cpath d=%27M0 0h140v7c-8 3-14 1-20 3-4 1-5 8-8 8s-3-6-7-7c-9-2-16 3-25 1-6-1-9 4-13 4-3 0-2-4-6-5-8-2-14 3-22 2-6-1-8 6-11 6s-2-5-6-6C15 5 8 10 0 7z%27 fill=%27white%27/%3E%3C/svg%3E") repeat-x 0 0/140px 24px';
+
   /* ---------- STİL ---------- */
   var css = [
     /* Zemin: soğuk, karlı */
@@ -38,8 +41,7 @@
 
     /* Başlık: kış gecesi */
     'body.yb header{background:linear-gradient(135deg,#1C2B6B 0%,#3A2E8C 48%,#7A3BA8 100%);padding-top:26px;padding-bottom:30px}',
-    'body.yb header::before{top:auto;bottom:auto;right:6%;top:18px;width:46px;height:46px;border-radius:50%;',
-      'background:transparent;box-shadow:-12px 6px 0 0 #FFF1B8;opacity:.95}',            /* hilal ay */
+    'body.yb header::before{display:none}',
     'body.yb header::after{display:none}',
     'body.yb .baslik-sus{display:none}',
     'body.yb header>*{position:relative;z-index:2}',
@@ -125,6 +127,27 @@
     '.yb-dusen svg{display:block;width:100%;height:100%;animation:ybSalin ease-in-out infinite alternate;animation-duration:inherit}',
     '@keyframes ybDus{0%{transform:translateY(0);opacity:0}8%{opacity:1}85%{opacity:1}100%{transform:translateY(calc(100vh + 60px));opacity:0}}',
     '@keyframes ybSalin{0%{transform:translateX(-18px) rotate(-25deg)}100%{transform:translateX(18px) rotate(25deg)}}',
+    /* Hakkımda sayfası */
+    'body.yb .info-card{position:relative}',
+    'body.yb .info-card::before{content:"";position:absolute;left:-3px;right:-3px;top:-3px;height:24px;border-radius:24px 24px 0 0;pointer-events:none;',
+      'background:'+KAR_DESEN+';filter:drop-shadow(0 2px 1px rgba(40,70,140,.18))}',
+    'body.yb .info-card:nth-of-type(2n)::before{background-position-x:-47px}',
+    'body.yb .card-icon{position:relative}',
+    'body.yb .card-icon::after{content:"";position:absolute;left:-4px;right:-4px;top:-7px;height:13px;background:#fff;border-radius:12px 12px 8px 8px;box-shadow:0 2px 0 rgba(0,0,0,.08)}',
+    'body.yb .profile-photo-wrap{position:relative;background:linear-gradient(135deg,#1C2B6B,#3A2E8C 50%,#7A3BA8)}',
+    'body.yb .profile-photo-wrap::before{content:"";position:absolute;left:-6px;right:-6px;top:-8px;height:26px;border-radius:30px 30px 0 0;z-index:2;pointer-events:none;',
+      'background:'+KAR_DESEN+';filter:drop-shadow(0 2px 1px rgba(40,70,140,.2))}',
+    '.yb-foto-sapka{position:absolute;right:-34px;top:-46px;width:110px;height:96px;transform:rotate(22deg) scaleX(-1);z-index:3;pointer-events:none;filter:drop-shadow(2px 4px 0 rgba(0,0,0,.2))}',
+    '@media (max-width:600px){.yb-foto-sapka{width:84px;height:73px;right:-24px;top:-36px}}',
+    'body.yb .profile-badges .badge{border-color:#D5E2F7;color:#3A2E8C}',
+    'body.yb .back-btn{background:linear-gradient(135deg,#1C2B6B,#3A2E8C 55%,#7A3BA8)}',
+    '.yb-mesaj{background:linear-gradient(160deg,#1C2B6B 0%,#3A2E8C 60%,#5B3A9E 100%)!important;color:#fff;overflow:hidden}',
+    '.yb-mesaj h2{color:#fff!important}.yb-mesaj p{color:rgba(255,255,255,.88)!important}',
+    '.yb-mesaj .yb-mesaj-btn{display:inline-flex;align-items:center;gap:8px;margin-top:16px;font-weight:900;font-size:1.02rem;color:#2D2D2D;background:#FFD600;',
+      'border-radius:16px;padding:12px 20px;box-shadow:0 5px 0 #C9A800;text-decoration:none}',
+    '.yb-mesaj .yb-mesaj-btn:hover{transform:translateY(-2px)}',
+    '.yb-mesaj-agac{position:absolute;right:18px;bottom:-6px;width:110px;height:auto;opacity:.95;pointer-events:none}',
+    '@media (max-width:600px){.yb-mesaj-agac{display:none}}',
     '@media (prefers-reduced-motion:reduce){.yb-gok i,.yb-ampul,.yb-pencere,body.yb .vitrin-ust h2 .ik{animation:none}}'
   ].join('');
 
@@ -246,14 +269,33 @@
       setInterval(function () { sayacGuncelle(sayac); }, 1000);
     }
 
-    // alt bilgi köyü
-    var footer = document.querySelector('footer');
-    if (footer) {
+    // alt bilgi köyü (footer yoksa sayfa içeriğinin altına)
+    var footer = document.querySelector('footer'), anaIcerik = document.querySelector('main');
+    if (footer || anaIcerik) {
       var koy = document.createElement('div');
       koy.className = 'yb-koy';
       koy.setAttribute('aria-hidden', 'true');
       koy.innerHTML = koySVG();
-      footer.parentNode.insertBefore(koy, footer);
+      if (footer) footer.parentNode.insertBefore(koy, footer); else anaIcerik.parentNode.insertBefore(koy, anaIcerik.nextSibling);
+    }
+
+    // Hakkımda: fotoğrafa şapka, yeni yıl mesajı kartı
+    var foto = document.querySelector('.profile-photo-wrap');
+    if (foto) foto.insertAdjacentHTML('beforeend', sapkaSVG.replace('class="yb-sapka"', 'class="yb-foto-sapka"'));
+    var ilkKart = document.querySelector('.info-card');
+    if (ilkKart && !document.querySelector('.yb-mesaj')) {
+      var ocakMi = new Date().getMonth() === 0;
+      var mesaj = document.createElement('div');
+      mesaj.className = 'info-card yb-mesaj';
+      mesaj.innerHTML =
+        '<div class="card-heading"><div class="card-icon" style="background:linear-gradient(135deg,#22C55E,#15803D);">🎄</div>' +
+        '<h2>' + (ocakMi ? 'Mutlu Yıllar ' + yeniYil + '!' : 'Yeni yılınız şimdiden kutlu olsun!') + '</h2></div>' +
+        '<p>Sevgili öğrencilerim ve değerli veliler, ' + yeniYil + ' yılının hepimize sağlık, mutluluk ve bol bol öğrenme getirmesini diliyorum. ' +
+        'Yeni yılda da birlikte oynayıp birlikte öğrenmeye devam edeceğiz!</p>' +
+        '<p>Sitemizin ortak <b>Yılbaşı Ağacı</b>na sen de bir süs as, yeni yıl dileğini yaz. 🌟</p>' +
+        '<a class="yb-mesaj-btn" href="index.html#cam-agaci">✨ Yılbaşı Ağacına Git</a>' +
+        '<svg class="yb-mesaj-agac" viewBox="0 0 26 30" aria-hidden="true">' + agacSVG.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '') + '</svg>';
+      ilkKart.parentNode.insertBefore(mesaj, ilkKart);
     }
 
     window.launchConfetti = karKonfeti;   // yeni oyun kutlaması da yılbaşı temalı olsun
