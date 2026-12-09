@@ -567,6 +567,15 @@
 .pt-soru { transform-box: fill-box; transform-origin: center; animation: ptsoru 1.4s ease-in-out infinite alternate; }
 @keyframes ptsoru { from { transform: scale(1); } to { transform: scale(1.18); } }
 @media (prefers-reduced-motion: reduce) { .pt-dolap, .pt-perde, .pt-soru { animation: none; } .pt-perde { transform: translateY(0); } }
+/* ---- Tahmin Dedektifi kart animasyonu: fener hedef kutuyu tarar, büyüteç sallanır ---- */
+.tdedektif-thumb { position: absolute; inset: 0; overflow: hidden; }
+.td-sahne { width: 100%; height: 100%; }
+.td-fener { animation: tdfener 5s ease-in-out infinite; }
+@keyframes tdfener { 0% { transform: translate(140px,80px); } 25% { transform: translate(200px,76px); } 50% { transform: translate(196px,116px); } 75% { transform: translate(146px,112px); } 100% { transform: translate(140px,80px); } }
+.td-buyutec { transform-box: fill-box; transform-origin: 70% 90%; animation: tdsalla 2.4s ease-in-out infinite alternate; }
+@keyframes tdsalla { from { transform: rotate(-10deg); } to { transform: rotate(10deg); } }
+.td-soru { transform-box: fill-box; transform-origin: center; animation: ptsoru 1.4s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .td-fener, .td-buyutec, .td-soru { animation: none; } .td-fener { transform: translate(170px,96px); } }
 .pota-duello-thumb { position: absolute; inset: 0; overflow: hidden; }
 .pd-sahne { width: 100%; height: 100%; }
 .pd-top { animation: pdsut 2.6s ease-in-out infinite; }
