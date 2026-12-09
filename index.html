@@ -1150,6 +1150,8 @@
 
 <script src="hesap.js?v=20261126"></script>
 <script src="oyunlar.js?v=20261129"></script>
+<script src="yilbasi.js?v=20261209"></script>
+<script src="cam_agaci.js?v=20261209"></script>
 <script>
 // Oyun verileri (categories, hiddenCategories) → oyunlar.js
 
@@ -1337,8 +1339,10 @@ function vitrinYap(g) {
   sinifGruplari(g).forEach(cat => cat.games.forEach(o => { if (o.eklenme && gun(o.eklenme) >= 0) hepsi.push({ o, cat }); }));
   if (!hepsi.length) return null;
   hepsi.sort((a, b) => b.o.eklenme.localeCompare(a.o.eklenme));
-  let buyuk = hepsi.find(x => (x.o.ozelEtiket || '').includes('ÖZEL OYUN') && gun(x.o.eklenme) < VITRIN_OZEL_GUN) || hepsi[0];
-  const yan = hepsi.filter(x => x !== buyuk).slice(0, 3);
+  /* Dönemsel sol kart (ör. yılbaşı ağacı): varsa büyük kart kalkar, en yeni 3 oyun sağda kalır */
+  const solKart = typeof window.vitrinSolKart === 'function' ? window.vitrinSolKart(g) : null;
+  let buyuk = solKart ? null : (hepsi.find(x => (x.o.ozelEtiket || '').includes('ÖZEL OYUN') && gun(x.o.eklenme) < VITRIN_OZEL_GUN) || hepsi[0]);
+  const yan = solKart ? hepsi.slice(0, 3) : hepsi.filter(x => x !== buyuk).slice(0, 3);
   const baslik = gun(hepsi[0].o.eklenme) < 7 ? 'Bu Haftanın Oyunları' : 'En Yeni Oyunlar';
   if (gun(hepsi[0].o.eklenme) < 7) yeniOyunKutlamasi(hepsi[0].o.eklenme);
   const dersEtiket = cat => `<span class="ders-etiket" style="--ders:${cat.color}">${ikon(dersIkonu(cat.name))}${dersYazi(cat.name)}</span>`;
@@ -1351,7 +1355,7 @@ function vitrinYap(g) {
   sec.innerHTML = `
     <div class="vitrin-ust"><h2>${ikon('yildiz', 'vitrin-yildiz')}${baslik}</h2><span class="vitrin-sinif">${g}. Sınıf</span></div>
     <div class="vitrin-izgara${yan.length ? '' : ' tek'}">
-      <article class="vitrin-kart vitrin-buyuk">
+      ${solKart ? '<div class="vitrin-sol-yer"></div>' : `<article class="vitrin-kart vitrin-buyuk">
         ${resim(buyuk.o)}
         <div class="vitrin-bilgi">
           <div class="vitrin-etiketler">${dersEtiket(buyuk.cat)}${buyuk.o.isSpecial ? `<span class="ozel-etiket">${(buyuk.o.ozelEtiket || 'ÖZEL').replace(/^\S+\s/, '')}</span>` : ''}</div>
@@ -1359,7 +1363,7 @@ function vitrinYap(g) {
           <p>${buyuk.o.desc}</p>
           ${oyna(buyuk.o, 'vitrin-oyna', ikon('oyna') + 'Hemen Oyna')}
         </div>
-      </article>
+      </article>`}
       ${yan.length ? `<div class="vitrin-yan">${yan.map(x => `
         <article class="vitrin-kart vitrin-kucuk">
           ${resim(x.o)}
@@ -1370,9 +1374,10 @@ function vitrinYap(g) {
           ${oyna(x.o, 'play-btn vitrin-play', ikon('oyna', 'play-ikon'))}
         </article>`).join('')}</div>` : ''}
     </div>`;
-  [buyuk].concat(yan).forEach((x, i) => {
+  (buyuk ? [buyuk] : []).concat(yan).forEach((x, i) => {
     sec.querySelectorAll('.vitrin-kart')[i].addEventListener('click', () => openGame(x.o.file, x.o.name));
   });
+  if (solKart) sec.querySelector('.vitrin-sol-yer').replaceWith(solKart);
   return sec;
 }
 

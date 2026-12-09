@@ -118,6 +118,7 @@
     <button data-b="istatistik" class="aktif">📊 İstatistik</button>
     <button data-b="fikirler">📬 Fikirler ve Geri Bildirimler <span class="rozet" id="rozet" hidden>0</span></button>
     <button data-b="uyeler">👥 Kayıtlı Kullanıcılar</button>
+    <button data-b="agac">🎄 Çam Ağacı</button>
   </nav>
 </header>
 
@@ -212,6 +213,30 @@
       <p class="not">Şifreler öğrencinin cihazında, yalnızca bu panelin açabileceği bir anahtarla şifrelenip saklanır. Panel açılmadan önce üye olan öğrencilerin şifresi, bir sonraki girişlerinde burada görünür.</p>
     </div>
   </section>
+  <!-- ================= ÇAM AĞACI ================= -->
+  <section class="bolum" id="b-agac" hidden>
+    <div id="a-giris" class="kart" hidden>
+      <div style="font-size:2.6rem">🎄</div>
+      <h3 style="margin:6px 0 2px;font-weight:900;font-size:1.25rem">Yılbaşı ağacı süsleri</h3>
+      <p style="margin:0;color:#8A7F74;font-weight:800">Süsleri yönetmek için Google hesabınla giriş yap.</p>
+      <button class="gbtn" onclick="googleGiris()">Google ile giriş yap</button>
+      <p id="a-hata"></p>
+    </div>
+    <div id="agac-alan" hidden>
+      <div class="ozet">
+        <div class="kart"><div class="n" id="a-o-toplam">–</div><div class="l">Asılan süs</div></div>
+        <div class="kart"><div class="n" id="a-o-bugun">–</div><div class="l">Bugün</div></div>
+        <div class="kart"><div class="n" id="a-o-yil">–</div><div class="l">Ağaç yılı</div></div>
+      </div>
+      <div class="arac">
+        <input type="search" id="a-ara" placeholder="Ad ya da kullanıcı adı ara…" autocomplete="off">
+        <a class="mini" href="index.html#cam-agaci" target="_blank" style="text-decoration:none;padding:9px 15px">🎄 Ağacı aç</a>
+        <button onclick="agacYukle()">🔄 Yenile</button>
+      </div>
+      <div id="agac-liste"><div class="bos">Yükleniyor…</div></div>
+      <p class="not">Süsler ağaca hemen asılır; kaba sözler sitede otomatik süzülür. Uygunsuz bir isim ya da süs görürsen <b>Sil</b>'e bas: süs ağaçtan kalkar ve o öğrenci yeniden süs asabilir. Veri: Firebase <code>cam_agaci/{yıl}</code>.</p>
+    </div>
+  </section>
 </main>
 
 <div id="bildirim"></div>
@@ -250,11 +275,13 @@ if (FB_VAR) {
 // ============ Sekmeler ============
 let acildi = false;
 function bolumSec(b) {
-  if (b !== 'fikirler' && b !== 'uyeler') b = 'istatistik';
+  if (b !== 'fikirler' && b !== 'uyeler' && b !== 'agac') b = 'istatistik';
   document.querySelectorAll('#sekmeler-ana button').forEach(x => x.classList.toggle('aktif', x.dataset.b === b));
   $('b-istatistik').hidden = b !== 'istatistik';
   $('b-fikirler').hidden = b !== 'fikirler';
   $('b-uyeler').hidden = b !== 'uyeler';
+  $('b-agac').hidden = b !== 'agac';
+  if (b === 'agac' && acildi) agacYukle();
   if (b === 'uyeler' && acildi && auth && auth.currentUser && !uyeYuklendi) uyeYukle();
   if (location.hash.slice(1) !== b) history.replaceState(null, '', '#' + b);
 }
@@ -268,9 +295,10 @@ function ac() {
   istYukle();
   if (auth) auth.onAuthStateChanged(k => {
     $('g-cikis').hidden = !k;
-    if (!k) { girisGoster(); uyeGirisGoster(); return; }
+    if (!k) { girisGoster(); uyeGirisGoster(); agacGirisGoster(); return; }
     dinle();
     uyeYuklendi = false; if (!$('b-uyeler').hidden) uyeYukle();
+    if (!$('b-agac').hidden) agacYukle();
   });
 }
 if (acikMi()) ac(); else setTimeout(() => $('sifre').focus(), 50);
@@ -580,6 +608,59 @@ $('uye-liste').addEventListener('click', e => {
     const t = 'Ad: ' + u.ad + '\nKullanıcı adı: ' + u.kullanici + (u.sifre ? '\nŞifre: ' + u.sifre : '');
     panoya(t).then(() => bildir('📋 Kopyalandı'), () => prompt('Kopyalayın:', t));
   }
+});
+
+// ============ ÇAM AĞACI ============
+// cam_agaci/{yıl} → susler: { uid: { t, x, y, ad, s, z } }  (sitedeki cam_agaci.js yazar)
+const SUS_ADLARI = ['Kırmızı top','Mavi top','Altın top','Mor top','Yeşil top','Pembe top','Çizgili top','Puantiyeli top','Yıldız','Çan','Şeker baston','Kar tanesi','Kurabiye adam','Kalp','Hediye paketi','Fiyonk','Kozalak','Nazar boncuğu','Kardan adam','Hilal','Kuş','Fener','Çorap','Buz damlası'];
+const AGAC_YIL = (d => d.getMonth() === 11 ? d.getFullYear() + 1 : d.getFullYear())(new Date());
+let agacVeri = [];
+function agacGirisGoster(html) { agacVeri = []; $('a-giris').hidden = false; $('agac-alan').hidden = true; $('a-hata').innerHTML = html || ''; }
+async function agacYukle() {
+  if (!auth || !auth.currentUser) return agacGirisGoster();
+  $('a-giris').hidden = true; $('agac-alan').hidden = false;
+  $('a-o-yil').textContent = AGAC_YIL;
+  $('agac-liste').innerHTML = '<div class="bos">Yükleniyor…</div>';
+  try {
+    const [d, u] = await Promise.all([db.collection('cam_agaci').doc(String(AGAC_YIL)).get(), db.collection('uyeler').get().catch(() => null)]);
+    const kAdi = {}; if (u) u.docs.forEach(x => { kAdi[x.id] = x.data().kullanici || ''; });
+    const susler = (d.exists && d.data().susler) || {};
+    agacVeri = Object.keys(susler).map(uid => Object.assign({ uid, kullanici: kAdi[uid] || '' }, susler[uid]));
+    agacVeri.sort((a, b) => ((b.z && b.z.toMillis && b.z.toMillis()) || 0) - ((a.z && a.z.toMillis && a.z.toMillis()) || 0));
+    agacCiz();
+  } catch (e) {
+    if (e.code === 'permission-denied') agacGirisGoster('<b>' + esc(auth.currentUser ? auth.currentUser.email : '') + '</b> hesabının ağacı yönetme yetkisi yok ya da Firebase kuralı henüz eklenmedi.');
+    else $('agac-liste').innerHTML = '<div class="bos">Veri okunamadı: ' + esc(e.message || e.code) + '</div>';
+  }
+}
+function agacCiz() {
+  const bugun = new Date().toDateString(), ms = t => (t && t.toMillis ? t.toMillis() : 0);
+  $('a-o-toplam').textContent = agacVeri.length;
+  $('a-o-bugun').textContent = agacVeri.filter(x => new Date(ms(x.z)).toDateString() === bugun).length;
+  const q = trKucuk($('a-ara').value.trim());
+  const l = agacVeri.filter(x => !q || trKucuk(x.ad).includes(q) || trKucuk(x.kullanici).includes(q));
+  if (!agacVeri.length) { $('agac-liste').innerHTML = '<div class="bos">Ağaçta henüz süs yok.</div>'; return; }
+  if (!l.length) { $('agac-liste').innerHTML = '<div class="bos">Aramayla eşleşen süs yok.</div>'; return; }
+  $('agac-liste').innerHTML = `<table><thead><tr><th>Ad (ağaçta)</th><th>Kullanıcı adı</th><th>Sınıf</th><th>Süs</th><th class="gizle-mobil">Tarih</th><th></th></tr></thead><tbody>
+    ${l.map(x => `<tr data-id="${esc(x.uid)}">
+      <td style="font-weight:900">${esc(x.ad)}</td>
+      <td class="soluk">${esc(x.kullanici || '–')}</td>
+      <td>${x.s ? x.s + '. Sınıf' : '–'}</td>
+      <td>${esc(SUS_ADLARI[x.t] || '?')}</td>
+      <td class="gizle-mobil soluk">${x.z ? esc(tarihYaz(x.z)) : '–'}</td>
+      <td><button class="mini" data-a="sil">🗑️ Sil</button></td>
+    </tr>`).join('')}</tbody></table>`;
+}
+$('a-ara').addEventListener('input', () => { if (agacVeri.length) agacCiz(); });
+$('agac-liste').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-a="sil"]'); if (!b) return;
+  const x = agacVeri.find(y => y.uid === b.closest('tr').dataset.id); if (!x) return;
+  if (!confirm('"' + x.ad + '" adlı süs ağaçtan kaldırılsın mı? Öğrenci yeniden süs asabilir.')) return;
+  b.disabled = true;
+  try {
+    await db.collection('cam_agaci').doc(String(AGAC_YIL)).update({ ['susler.' + x.uid]: firebase.firestore.FieldValue.delete() });
+    agacVeri = agacVeri.filter(y => y !== x); agacCiz(); bildir('🗑️ Süs kaldırıldı');
+  } catch (er) { b.disabled = false; alert('Silinemedi: ' + (er.code === 'permission-denied' ? 'yetki yok (Firebase kuralını kontrol et).' : (er.message || er.code))); }
 });
 </script>
 </body>
