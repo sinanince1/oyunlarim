@@ -65,9 +65,9 @@
     { ad: 'Pembe top', s: top('#FF4D8D', '#D92B69') },
     { ad: 'Çizgili top', s: kanca + '<circle r="14" fill="#E63946"/><path d="M-14 -1l4.7-4 4.7 4 4.6-4 4.7 4 4.6-4 4.7 4v6l-4.7-4-4.6 4-4.7-4-4.6 4-4.7-4-4.7 4z" fill="#fff"/><circle r="14" fill="none" stroke="#B5212D" stroke-width="1.5"/>' },
     { ad: 'Puantiyeli top', s: kanca + '<circle r="14" fill="#2C78D6"/><g fill="#fff"><circle cx="-6" cy="-6" r="2.3"/><circle cx="5" cy="-7" r="2"/><circle cx="7" cy="4" r="2.4"/><circle cx="-5" cy="6" r="2.2"/><circle cx="0" cy="0" r="1.7"/></g>' },
-    { ad: 'Yıldız', s: '<path d="M0-17l4.9 10 11 1.6-8 7.8 1.9 11L0 18.2l-9.8 5.2 1.9-11-8-7.8 11-1.6z" fill="#FFC93C" stroke="#D9A520" stroke-width="1.6" stroke-linejoin="round" transform="scale(.9)"/>' },
+    { ad: 'Yıldız', s: '<path d="M0-21v5" stroke="#B8891A" stroke-width="1.6"/><path d="M0.0 -15.0 L4.1 -4.7 L15.2 -3.9 L6.7 3.2 L9.4 13.9 L0.0 8.0 L-9.4 13.9 L-6.7 3.2 L-15.2 -3.9 L-4.1 -4.7Z" fill="#FFC93C" stroke="#D9A520" stroke-width="1.6" stroke-linejoin="round"/><path d="M-2.0 -7.0 L-0.5 -3.1 L3.7 -2.9 L0.5 -0.2 L1.5 3.9 L-2.0 1.6 L-5.5 3.9 L-4.5 -0.2 L-7.7 -2.9 L-3.5 -3.1Z" fill="#fff" opacity=".45"/>' },
     { ad: 'Çan', s: '<path d="M0-20v4" stroke="#B8891A" stroke-width="1.6"/><path d="M-12 9c2-3 2-6 2-11a10 10 0 0 1 20 0c0 5 0 8 2 11z" fill="#FFC93C" stroke="#D9A520" stroke-width="1.5"/><circle cy="12" r="3.4" fill="#D9A520"/><path d="M-7-6c1-4 3-6 6-6" stroke="#fff" stroke-width="2" opacity=".6" fill="none" stroke-linecap="round"/>' },
-    { ad: 'Şeker baston', s: '<path d="M4 16V-6a6.5 6.5 0 0 0-13 0" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M4 16V-6a6.5 6.5 0 0 0-13 0" fill="none" stroke="#E63946" stroke-width="6" stroke-linecap="round" stroke-dasharray="4 4"/>' },
+    { ad: 'Şeker baston', s: '<path d="M4 16V-6a6.5 6.5 0 0 0-13 0v2" fill="none" stroke="#B5212D" stroke-width="8" stroke-linecap="round"/><path d="M4 16V-6a6.5 6.5 0 0 0-13 0v2" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M4 16V-6a6.5 6.5 0 0 0-13 0v2" fill="none" stroke="#E63946" stroke-width="6" stroke-linecap="butt" stroke-dasharray="3.2 3.2"/>' },
     { ad: 'Kar tanesi', s: '<g stroke="#4D9FFF" stroke-width="2.6" stroke-linecap="round" fill="none"><path d="M0-15v30M-13-7.5l26 15M-13 7.5l26-15"/><path d="M-4-11 0-7l4-4M-4 11 0 7l4 4M-12-2l5 1-2-5M12 2l-5-1 2 5M-12 2l5-1-2 5M12-2l-5 1 2-5"/></g><circle r="2.5" fill="#fff"/>' },
     { ad: 'Kurabiye adam', s: '<g fill="#C9803F" stroke="#9A5B25" stroke-width="1.2"><circle cy="-10" r="6"/><path d="M-4-5h8l8 4-2 4-6-2v6l5 8-4 3-5-7-5 7-4-3 5-8v-6l-6 2-2-4z"/></g><g fill="#fff"><circle cx="-2" cy="-11" r="1"/><circle cx="2" cy="-11" r="1"/><circle cy="0" r="1.2"/><circle cy="4" r="1.2"/></g><path d="M-2.5-7.5q2.5 2 5 0" stroke="#fff" stroke-width="1.1" fill="none"/>' },
     { ad: 'Kalp', s: '<path d="M0-19v5" stroke="#B8891A" stroke-width="1.6"/><path d="M0 14C-16 4-15-12-6-12c3 0 5 2 6 4 1-2 3-4 6-4 9 0 10 16-6 26z" fill="#FF4D8D" stroke="#D92B69" stroke-width="1.5"/><ellipse cx="-6" cy="-5" rx="2.4" ry="3.4" fill="#fff" opacity=".5"/>' },
@@ -76,7 +76,7 @@
     { ad: 'Kozalak', s: '<path d="M0-19v5" stroke="#6B4226" stroke-width="1.6"/><ellipse cy="2" rx="10" ry="15" fill="#8B5A2B"/><g fill="none" stroke="#5E3A1A" stroke-width="1.5"><path d="M-9-4q9 5 18 0M-10 3q10 5 20 0M-9 10q9 5 18 0M-6-10q6 4 12 0"/></g><path d="M-6-12q6-3 12 0" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"/>' },
     { ad: 'Nazar boncuğu', s: '<path d="M0-19v4" stroke="#B8891A" stroke-width="1.6"/><circle r="14" fill="#1E3A8A"/><circle r="10" fill="#fff"/><circle r="6.5" fill="#7FC4FF"/><circle r="3.2" fill="#111"/><circle cx="-1" cy="-1" r="1" fill="#fff"/>' },
     { ad: 'Kardan adam', s: '<circle cy="7" r="9" fill="#fff" stroke="#BFD3F2" stroke-width="1.5"/><circle cy="-7" r="6.5" fill="#fff" stroke="#BFD3F2" stroke-width="1.5"/><rect x="-6" y="-19" width="12" height="7" rx="1" fill="#2D2D2D"/><rect x="-8.5" y="-13" width="17" height="2.5" rx="1" fill="#2D2D2D"/><circle cx="-2.3" cy="-8" r="1" fill="#222"/><circle cx="2.3" cy="-8" r="1" fill="#222"/><path d="M0-6l5 1.5L0-4.5z" fill="#FF8A3D"/><path d="M-6-1.5h12" stroke="#E63946" stroke-width="3" stroke-linecap="round"/><circle cy="5" r="1.2" fill="#222"/><circle cy="10" r="1.2" fill="#222"/>' },
-    { ad: 'Hilal', s: '<path d="M0-19v4" stroke="#B8891A" stroke-width="1.6"/><path d="M5-14A14 14 0 1 0 5 14 11 11 0 1 1 5-14z" fill="#FFC93C" stroke="#D9A520" stroke-width="1.5"/>' },
+    { ad: 'Ay yıldız', s: kanca + '<circle r="14" fill="#E30A17"/><circle r="14" fill="none" stroke="#B5121B" stroke-width="1.5"/><circle cx="-1.0" cy="0" r="8.00" fill="#fff"/><circle cx="1.0" cy="0" r="6.40" fill="#E30A17"/><polygon points="5.27,0.00 8.03,-0.90 8.03,-3.80 9.74,-1.45 12.50,-2.35 10.79,-0.00 12.50,2.35 9.74,1.45 8.03,3.80 8.03,0.90" fill="#fff"/>' },
     { ad: 'Kuş', s: '<ellipse cx="-1" cy="2" rx="12" ry="10" fill="#E63946"/><circle cx="6" cy="-5" r="7" fill="#E63946"/><path d="M12-5l6 2-6 2z" fill="#FFC93C"/><circle cx="8" cy="-6" r="1.4" fill="#222"/><path d="M-12 0l-7-5 2 8z" fill="#B5212D"/><path d="M-6 2q5 6 11 0" fill="#B5212D"/><ellipse cx="2" cy="6" rx="5" ry="3.5" fill="#FFD6DE"/>' },
     { ad: 'Fener', s: '<path d="M0-20v3" stroke="#B8891A" stroke-width="1.6"/><rect x="-6" y="-17" width="12" height="4" rx="1.5" fill="#2D2D2D"/><path d="M-9-13h18l-2 24H-7z" fill="#FFE27A" stroke="#2D2D2D" stroke-width="2" stroke-linejoin="round"/><path d="M-3-13v24M3-13v24" stroke="#2D2D2D" stroke-width="1.5"/><rect x="-8" y="11" width="16" height="4" rx="1.5" fill="#2D2D2D"/><circle cy="0" r="3" fill="#FF9F1C" opacity=".8"/>' },
     { ad: 'Çorap', s: '<path d="M-6-12h12v14l6 6c3 3 1 9-4 9-2 0-3-1-5-3L-6 8z" fill="#E63946" stroke="#B5212D" stroke-width="1.5" stroke-linejoin="round"/><rect x="-8" y="-17" width="16" height="7" rx="3" fill="#fff" stroke="#E3E8F2" stroke-width="1.2"/><path d="M-6 0h12M-6 5h10" stroke="#fff" stroke-width="2" opacity=".7"/>' },
@@ -129,7 +129,7 @@
     }
     // tepe yıldızı
     s += '<circle cx="300" cy="62" r="46" fill="url(#caIsik)" class="ca-yildiz-isik"/>' +
-      '<path d="M300 26l10.6 21.5 23.7 3.4-17.2 16.7 4.1 23.6L300 80l-21.2 11.2 4.1-23.6-17.2-16.7 23.7-3.4z" fill="#FFD600" stroke="#E0A800" stroke-width="3" stroke-linejoin="round"/>';
+      '<path d="M300.0 26.0 L309.4 51.1 L336.1 52.3 L315.2 68.9 L322.3 94.7 L300.0 80.0 L277.7 94.7 L284.8 68.9 L263.9 52.3 L290.6 51.1Z" fill="#FFD600" stroke="#E0A800" stroke-width="3" stroke-linejoin="round"/>';
     return s;
   }
   function agactaMi(x, y) {
@@ -264,14 +264,22 @@
 
     /* Ağaç ekranı */
     '#ca-ekran{position:fixed;inset:0;z-index:10020;display:flex;flex-direction:column;font-family:Nunito,sans-serif;color:#fff;',
-      'background:radial-gradient(ellipse at 50% 30%,#2E3A8C 0%,#1C2463 55%,#121845 100%);opacity:0;transition:opacity .3s}',
+      'background:linear-gradient(180deg,#070C2E 0%,#121C55 35%,#26307A 65%,#4A4296 88%,#6B57A8 100%);opacity:0;transition:opacity .3s;overflow:hidden}',
+    '.ca-gok{position:absolute;inset:0;pointer-events:none;z-index:0}',
+    '.ca-gok i{position:absolute;border-radius:50%;background:#fff;animation:caParla 3.2s ease-in-out infinite}',
+    '@keyframes caParla{0%,100%{opacity:.25}50%{opacity:1}}',
+    '.ca-ay{position:absolute;top:70px;left:7%;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#FFFBE6,#F3E3A6);box-shadow:0 0 40px 12px rgba(255,244,200,.25)}',
+    '.ca-tepeler{position:absolute;left:0;right:0;bottom:0;height:34%;pointer-events:none;z-index:0}',
+    '.ca-tepeler svg{width:100%;height:100%;display:block}',
+    '#ca-kar{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}',
+    '@media (max-width:600px){.ca-ay{width:40px;height:40px;top:64px}}',
     '#ca-ekran.acik{opacity:1}',
     '.ca-ust{display:flex;align-items:center;gap:12px;padding:12px 16px 6px;position:relative;z-index:3}',
     '.ca-ust h2{font-weight:900;font-size:clamp(1.15rem,2.6vw,1.6rem);flex:1;min-width:0}',
     '.ca-ust .ca-sayi{font-size:.9rem}',
     '.ca-kapat{width:46px;height:46px;border-radius:50%;border:none;background:rgba(255,255,255,.16);color:#fff;font-size:1.2rem;font-weight:900;cursor:pointer;flex:none}',
     '.ca-kapat:hover{background:rgba(255,255,255,.28)}',
-    '.ca-orta{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;padding:0 10px}',
+    '.ca-orta{flex:1;min-height:0;position:relative;z-index:1;display:flex;align-items:center;justify-content:center;padding:0 10px}',
     '.ca-buyuk{height:100%;max-height:100%;width:auto;max-width:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}',
     '.ca-sus{cursor:pointer}.ca-sus:hover>g:last-child{filter:brightness(1.15)}',
     '.ca-halka{fill:none;stroke:#FFD600;stroke-width:3.5;stroke-dasharray:6 5;animation:caDon 6s linear infinite;transform-box:fill-box;transform-origin:center}',
@@ -321,7 +329,7 @@
     '.ca-giris{font-family:inherit;font-weight:900;font-size:1.05rem;color:#fff;background:linear-gradient(135deg,#00C9A7,#4D9FFF);border:none;border-radius:16px;padding:12px 20px;box-shadow:0 5px 0 rgba(0,0,0,.15);cursor:pointer}',
     '.ca-goster{font-family:inherit;font-weight:900;font-size:1rem;color:#3A2E8C;background:#EEEAFE;border:none;border-radius:14px;padding:11px 16px;cursor:pointer}',
     '@media (max-width:600px){.ca-ust{padding:10px 10px 4px}.ca-serit button{width:68px;height:76px}.ca-serit button svg{width:38px;height:38px}.ca-ipucu{font-size:.82rem;white-space:normal;width:max-content;max-width:90vw;text-align:center}}',
-    '@media (prefers-reduced-motion:reduce){.ca-halka,.ca-yildiz-isik,.ca-yeni{animation:none!important}}'
+    '@media (prefers-reduced-motion:reduce){.ca-gok i,.ca-halka,.ca-yildiz-isik,.ca-yeni{animation:none!important}}'
   ].join('');
   function stilKur() {
     if ($('#ca-stil')) return;
@@ -373,7 +381,10 @@
     ekran.innerHTML =
       '<div class="ca-ust"><h2>🎄 ' + YIL + ' Yılbaşı Ağacımız</h2><span class="ca-sayi"></span>' +
       '<button type="button" class="ca-kapat" aria-label="Kapat">✕</button></div>' +
+      '<div class="ca-gok" aria-hidden="true">' + gokYildizlari() + '<div class="ca-ay"></div></div>' +
+      '<div class="ca-tepeler" aria-hidden="true"><svg viewBox="0 0 1200 300" preserveAspectRatio="none"><path d="M0 300V150c140-60 260-70 400-30s250 40 380-10 280-60 420-10V300z" fill="#C9D6F2" opacity=".55"/><path d="M0 300V210c160-40 300-40 450-10s300 30 450-5 220-30 300-10V300z" fill="#EEF3FC"/></svg></div>' +
       '<div class="ca-orta"><div class="ca-ipucu" hidden></div></div>' +
+      '<canvas id="ca-kar" aria-hidden="true"></canvas>' +
       '<div class="ca-alt"><div class="ca-alt-ic"></div></div>';
     document.body.appendChild(ekran);
     document.documentElement.style.overflow = 'hidden';
@@ -381,12 +392,44 @@
     $('.ca-kapat', ekran).addEventListener('click', ekranKapat);
     document.addEventListener('keydown', escKapat);
     durum = 'bak'; secilen = -1; yer = null;
-    agacCiz(); altCiz();
+    agacCiz(); altCiz(); karBaslat();
     if (!veri) birKezOku();
     canliDinle();
     // Giriş penceresinden dönünce paneli yenile
     var oncekiGiris = !!hesapDurum();
     girisTakip = setInterval(function () { var g = !!hesapDurum(); if (g !== oncekiGiris) { oncekiGiris = g; durum = 'bak'; yer = null; agacCiz(); altCiz(); } }, 800);
+  }
+  function gokYildizlari() {
+    var h = '';
+    for (var i = 0; i < 70; i++) {
+      var b = (Math.random() < .15 ? 3 : Math.random() < .5 ? 2 : 1.4);
+      h += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;top:' + (Math.random() * 62).toFixed(1) + '%;width:' + b + 'px;height:' + b + 'px;animation-delay:' + (Math.random() * 3.2).toFixed(2) + 's"></i>';
+    }
+    return h;
+  }
+  var karDongu = null;
+  function karBaslat() {
+    var tv = ekran && $('#ca-kar', ekran); if (!tv) return;
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { tv.remove(); return; }
+    var c = tv.getContext('2d'), W, H, tane = [], oran = Math.min(window.devicePixelRatio || 1, 2);
+    function boyut() {
+      W = tv.clientWidth; H = tv.clientHeight; tv.width = W * oran; tv.height = H * oran; c.setTransform(oran, 0, 0, oran, 0, 0);
+      var n = Math.round(Math.min(140, Math.max(50, W * H / 9000)));
+      while (tane.length < n) tane.push(yeni(true)); tane.length = n;
+    }
+    function yeni(rast) { var r = .8 + Math.random() * 2.2; return { x: Math.random() * W, y: rast ? Math.random() * H : -6, r: r, v: .3 + r * .28, f: Math.random() * 6.3, g: .2 + Math.random() * .6, o: .45 + Math.random() * .5 }; }
+    boyut(); window.addEventListener('resize', boyut);
+    (function ciz() {
+      if (!ekran) { window.removeEventListener('resize', boyut); return; }
+      karDongu = requestAnimationFrame(ciz);
+      c.clearRect(0, 0, W, H); c.fillStyle = '#fff';
+      for (var i = 0; i < tane.length; i++) {
+        var t = tane[i]; t.y += t.v; t.f += .015; t.x += Math.sin(t.f) * t.g;
+        if (t.y > H + 4) { tane[i] = yeni(false); continue; }
+        c.globalAlpha = t.o; c.beginPath(); c.arc(t.x, t.y, t.r, 0, 6.283); c.fill();
+      }
+      c.globalAlpha = 1;
+    })();
   }
   function escKapat(e) { if (e.key === 'Escape' && !document.querySelector('.hs-ov.acik')) ekranKapat(); }
   function ekranKapat() {
@@ -394,6 +437,7 @@
     clearInterval(girisTakip);
     document.removeEventListener('keydown', escKapat);
     canliBirak();
+    if (karDongu) cancelAnimationFrame(karDongu);
     var e = ekran; ekran = null;
     e.classList.remove('acik');
     setTimeout(function () { e.remove(); }, 300);

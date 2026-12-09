@@ -612,7 +612,7 @@ $('uye-liste').addEventListener('click', e => {
 
 // ============ ÇAM AĞACI ============
 // cam_agaci/{yıl} → susler: { uid: { t, x, y, ad, s, z } }  (sitedeki cam_agaci.js yazar)
-const SUS_ADLARI = ['Kırmızı top','Mavi top','Altın top','Mor top','Yeşil top','Pembe top','Çizgili top','Puantiyeli top','Yıldız','Çan','Şeker baston','Kar tanesi','Kurabiye adam','Kalp','Hediye paketi','Fiyonk','Kozalak','Nazar boncuğu','Kardan adam','Hilal','Kuş','Fener','Çorap','Buz damlası'];
+const SUS_ADLARI = ['Kırmızı top','Mavi top','Altın top','Mor top','Yeşil top','Pembe top','Çizgili top','Puantiyeli top','Yıldız','Çan','Şeker baston','Kar tanesi','Kurabiye adam','Kalp','Hediye paketi','Fiyonk','Kozalak','Nazar boncuğu','Kardan adam','Ay yıldız','Kuş','Fener','Çorap','Buz damlası'];
 const AGAC_YIL = (d => d.getMonth() === 11 ? d.getFullYear() + 1 : d.getFullYear())(new Date());
 let agacVeri = [];
 function agacGirisGoster(html) { agacVeri = []; $('a-giris').hidden = false; $('agac-alan').hidden = true; $('a-hata').innerHTML = html || ''; }

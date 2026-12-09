@@ -1,5 +1,5 @@
 /* Yılbaşı teması — sinanince.com
-   10 Aralık – 10 Ocak arasında kendiliğinden açılır, sonra kendiliğinden kapanır.
+   9 Aralık – 10 Ocak arasında kendiliğinden açılır, sonra kendiliğinden kapanır.
    Deneme: index.html?yilbasi=1   Kapatma: index.html?yilbasi=0
    Kutlama ekranını denemek için: index.html?yilbasi=kutla
    Kar yağışı sağ alttaki ❄ düğmesiyle durdurulabilir (tercih hatırlanır).
@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var BASLA = { ay: 11, gun: 10 };   // 10 Aralık (ay 0'dan başlar)
+  var BASLA = { ay: 11, gun: 9 };    // 9 Aralık (ay 0'dan başlar)
   var BITIR = { ay: 0, gun: 10 };    // 10 Ocak (dahil)
 
   var q = location.search;
