@@ -153,6 +153,7 @@
     var s = '<svg class="' + sinif + '" viewBox="0 0 600 800" role="img" aria-label="' + YIL + ' yılbaşı ağacı">' + agacGovde() + '<g class="ca-susler">';
     Object.keys(susler || {}).forEach(function (uid) {
       var o = susler[uid]; if (!o) return;
+      if (duzenle && ekran && uid === kimin && sinif === 'ca-buyuk') return;   // düzenlerken kendi süsü önizlemede
       s += '<g class="ca-sus' + (uid === kimin ? ' ca-benim' : '') + '" data-uid="' + esc(uid) + '" tabindex="-1">' +
         susSVG(o.t, o.x, o.y) + '</g>';
     });
@@ -298,6 +299,10 @@
       'font-weight:800;font-size:.95rem;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.3);pointer-events:none;text-align:center}',
     '.ca-balon.dilekli{white-space:normal;width:max-content;max-width:min(280px,80vw)}',
     '.ca-balon q{display:block;margin:7px 0 2px;padding:8px 10px;background:#FFF6D6;border-radius:10px;font-style:italic;font-weight:800;color:#5A4A1A;line-height:1.35;quotes:"“" "”"}',
+    '.ca-balon.benim{pointer-events:auto}',
+    '.ca-duzenle-btn{display:block;margin:8px auto 0;font-family:inherit;font-weight:900;font-size:.92rem;color:#fff;background:#3A2E8C;border:none;border-radius:12px;padding:8px 14px;cursor:pointer;box-shadow:0 3px 0 #241B66}',
+    '.ca-sec-sus{cursor:pointer;position:relative}.ca-sec-sus:hover{border-color:#3A2E8C!important}',
+    '.ca-sec-sus::after{content:"değiştir";position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:.7rem;font-weight:800;color:#7A7468}',
     '.ca-balon b{display:block;font-size:1.1rem;font-weight:900}.ca-balon small{display:block;color:#7A7468;font-weight:700;font-size:.8rem;margin-top:1px}',
     '.ca-balon::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#fff}',
     '.ca-ipucu{position:absolute;left:50%;top:8px;transform:translateX(-50%);background:rgba(0,0,0,.45);padding:8px 16px;border-radius:99px;font-weight:800;font-size:.95rem;z-index:3;white-space:nowrap;transition:opacity .3s}',
@@ -377,7 +382,8 @@
   dinleyiciler.push(function () { kartlar.forEach(function (k) { if (document.body.contains(k)) kartCiz(k); }); });
 
   /* ---------------- AĞAÇ EKRANI ---------------- */
-  var taslakDilek = '';
+  var taslakDilek = '', duzenle = false;
+  function benUid() { var b = hesapDurum(); return b && b.uid; }
   var ekran = null, durum = 'bak', secilen = -1, yer = null, sinifSec = 0, girisTakip = null, sonVurgu = null;
 
   function ekranAc() {
@@ -493,9 +499,25 @@
     el.innerHTML = '<b>' + esc(o.ad || 'Gizli Kaşif') + '</b>' + (o.s ? o.s + '. Sınıf · ' : '') + esc((SUSLER[o.t] || SUSLER[0]).ad) +
       (o.d ? '<q>' + esc(o.d) + '</q>' : '') +
       '<small>' + tarih.getDate() + ' ' + AYLAR[tarih.getMonth()] + '</small>';
+    if (ACIK && uid === benUid() && !duzenle) {
+      el.classList.add('benim');
+      el.insertAdjacentHTML('beforeend', '<button type="button" class="ca-duzenle-btn">✏️ Süsümü düzenle</button>');
+      el.querySelector('.ca-duzenle-btn').addEventListener('click', duzenlemeBasla);
+    }
     orta.appendChild(el);
   }
 
+  function duzenlemeBasla() {
+    var u = benUid(), o = u && veri && veri[u]; if (!o || !ACIK) return;
+    duzenle = true; secilen = o.t; sinifSec = o.s || 0; taslakDilek = o.d || '';
+    yer = { x: o.x, y: o.y, gecerli: true }; durum = 'form'; sonVurgu = null;
+    agacCiz(); altCiz();
+    ipucu('Süsünü sürükleyerek taşıyabilir, adını ya da dileğini değiştirebilirsin', false, 4000);
+  }
+  function duzenlemeBitir() {
+    duzenle = false; durum = 'bak'; yer = null; taslakDilek = '';
+    agacCiz(); altCiz(); ipucu(null);
+  }
   function vurgula(uid) {
     var o = veri && veri[uid], g = ekran && ekran.querySelector('.ca-buyuk .ca-susler'); if (!o || !g) return;
     var c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
@@ -536,7 +558,7 @@
   function onizlemeTasi(e) {
     if (!surukle) return;
     var p = svgNokta(surukle.svg, e.clientX, e.clientY);
-    yer = { x: Math.round(p.x), y: Math.round(p.y), gecerli: agactaMi(p.x, p.y) && !cokYakin(veri, p.x, p.y) };
+    yer = { x: Math.round(p.x), y: Math.round(p.y), gecerli: agactaMi(p.x, p.y) && !cokYakin(veri, p.x, p.y, benUid()) };
     onizlemeCiz();
   }
   function suruklemeBitti() {
@@ -550,7 +572,7 @@
     else ipucu('Orada başka bir süs var, biraz kaydır', true, 2200);
   }
   function yerDene(x, y) {
-    if (!agactaMi(x, y) || cokYakin(veri, x, y)) { yerUyari(x, y); return false; }
+    if (!agactaMi(x, y) || cokYakin(veri, x, y, benUid())) { yerUyari(x, y); return false; }
     yer = { x: Math.round(x), y: Math.round(y), gecerli: true };
     sonVurgu = null; var bl = $('.ca-balon', ekran); if (bl) bl.remove();
     var ilk = durum !== 'form';
@@ -603,6 +625,7 @@
     sonVurgu = null; var bl = $('.ca-balon', ekran); if (bl) bl.remove();
     ekran.querySelectorAll('.ca-serit button').forEach(function (b) { b.classList.toggle('secili', +b.dataset.t === t); });
     if (durum === 'form') { onizlemeCiz(); var k = $('.ca-sec-sus', ekran); if (k) k.innerHTML = '<svg viewBox="-26 -26 52 52">' + SUSLER[t].s + '</svg>'; return; }
+    if (yer) { durum = 'form'; onizlemeCiz(); altCiz(); return; }
     durum = 'yerSec';
     if (!sessiz) ipucu('Şimdi ağaçta bir dala dokun, süsün oraya gelsin');
   }
@@ -622,15 +645,17 @@
       $('.ca-giris', ic).addEventListener('click', function () { if (window.Hesap) Hesap.ac(); });
       return;
     }
-    if (benimki) {
+    if (benimki && !duzenle) {
       ic.innerHTML = '<div class="ca-durum"><span class="ca-buyuk-yazi">🎉 Senin süsün ağaçta, ' + esc(benimki.ad) + '!</span>' +
         '<button type="button" class="ca-goster">✨ Süsümü göster</button>' +
-        '<span class="ca-not">Başka süslere dokunup kimin astığını görebilirsin.</span></div>';
+        '<button type="button" class="ca-goster ca-duzenle">✏️ Düzenle</button>' +
+        '<span class="ca-not">Süsüne dokunup düzenleyebilir, başka süslere dokunup kimin astığını görebilirsin.</span></div>';
       $('.ca-goster', ic).addEventListener('click', function () { sonVurgu = null; balonGoster(ben.uid); vurgula(ben.uid); });
+      $('.ca-duzenle', ic).addEventListener('click', duzenlemeBasla);
       return;
     }
     if (durum === 'form' && yer) {
-      var onAd = adDuzelt((ben.ad || '').split(' ')[0]);
+      var onAd = duzenle && benimki ? benimki.ad : adDuzelt((ben.ad || '').split(' ')[0]);
       ic.innerHTML = '<div class="ca-form">' +
         '<div class="ca-sec-sus"><svg viewBox="-26 -26 52 52">' + SUSLER[secilen].s + '</svg></div>' +
         '<div class="ca-alanlar">' +
@@ -644,8 +669,8 @@
           '<span class="ca-not ca-dilek-say">0 / ' + DILEK_UZUNLUK + '</span>' +
         '</div>' +
         '<div class="ca-alanlar" style="min-width:200px;flex:0 1 auto">' +
-          '<div class="ca-satir"><button type="button" class="ca-as">🎄 Buraya As</button><button type="button" class="ca-vazgec">Vazgeç</button></div>' +
-          '<span class="ca-not">Süsünü yalnızca bir kez asabilirsin, yerini iyi seç!</span>' +
+          '<div class="ca-satir"><button type="button" class="ca-as">' + (duzenle ? '💾 Kaydet' : '🎄 Buraya As') + '</button><button type="button" class="ca-vazgec">Vazgeç</button></div>' +
+          '<span class="ca-not">' + (duzenle ? 'Süsü ağaçta sürükleyerek taşıyabilir, kutusuna dokunup başka süs seçebilirsin.' : 'Her hesap bir süs asar; sonradan süsüne dokunup düzenleyebilirsin.') + '</span>' +
           '<span class="ca-hata" role="alert"></span>' +
         '</div></div>';
       $('.ca-siniflar', ic).addEventListener('click', function (e) {
@@ -653,13 +678,14 @@
         sinifSec = +b.dataset.s;
         ic.querySelectorAll('.ca-siniflar button').forEach(function (x) { x.classList.toggle('secili', x === b); });
       });
-      var dg = $('#ca-dilek', ic); dg.value = taslakDilek; dg.addEventListener('input', function () { taslakDilek = dg.value; $('.ca-dilek-say', ic).textContent = dg.value.length + ' / ' + DILEK_UZUNLUK; });
-      $('.ca-vazgec', ic).addEventListener('click', function () { durum = 'yerSec'; yer = null; onizlemeCiz(); altCiz(); ipucu('Ağaçta bir dala dokun, süsün oraya gelsin'); });
+      var dg = $('#ca-dilek', ic); dg.value = taslakDilek; $('.ca-dilek-say', ic).textContent = dg.value.length + ' / ' + DILEK_UZUNLUK; dg.addEventListener('input', function () { taslakDilek = dg.value; $('.ca-dilek-say', ic).textContent = dg.value.length + ' / ' + DILEK_UZUNLUK; });
+      $('.ca-sec-sus', ic).addEventListener('click', function () { durum = 'yerSec'; altCiz(); ipucu('Yeni süsünü seç', false, 2500); });
+      $('.ca-vazgec', ic).addEventListener('click', function () { if (duzenle) { duzenlemeBitir(); return; } durum = 'yerSec'; yer = null; onizlemeCiz(); altCiz(); ipucu('Ağaçta bir dala dokun, süsün oraya gelsin'); });
       $('.ca-as', ic).addEventListener('click', asmaYap);
       return;
     }
     // süs seçme şeridi
-    ic.innerHTML = '<div class="ca-alt-baslik">1. Bir süs seç <small>· sonra ağaçta bir dala dokun ya da süsü ağaca sürükle</small></div>' +
+    ic.innerHTML = (yer ? '<div class="ca-alt-baslik">Yeni süsünü seç <small>· yeri aynı kalır</small></div>' : '<div class="ca-alt-baslik">1. Bir süs seç <small>· sonra ağaçta bir dala dokun ya da süsü ağaca sürükle</small></div>') +
       '<div class="ca-serit-sar"><button type="button" class="ca-ok sol" aria-label="Sola kaydır">‹</button>' +
       '<div class="ca-serit" role="listbox" aria-label="Süsler">' + SUSLER.map(function (d, i) {
         return '<button type="button" role="option" data-t="' + i + '"' + (i === secilen ? ' class="secili"' : '') + ' title="' + d.ad + '"><svg viewBox="-26 -26 52 52">' + d.s + '</svg>' + d.ad + '</button>';
@@ -684,22 +710,22 @@
     var dGirdi = $('#ca-dilek', ic), dilek = dilekDuzelt(dGirdi.value);
     dGirdi.value = dilek;
     if (dilek && kabaMetinMi(dilek)) { hata.textContent = 'Dileğinde uygun olmayan bir söz var, lütfen düzelt.'; dGirdi.focus(); return; }
-    if (!yer || !yer.gecerli || cokYakin(veri, yer.x, yer.y)) { hata.textContent = 'Bu yere başka bir süs asıldı, başka bir yer seç.'; return; }
-    btn.disabled = true; btn.textContent = 'Asılıyor…';
-    var sus = { t: secilen, x: yer.x, y: yer.y, ad: ad, s: sinifSec || 0 };
-    if (dilek) sus.d = dilek;
+    if (!yer || !yer.gecerli || cokYakin(veri, yer.x, yer.y, benUid())) { hata.textContent = 'Bu yere başka bir süs asıldı, başka bir yer seç.'; return; }
+    var duzenlemeydi = duzenle;
+    btn.disabled = true; btn.textContent = duzenlemeydi ? 'Kaydediliyor…' : 'Asılıyor…';
+    var sus = { t: secilen, x: yer.x, y: yer.y, ad: ad, s: sinifSec || 0, d: dilek };
     susKaydet(sus).then(function () {
       var ben = hesapDurum();
-      if (!veri || !veri[ben.uid]) { veri = Object.assign({}, veri); veri[ben.uid] = Object.assign({ z: Date.now() }, sus); veriYay(); }
-      durum = 'bak'; yer = null; taslakDilek = '';
-      agacCiz(ben.uid); altCiz(); setTimeout(function () { vurgula(ben.uid); }, 700);
-      ipucu('🎉 Süsün ağaca asıldı! Yeni yılın kutlu olsun!', false, 4000);
-      if (typeof window.launchConfetti === 'function') window.launchConfetti(50);
+      duzenle = false; durum = 'bak'; yer = null; taslakDilek = '';
+      veri = Object.assign({}, veri); veri[ben.uid] = Object.assign({ z: Date.now() }, sus); veriYay();
+      agacCiz(duzenlemeydi ? null : ben.uid); altCiz(); setTimeout(function () { vurgula(ben.uid); }, duzenlemeydi ? 100 : 700);
+      ipucu(duzenlemeydi ? '✅ Süsün güncellendi!' : '🎉 Süsün ağaca asıldı! Yeni yılın kutlu olsun!', false, 4000);
+      if (!duzenlemeydi && typeof window.launchConfetti === 'function') window.launchConfetti(50);
     }).catch(function (e) {
-      btn.disabled = false; btn.textContent = '🎄 Buraya As';
+      btn.disabled = false; btn.textContent = duzenlemeydi ? '💾 Kaydet' : '🎄 Buraya As';
       var kod = e && e.code;
       if (kod === 'giris-yok') hata.textContent = 'Oturumun kapanmış görünüyor. Tekrar giriş yap.';
-      else if (kod === 'permission-denied') hata.textContent = 'Süs asılamadı. Daha önce süs asmış olabilirsin.';
+      else if (kod === 'permission-denied') hata.textContent = 'Süs kaydedilemedi. Sayfayı yenileyip tekrar dene.';
       else hata.textContent = 'İnternet bağlantısını kontrol edip tekrar dene.';
     });
   }
@@ -708,12 +734,12 @@
     if (!ekran) return;
     var ben = hesapDurum(), yeni = null;
     // önizleme yeri başkası tarafından doldurulduysa uyar
-    if (yer && cokYakin(veri, yer.x, yer.y)) { yer.gecerli = false; onizlemeCiz(); }
+    if (yer && cokYakin(veri, yer.x, yer.y, benUid())) { yer.gecerli = false; onizlemeCiz(); }
     var sv = $('.ca-buyuk', ekran);
     var oncekiler = sv ? Array.prototype.map.call(sv.querySelectorAll('.ca-sus'), function (g) { return g.getAttribute('data-uid'); }) : [];
     Object.keys(veri || {}).some(function (u) { if (oncekiler.indexOf(u) === -1) { yeni = u; return true; } });
     agacCiz(oncekiler.length ? yeni : null);
-    if (durum !== 'form' || (ben && veri && veri[ben.uid])) altCiz();
+    if (durum !== 'form') altCiz();
   });
 
   /* ---------------- BAŞLAT ---------------- */
