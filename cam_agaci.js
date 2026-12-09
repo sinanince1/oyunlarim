@@ -232,11 +232,10 @@
       if (!u) throw { code: 'giris-yok' };
       return db().then(function (d) {
         var ref = belge(d), kayit = Object.assign({}, sus, { z: firebase.firestore.FieldValue.serverTimestamp() });
-        var guncelle = {}; guncelle['susler.' + u.uid] = kayit;
-        return ref.update(guncelle).catch(function (e) {
-          if (e && e.code === 'not-found') { var ilk = { susler: {} }; ilk.susler[u.uid] = kayit; return ref.set(ilk); }
-          throw e;
-        });
+        // set + merge: belge yoksa oluşturur, varsa yalnızca bu hesabın süsünü ekler.
+        // (update() henüz olmayan belgede kural hatasıyla "izin yok" döndürüyordu.)
+        var ek = { susler: {} }; ek.susler[u.uid] = kayit;
+        return ref.set(ek, { merge: true });
       });
     });
   }
