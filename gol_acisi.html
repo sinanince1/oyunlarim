@@ -36,7 +36,8 @@ button{font-family:inherit;cursor:pointer;border:none}
    2) GİRİŞ EKRANI
    ========================================================= */
 #giris{background:radial-gradient(1200px 600px at 50% 110%, #2f8f46 0%, #1f6a35 40%, transparent 70%), linear-gradient(#0b1d33, #12304f)}
-#giris .baslik{position:absolute;top:70px;left:0;right:0;text-align:center;color:#fff}
+#giris .baslik{position:absolute;top:70px;left:0;right:0;text-align:center;color:#fff;pointer-events:none}
+#giris .ikonBtn{z-index:3}
 #giris h1{margin:0;font-size:150px;letter-spacing:-3px;font-weight:900;text-shadow:0 8px 0 #091525,0 20px 40px rgba(0,0,0,.4)}
 #giris h1 span{color:var(--sari)}
 #giris .alt{font-size:36px;opacity:.85;margin-top:4px}
@@ -44,6 +45,7 @@ button{font-family:inherit;cursor:pointer;border:none}
 #basla{position:absolute;left:50%;top:735px;transform:translateX(-50%);font-size:52px;min-height:110px;padding:0 90px}
 #basla:active{transform:translateX(-50%) translateY(6px)}
 #girisHarita{position:absolute;right:40px;top:40px}
+#girisTamEkran{position:absolute;right:156px;top:40px}
 #girisAyar{position:absolute;left:40px;top:40px}
 .projektor{animation:titresim 3s ease-in-out infinite}
 @keyframes titresim{0%,100%{opacity:.35}50%{opacity:.55}}
@@ -252,6 +254,12 @@ button{font-family:inherit;cursor:pointer;border:none}
       <path d="M8 22l26-10 32 10 26-10v66l-26 10-32-10-26 10z" fill="#fff"/>
       <path d="M34 12v66M66 22v66" stroke="#12304f" stroke-width="5"/>
     </symbol>
+    <symbol id="sTamEkran" viewBox="0 0 100 100">
+      <path d="M14 38V14h24 M62 14h24v24 M86 62v24H62 M38 86H14V62" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="sTamEkranCik" viewBox="0 0 100 100">
+      <path d="M38 14v24H14 M86 38H62V14 M62 86V62h24 M14 62h24v24" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
     <symbol id="sGeri" viewBox="0 0 100 100">
       <path d="M60 18L28 50l32 32" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
     </symbol>
@@ -266,6 +274,7 @@ button{font-family:inherit;cursor:pointer;border:none}
   <section id="giris" class="ekran">
     <button class="ikonBtn" id="girisAyar" aria-label="Ayarlar"><svg><use href="#sDisli"/></svg></button>
     <button class="ikonBtn" id="girisHarita" aria-label="Harita"><svg><use href="#sHarita"/></svg></button>
+    <button class="ikonBtn tamEkranBtn" id="girisTamEkran" aria-label="Tam ekran"><svg><use href="#sTamEkran"/></svg></button>
     <div class="baslik">
       <h1>Gol <span>Açısı</span></h1>
       <div class="alt">Açıyı doğru kur, golü at!</div>
@@ -320,6 +329,7 @@ button{font-family:inherit;cursor:pointer;border:none}
       <div class="ustSag">
         <button class="btn ikincil" id="takimBtn" style="font-size:30px;min-height:84px;display:flex;align-items:center;gap:10px"><svg viewBox="0 0 120 120" style="width:46px;height:46px"><g fill="#3fa7ff" stroke="#0b1d33" stroke-width="5"><path d="M30 20l16-8h28l16 8 20 18-12 16-12-8v56H34V46l-12 8L10 38z"/></g></svg>Takımım</button>
         <div class="yildizSayac"><svg><use href="#sYildiz"/></svg><span id="haritaYildiz">0</span></div>
+        <button class="ikonBtn tamEkranBtn" aria-label="Tam ekran"><svg><use href="#sTamEkran"/></svg></button>
         <button class="ikonBtn" id="haritaAyar" aria-label="Ayarlar"><svg><use href="#sDisli"/></svg></button>
       </div>
     </div>
@@ -340,6 +350,7 @@ button{font-family:inherit;cursor:pointer;border:none}
       <div class="duelloSkor" id="duelloSkor"></div>
       <div class="tabela"><span>MAÇ</span><div class="pozisyonlar" id="pozisyonlar"></div></div>
       <div class="yildizSayac"><svg><use href="#sYildiz"/></svg><span id="oyunYildiz">0</span></div>
+      <button class="ikonBtn tamEkranBtn" aria-label="Tam ekran"><svg><use href="#sTamEkran"/></svg></button>
     </div>
     <svg id="oyunSaha" viewBox="0 0 1600 780">
       <!-- tribün silueti -->
@@ -2077,11 +2088,31 @@ function ayarCiz(){
   document.getElementById('sifirOnay').classList.remove('gorunur');
 }
 document.getElementById('sesAnahtar').onclick = () => { K.ses = !K.ses; kaydet(); ayarCiz(); };
-document.getElementById('tamEkranAnahtar').onclick = () => {
-  try{ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); }catch(e){}
-  setTimeout(ayarCiz, 300);
-};
-document.addEventListener('fullscreenchange', () => { olcekle(); if(aktifEkran === 'ayarlar') ayarCiz(); });
+// Tam ekran: ayarlardaki anahtar + giriş, harita ve oyun ekranlarındaki düğme
+function tamEkranDegistir(){
+  const belge = document.documentElement;
+  try{
+    if(document.fullscreenElement || document.webkitFullscreenElement){
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else {
+      const ac = belge.requestFullscreen || belge.webkitRequestFullscreen;
+      if(ac){ const s = ac.call(belge); if(s && s.catch) s.catch(() => {}); }
+    }
+  }catch(e){}
+}
+function tamEkranSimgeleri(){
+  const acik = !!(document.fullscreenElement || document.webkitFullscreenElement);
+  document.querySelectorAll('.tamEkranBtn use').forEach(u => u.setAttribute('href', acik ? '#sTamEkranCik' : '#sTamEkran'));
+  document.querySelectorAll('.tamEkranBtn').forEach(b => b.setAttribute('aria-label', acik ? 'Tam ekrandan çık' : 'Tam ekran'));
+}
+document.querySelectorAll('.tamEkranBtn').forEach(b => b.onclick = tamEkranDegistir);
+// tam ekran desteklenmiyorsa (ör. iPhone Safari) düğmeleri gizle
+if(!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen))
+  document.querySelectorAll('.tamEkranBtn').forEach(b => b.style.display = 'none');
+document.getElementById('tamEkranAnahtar').onclick = () => { tamEkranDegistir(); setTimeout(ayarCiz, 300); };
+['fullscreenchange', 'webkitfullscreenchange'].forEach(o => document.addEventListener(o, () => {
+  olcekle(); tamEkranSimgeleri(); if(aktifEkran === 'ayarlar') ayarCiz();
+}));
 document.getElementById('sifirlaBtn').onclick = () => document.getElementById('sifirOnay').classList.add('gorunur');
 document.getElementById('sifirVazgec').onclick = () => document.getElementById('sifirOnay').classList.remove('gorunur');
 document.getElementById('sifirEvet').onclick = () => {
