@@ -1,0 +1,2101 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Gol Açısı · 4. Sınıf Açılar</title>
+<style>
+/* =========================================================
+   1) TEMEL STİLLER VE RENKLER
+   ========================================================= */
+:root{
+  --gece:#0b1d33; --gece2:#12304f; --cim:#2f8f46; --cim2:#277a3b; --cizgi:#eaf6ea;
+  --sari:#ffd23f; --turuncu:#ff8a3d; --mavi:#3fa7ff; --kirmizi:#ff5a6a; --beyaz:#ffffff;
+  --metin:#10233a; --soluk:#6b7b8f; --kart:#ffffff;
+  --golge:0 10px 0 rgba(0,0,0,.18), 0 18px 40px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#06121f;font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--metin)}
+/* 1600x900 sahne; pencereye göre ölçeklenir */
+#app{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center center;overflow:hidden;background:var(--gece);border-radius:0}
+.ekran{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .35s ease}
+.ekran.aktif{opacity:1;pointer-events:auto}
+button{font-family:inherit;cursor:pointer;border:none}
+.btn{min-height:84px;min-width:84px;padding:0 40px;border-radius:26px;font-size:36px;font-weight:800;color:var(--metin);background:var(--sari);box-shadow:0 8px 0 #c99a00,0 14px 30px rgba(0,0,0,.3);transition:transform .08s, box-shadow .08s}
+.btn:active{transform:translateY(6px);box-shadow:0 2px 0 #c99a00,0 6px 14px rgba(0,0,0,.3)}
+.btn.ikincil{background:#fff;box-shadow:0 8px 0 #b9c6d6,0 14px 30px rgba(0,0,0,.25)}
+.btn.ikincil:active{box-shadow:0 2px 0 #b9c6d6}
+.btn.yesil{background:#5fd47a;box-shadow:0 8px 0 #2f9a4b,0 14px 30px rgba(0,0,0,.3)}
+.btn.kirmizi{background:var(--kirmizi);color:#fff;box-shadow:0 8px 0 #b52f3c,0 14px 30px rgba(0,0,0,.3)}
+.ikonBtn{width:96px;height:96px;border-radius:28px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18)}
+.ikonBtn:active{transform:translateY(3px)}
+.ikonBtn svg{width:56px;height:56px}
+.altbilgi{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:20px;color:rgba(255,255,255,.55);pointer-events:none}
+
+/* =========================================================
+   2) GİRİŞ EKRANI
+   ========================================================= */
+#giris{background:radial-gradient(1200px 600px at 50% 110%, #2f8f46 0%, #1f6a35 40%, transparent 70%), linear-gradient(#0b1d33, #12304f)}
+#giris .baslik{position:absolute;top:70px;left:0;right:0;text-align:center;color:#fff}
+#giris h1{margin:0;font-size:150px;letter-spacing:-3px;font-weight:900;text-shadow:0 8px 0 #091525,0 20px 40px rgba(0,0,0,.4)}
+#giris h1 span{color:var(--sari)}
+#giris .alt{font-size:36px;opacity:.85;margin-top:4px}
+#girisSahne{position:absolute;left:0;top:300px;width:1600px;height:420px}
+#basla{position:absolute;left:50%;top:735px;transform:translateX(-50%);font-size:52px;min-height:110px;padding:0 90px}
+#basla:active{transform:translateX(-50%) translateY(6px)}
+#girisHarita{position:absolute;right:40px;top:40px}
+#girisAyar{position:absolute;left:40px;top:40px}
+.projektor{animation:titresim 3s ease-in-out infinite}
+@keyframes titresim{0%,100%{opacity:.35}50%{opacity:.55}}
+#girisTop{animation:sut 3.2s cubic-bezier(.3,.1,.3,1) infinite}
+@keyframes sut{0%{transform:translate(0,0)}10%{transform:translate(0,0)}55%{transform:translate(415px,-226px)}100%{transform:translate(415px,-226px)}}
+#girisOk{animation:okYan 3.2s linear infinite}
+@keyframes okYan{0%,10%{opacity:1}50%,100%{opacity:0}}
+#girisFile{animation:file 3.2s linear infinite;transform-origin:1230px 120px}
+@keyframes file{0%,52%{transform:scale(1)}58%{transform:scale(1.06)}66%,100%{transform:scale(1)}}
+
+/* =========================================================
+   3) HARİTA EKRANI (antrenman tesisi)
+   ========================================================= */
+#harita{background:linear-gradient(#1c6a33,#185c2c)}
+#harita .ust{position:absolute;top:0;left:0;right:0;height:130px;display:flex;align-items:center;justify-content:space-between;padding:0 40px;background:linear-gradient(rgba(5,20,35,.75),rgba(5,20,35,0))}
+#harita .ust h2{margin:0;color:#fff;font-size:52px;font-weight:900}
+.yildizSayac{display:flex;align-items:center;gap:12px;background:rgba(0,0,0,.3);padding:10px 26px 10px 16px;border-radius:40px;color:#fff;font-size:40px;font-weight:900}
+.yildizSayac svg{width:52px;height:52px}
+.ustSag{display:flex;gap:18px;align-items:center}
+#haritaYol{position:absolute;inset:0}
+.saha{position:absolute;width:300px;height:250px;border-radius:30px;background:#fff;box-shadow:var(--golge);padding:16px;display:flex;flex-direction:column;align-items:center;transition:transform .12s}
+.saha:active{transform:scale(.97)}
+.saha .resim{width:268px;height:140px;border-radius:18px;background:var(--cim);position:relative;overflow:hidden}
+.saha .resim svg{width:100%;height:100%}
+.saha .ad{font-size:30px;font-weight:900;margin-top:10px;text-align:center;line-height:1.05}
+.saha .durum{font-size:21px;color:var(--soluk);margin-top:4px;text-align:center}
+.saha .numara{position:absolute;top:-22px;left:-22px;width:64px;height:64px;border-radius:50%;background:var(--sari);font-size:34px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 0 #c99a00}
+.saha .yildizlar{position:absolute;top:-20px;right:-14px;background:var(--gece);color:var(--sari);font-weight:900;font-size:24px;padding:6px 14px;border-radius:20px}
+.saha.kilitli{filter:saturate(.15) brightness(.85)}
+.ustaRozet{position:absolute;bottom:-16px;right:-10px;background:#ffd23f;color:#10233a;font-weight:900;font-size:20px;padding:4px 14px;border-radius:14px;box-shadow:0 4px 0 #c99a00}
+.saha.kilitli .resim::after{content:"";position:absolute;inset:0;background:rgba(10,25,40,.45)}
+.saha .kilit{position:absolute;left:50%;top:84px;transform:translate(-50%,-50%);width:90px;height:90px;z-index:2;display:none}
+.saha.kilitli .kilit{display:block}
+.saha.yeniAcildi{animation:zipla .7s ease 3}
+@keyframes zipla{0%,100%{transform:translateY(0)}40%{transform:translateY(-22px)}}
+.saha.bonus{background:#e9f7ff}
+.bonusEtiket{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);background:var(--mavi);color:#fff;font-size:20px;font-weight:800;padding:4px 16px;border-radius:14px;white-space:nowrap}
+#duelloBtn{position:absolute;right:40px;bottom:60px;display:flex;align-items:center;gap:16px;font-size:32px;background:#fff}
+#duelloBtn svg{width:60px;height:60px}
+.kilitBalon{position:absolute;background:var(--gece);color:#fff;font-size:26px;padding:16px 24px;border-radius:20px;max-width:420px;box-shadow:var(--golge);z-index:20;opacity:0;transition:opacity .2s;pointer-events:none}
+.kilitBalon.gorunur{opacity:1}
+
+/* =========================================================
+   4) OYUN EKRANI (2. aşamada mekanik eklenecek)
+   ========================================================= */
+#oyun{background:linear-gradient(#0b1d33 0%, #12304f 28%, #1f6a35 28.2%, #2f8f46 100%)}
+.oyunUst{position:absolute;top:0;left:0;right:0;height:120px;display:flex;align-items:center;gap:24px;padding:0 30px;z-index:5}
+.oyunUst .sahaAdi{color:#fff;font-size:40px;font-weight:900;flex:1}
+.tabela{display:flex;align-items:center;gap:6px;background:#0a1626;border:4px solid #2d4a6a;border-radius:18px;padding:8px 18px;color:#fff;font-weight:900;font-size:30px}
+.tabela .pozisyonlar{display:flex;gap:8px;margin-left:12px}
+.tabela .poz{width:26px;height:26px;border-radius:50%;background:#2d4a6a}
+.tabela .poz.gol{background:var(--sari);box-shadow:0 0 12px var(--sari)}
+.tabela .poz.simdi{background:#fff}
+#oyunSaha{position:absolute;left:0;top:120px;width:1600px;height:780px}
+.koc{position:absolute;left:30px;bottom:40px;width:240px;height:300px;z-index:6}
+.balon{position:absolute;left:30px;bottom:370px;max-width:400px;background:#fff;border-radius:30px;padding:24px 30px;font-size:34px;font-weight:700;box-shadow:var(--golge);z-index:6}
+.balon::after{content:"";position:absolute;left:90px;bottom:-26px;border:18px solid transparent;border-top:28px solid #fff;border-bottom:0}
+.taktikKart{position:absolute;right:50px;top:150px;width:300px;background:#fff;border-radius:26px;box-shadow:var(--golge);padding:22px;text-align:center;z-index:6}
+.taktikKart .ust{font-size:24px;color:var(--soluk);font-weight:800;letter-spacing:1px}
+.taktikKart .deger{font-size:96px;font-weight:900;line-height:1.05;color:var(--metin)}
+#sutBtn{position:absolute;right:50px;bottom:50px;z-index:7;font-size:48px;min-height:120px;padding:0 60px}
+#sutBtn:disabled{opacity:.45;pointer-events:none}
+#secenekler{position:absolute;right:50px;top:160px;width:300px;display:none;grid-template-columns:1fr 1fr;gap:18px;z-index:7}
+#secenekler.gorunur{display:grid}
+#secenekler button{min-height:100px;border-radius:24px;font-size:44px;font-weight:900;background:#fff;color:var(--metin);box-shadow:0 8px 0 #b9c6d6,0 14px 30px rgba(0,0,0,.25);transition:opacity .3s, transform .08s}
+#secenekler button:active{transform:translateY(5px)}
+#secenekler button.soldu{opacity:.25;pointer-events:none}
+#secenekler button.dogru{background:#5fd47a;box-shadow:0 8px 0 #2f9a4b}
+.adimlar{position:absolute;right:50px;top:160px;width:300px;z-index:7;display:none;flex-direction:column;gap:12px}
+.adimlar.gorunur{display:flex}
+.adim{background:rgba(10,22,38,.75);color:#fff;border-radius:20px;padding:14px 18px;font-size:24px;font-weight:700;display:flex;gap:12px;align-items:center}
+.adim i{font-style:normal;width:40px;height:40px;border-radius:50%;background:#2d4a6a;display:flex;align-items:center;justify-content:center;font-weight:900;flex:0 0 40px}
+.adim.tamam i{background:#5fd47a}
+.adim.simdi{outline:4px solid var(--sari)}
+#olcerTasi{cursor:grab}
+.taktikKart .deger.kucuk{font-size:44px;padding:16px 0;white-space:nowrap}
+#kaleler{position:absolute;right:50px;top:360px;width:300px;display:none;flex-direction:column;gap:14px;z-index:7}
+#kaleler.gorunur{display:flex}
+.kale{width:100%;min-height:104px;border-radius:24px;background:#16406a;color:#fff;font-size:34px;font-weight:900;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:18px;padding:10px 20px;box-shadow:0 8px 0 #0b2742,0 14px 30px rgba(0,0,0,.3);transition:opacity .3s, transform .08s}
+.kale svg{width:110px;height:56px;flex:0 0 110px}
+.kale:active{transform:translateY(5px)}
+.kale.soldu{opacity:.25;pointer-events:none}
+.kale.dogru{background:#2f9a4b;box-shadow:0 8px 0 #1d6b32}
+.kale.secim{justify-content:center;background:#fff;color:var(--metin);box-shadow:0 8px 0 #b9c6d6,0 14px 30px rgba(0,0,0,.25)}
+.kale.secim.dogru{background:#5fd47a;box-shadow:0 8px 0 #2f9a4b}
+.aciAdi{font-size:44px;letter-spacing:2px}
+.ucgenSecim{font-size:36px}
+.kademeCip{background:rgba(255,255,255,.12);color:#fff;font-size:24px;font-weight:800;padding:10px 18px;border-radius:18px}
+.kademeCip.yukseldi{animation:kademeYuksel 1.2s ease}
+@keyframes kademeYuksel{0%{transform:scale(1);background:rgba(255,255,255,.12)}25%{transform:scale(1.35);background:#ffd23f;color:#10233a}100%{transform:scale(1);background:rgba(255,255,255,.12)}}
+.tabela .poz.ikinci{background:#5fd47a}
+#oyunSaha{touch-action:none}
+.sonucYazi{font-family:inherit;font-weight:900;paint-order:stroke;stroke:#0b1d33;stroke-width:10px}
+.balon.vurgu{animation:balonZipla .4s ease}
+@keyframes balonZipla{0%{transform:scale(.92)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+
+/* =========================================================
+   5) TUR SONU (MAÇ SONU) EKRANI
+   ========================================================= */
+#turSonu{background:radial-gradient(900px 500px at 50% 30%, #1d4c7a, #0b1d33)}
+.macSonuKart{position:absolute;left:50%;top:50px;transform:translateX(-50%);width:1100px;background:#fff;border-radius:40px;box-shadow:var(--golge);padding:36px 50px;text-align:center}
+.macSonuKart h2{margin:0;font-size:64px;font-weight:900}
+.skorBuyuk{font-size:30px;color:var(--soluk);margin-top:2px}
+.kazanYildiz{display:flex;justify-content:center;gap:24px;margin:22px 0 10px}
+.kazanYildiz svg{width:96px;height:96px}
+.kazanYildiz .sayi{font-size:80px;font-weight:900;align-self:center}
+.turOzet{display:flex;gap:18px;justify-content:center;margin:16px 0 6px}
+.turOzet .kutu{background:#f1f5fa;border-radius:20px;padding:14px 22px;min-width:180px}
+.turOzet .kutu b{display:block;font-size:44px}
+.turOzet .kutu span{font-size:22px;color:var(--soluk);font-weight:700}
+.merak{display:flex;align-items:center;gap:26px;justify-content:center;margin-top:18px;background:#0b1d33;color:#fff;border-radius:26px;padding:16px 26px}
+.merak svg{width:120px;height:120px}
+.merak .yazi{text-align:left;font-size:28px;font-weight:700}
+.merak .yazi small{display:block;font-size:22px;opacity:.7;font-weight:600}
+.merak .bar{height:20px;width:340px;background:rgba(255,255,255,.18);border-radius:10px;margin-top:10px;overflow:hidden}
+.merak .bar i{display:block;height:100%;background:var(--sari);border-radius:10px}
+.turSonuBtnler{position:absolute;left:0;right:0;bottom:70px;display:flex;justify-content:center;gap:40px}
+.acilmaBildirim{margin-top:14px;font-size:28px;font-weight:800;color:#2f9a4b}
+
+/* Takımım ekranı */
+#takim{background:radial-gradient(900px 600px at 30% 40%, #1d4c7a, #0b1d33)}
+.takimUst{position:absolute;top:0;left:0;right:0;height:120px;display:flex;align-items:center;gap:24px;padding:0 30px}
+.takimUst h2{flex:1;margin:0;color:#fff;font-size:52px;font-weight:900}
+#takimSahne{position:absolute;left:40px;top:130px;width:640px;height:640px;border-radius:36px;box-shadow:var(--golge)}
+.formaKutu{position:absolute;left:40px;top:790px;width:640px;display:flex;align-items:center;gap:18px;color:#fff;font-size:28px;font-weight:800}
+#formaRenkleri{display:flex;gap:14px}
+.renkSec{width:64px;height:64px;border-radius:50%;border:5px solid rgba(255,255,255,.35)}
+.renkSec.secili{border-color:#fff;box-shadow:0 0 0 4px #ffd23f}
+#parcaKartlari{position:absolute;left:730px;top:140px;width:830px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.parcaKart{background:rgba(255,255,255,.08);border:3px solid rgba(255,255,255,.12);border-radius:26px;padding:12px;display:flex;flex-direction:column;align-items:center;color:#8fa6bf;min-height:196px}
+.parcaKart svg{width:92px;height:92px}
+.parcaKart b{font-size:24px;margin-top:4px;text-align:center}
+.parcaKart small{font-size:18px;text-align:center;margin-top:2px}
+.parcaKart.var{background:#fff;color:var(--metin);border-color:#ffd23f}
+.parcaKart.siradaki{border-color:#ffd23f;border-style:dashed;color:#fff}
+.miniBar{width:80%;height:12px;background:rgba(255,255,255,.18);border-radius:6px;margin-top:8px;overflow:hidden}
+.miniBar i{display:block;height:100%;background:#ffd23f}
+.takimNot{position:absolute;left:730px;top:822px;color:rgba(255,255,255,.65);font-size:22px}
+/* Düello */
+.duelloSkor{display:none;background:#0a1626;border:4px solid #2d4a6a;border-radius:18px;padding:8px 20px;color:#fff;font-weight:900;font-size:32px}
+.duelloSkor small{font-size:22px;opacity:.7}
+#duelloSonu{position:absolute;inset:0;background:rgba(5,15,28,.7);display:none;align-items:center;justify-content:center;z-index:20}
+#duelloSonu.gorunur{display:flex}
+#duelloSonu .kutu{background:#fff;border-radius:40px;padding:40px 70px;text-align:center;box-shadow:var(--golge)}
+#duelloSonu h2{margin:0;font-size:80px;font-weight:900}
+#duelloSonu .skor{font-size:44px;font-weight:800;margin:10px 0 30px;color:var(--soluk)}
+#duelloSonu .btnler{display:flex;gap:30px;justify-content:center}
+
+/* =========================================================
+   6) AYARLAR
+   ========================================================= */
+#ayarlar{background:linear-gradient(#12304f,#0b1d33)}
+.ayarKart{position:absolute;left:50%;top:120px;transform:translateX(-50%);width:900px;background:#fff;border-radius:40px;padding:40px 54px;box-shadow:var(--golge)}
+.ayarKart h2{margin:0 0 24px;font-size:58px;font-weight:900}
+.ayarSatir{display:flex;align-items:center;justify-content:space-between;padding:24px 0;border-bottom:2px solid #e8edf3;font-size:36px;font-weight:700}
+.anahtar{width:150px;height:80px;border-radius:40px;background:#c9d3df;position:relative;transition:background .2s}
+.anahtar::after{content:"";position:absolute;top:8px;left:8px;width:64px;height:64px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.25);transition:left .2s}
+.anahtar.acik{background:#5fd47a}
+.anahtar.acik::after{left:78px}
+.sifirOnay{display:none;align-items:center;gap:20px;margin-top:20px;background:#fff1f2;border-radius:22px;padding:20px 24px;font-size:28px;font-weight:700}
+.sifirOnay.gorunur{display:flex}
+#ayarGeri{position:absolute;left:40px;top:40px}
+
+/* =========================================================
+   7) DİKEY YÖN UYARISI
+   ========================================================= */
+#cevirUyari{position:fixed;inset:0;background:#0b1d33;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px;font-size:24px;font-weight:700;text-align:center;z-index:99;padding:30px}
+#cevirUyari svg{width:120px;height:120px;animation:cevir 2s ease-in-out infinite}
+@keyframes cevir{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (orientation:portrait) and (max-width:900px){#cevirUyari{display:flex}}
+</style>
+</head>
+<body>
+
+<!-- =========================================================
+     ORTAK SVG TANIMLARI (yıldız, top, kilit)
+     ========================================================= -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="sYildiz" viewBox="0 0 100 100">
+      <path d="M50 6l13 27 30 4-22 21 5 30-26-14-26 14 5-30L7 37l30-4z" fill="#ffd23f" stroke="#c99a00" stroke-width="5" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="sYildizBos" viewBox="0 0 100 100">
+      <path d="M50 6l13 27 30 4-22 21 5 30-26-14-26 14 5-30L7 37l30-4z" fill="#dfe6ee" stroke="#b9c6d6" stroke-width="5" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="sTop" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="46" fill="#fff" stroke="#10233a" stroke-width="4"/>
+      <path d="M50 30l17 12-6 20H39l-6-20z" fill="#10233a"/>
+      <path d="M50 30V8M67 42l20-8M61 62l13 18M39 62L26 80M33 42l-20-8" stroke="#10233a" stroke-width="4" fill="none"/>
+      <path d="M38 6l12 2 12-2M88 30l1 13-6 10M78 84l-12 6-12-2M22 84l12 6 12-2M12 30l-1 13 6 10" stroke="#10233a" stroke-width="4" fill="none" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="sTopYildiz" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="46" fill="#fff8d6" stroke="#10233a" stroke-width="4"/>
+      <path d="M50 18l9 19 21 3-15 15 4 21-19-10-19 10 4-21-15-15 21-3z" fill="#ffd23f" stroke="#c99a00" stroke-width="3" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="sKilit" viewBox="0 0 100 100">
+      <rect x="18" y="44" width="64" height="48" rx="12" fill="#ffd23f" stroke="#10233a" stroke-width="5"/>
+      <path d="M32 44V32a18 18 0 0 1 36 0v12" fill="none" stroke="#10233a" stroke-width="8"/>
+      <circle cx="50" cy="66" r="7" fill="#10233a"/><rect x="47" y="66" width="6" height="14" rx="3" fill="#10233a"/>
+    </symbol>
+    <symbol id="sDisli" viewBox="0 0 100 100">
+      <path d="M43 6h14l3 13 10 4 11-7 10 10-7 11 4 10 13 3v14l-13 3-4 10 7 11-10 10-11-7-10 4-3 13H43l-3-13-10-4-11 7L9 81l7-11-4-10-13-3V43l13-3 4-10-7-11L19 9l11 7 10-4z" fill="#fff"/>
+      <circle cx="50" cy="50" r="15" fill="#12304f"/>
+    </symbol>
+    <symbol id="sHarita" viewBox="0 0 100 100">
+      <path d="M8 22l26-10 32 10 26-10v66l-26 10-32-10-26 10z" fill="#fff"/>
+      <path d="M34 12v66M66 22v66" stroke="#12304f" stroke-width="5"/>
+    </symbol>
+    <symbol id="sGeri" viewBox="0 0 100 100">
+      <path d="M60 18L28 50l32 32" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div id="app">
+
+  <!-- =========================================================
+       EKRAN 1: GİRİŞ
+       ========================================================= -->
+  <section id="giris" class="ekran">
+    <button class="ikonBtn" id="girisAyar" aria-label="Ayarlar"><svg><use href="#sDisli"/></svg></button>
+    <button class="ikonBtn" id="girisHarita" aria-label="Harita"><svg><use href="#sHarita"/></svg></button>
+    <div class="baslik">
+      <h1>Gol <span>Açısı</span></h1>
+      <div class="alt">Açıyı doğru kur, golü at!</div>
+    </div>
+    <svg id="girisSahne" viewBox="0 0 1600 420">
+      <!-- projektör ışıkları -->
+      <polygon class="projektor" points="120,-300 180,-300 640,420 300,420" fill="#fff8c8"/>
+      <polygon class="projektor" points="1420,-300 1480,-300 1300,420 960,420" fill="#fff8c8" style="animation-delay:1.5s"/>
+      <!-- saha zemini -->
+      <path d="M0 220 L1600 220 L1600 420 L0 420 Z" fill="#2f8f46"/>
+      <g fill="#277a3b"><rect x="0" y="220" width="200" height="200"/><rect x="400" y="220" width="200" height="200"/><rect x="800" y="220" width="200" height="200"/><rect x="1200" y="220" width="200" height="200"/></g>
+      <line x1="0" y1="340" x2="1600" y2="340" stroke="#eaf6ea" stroke-width="6"/>
+      <!-- kale -->
+      <g id="girisFile">
+        <rect x="1110" y="60" width="240" height="140" fill="none" stroke="#fff" stroke-width="10"/>
+        <g stroke="rgba(255,255,255,.35)" stroke-width="2">
+          <line x1="1140" y1="60" x2="1140" y2="200"/><line x1="1170" y1="60" x2="1170" y2="200"/><line x1="1200" y1="60" x2="1200" y2="200"/><line x1="1230" y1="60" x2="1230" y2="200"/><line x1="1260" y1="60" x2="1260" y2="200"/><line x1="1290" y1="60" x2="1290" y2="200"/><line x1="1320" y1="60" x2="1320" y2="200"/>
+          <line x1="1110" y1="90" x2="1350" y2="90"/><line x1="1110" y1="120" x2="1350" y2="120"/><line x1="1110" y1="150" x2="1350" y2="150"/><line x1="1110" y1="180" x2="1350" y2="180"/>
+        </g>
+      </g>
+      <!-- açı: köşe top, yatay kol ve şut kolu -->
+      <g id="girisOk">
+        <line x1="790" y1="340" x2="1060" y2="340" stroke="#ffd23f" stroke-width="10" stroke-linecap="round"/>
+        <line x1="790" y1="340" x2="1010" y2="220" stroke="#ffd23f" stroke-width="10" stroke-linecap="round" stroke-dasharray="4 22"/>
+        <path d="M880 340 A90 90 0 0 0 869 297" fill="none" stroke="#fff" stroke-width="6"/>
+        <text x="900" y="318" fill="#fff" font-size="34" font-weight="900" font-family="Segoe UI,system-ui,sans-serif">30°</text>
+      </g>
+      <use id="girisTop" href="#sTop" x="760" y="310" width="60" height="60"/>
+    </svg>
+    <button class="btn" id="basla">Başla ⚽</button>
+    <div class="altbilgi">Sinan İnce 2026</div>
+  </section>
+
+  <!-- =========================================================
+       EKRAN 2: HARİTA (antrenman tesisi)
+       ========================================================= -->
+  <section id="harita" class="ekran">
+    <svg id="haritaYol" viewBox="0 0 1600 900">
+      <!-- tesis zemini: çim şeritleri ve ağaçlar -->
+      <g fill="#1f7038">
+        <rect x="0" y="130" width="1600" height="90"/><rect x="0" y="310" width="1600" height="90"/><rect x="0" y="490" width="1600" height="90"/><rect x="0" y="670" width="1600" height="90"/>
+      </g>
+      <g fill="#145226">
+        <circle cx="60" cy="860" r="40"/><circle cx="120" cy="880" r="34"/><circle cx="1540" cy="170" r="38"/><circle cx="1490" cy="200" r="30"/><circle cx="740" cy="880" r="36"/><circle cx="800" cy="870" r="28"/>
+      </g>
+      <!-- sahalar arası yol -->
+      <path d="M270 685 C 420 685, 470 325, 620 325 S 760 665, 910 665 S 1180 325, 1330 325" fill="none" stroke="#f3e6c4" stroke-width="30" stroke-linecap="round" opacity=".9"/>
+      <path d="M270 685 C 420 685, 470 325, 620 325 S 760 665, 910 665 S 1180 325, 1330 325" fill="none" stroke="#c9b48a" stroke-width="5" stroke-dasharray="2 22" stroke-linecap="round"/>
+    </svg>
+    <div class="ust">
+      <h2>Antrenman Tesisi</h2>
+      <div class="ustSag">
+        <button class="btn ikincil" id="takimBtn" style="font-size:30px;min-height:84px;display:flex;align-items:center;gap:10px"><svg viewBox="0 0 120 120" style="width:46px;height:46px"><g fill="#3fa7ff" stroke="#0b1d33" stroke-width="5"><path d="M30 20l16-8h28l16 8 20 18-12 16-12-8v56H34V46l-12 8L10 38z"/></g></svg>Takımım</button>
+        <div class="yildizSayac"><svg><use href="#sYildiz"/></svg><span id="haritaYildiz">0</span></div>
+        <button class="ikonBtn" id="haritaAyar" aria-label="Ayarlar"><svg><use href="#sDisli"/></svg></button>
+      </div>
+    </div>
+    <div id="sahalar"></div>
+    <button class="btn ikincil" id="duelloBtn"><svg viewBox="0 0 100 100"><use href="#sTop"/></svg>Penaltı Düellosu · 2 kişi</button>
+    <div class="kilitBalon" id="kilitBalon"></div>
+    <div class="altbilgi">Sinan İnce 2026</div>
+  </section>
+
+  <!-- =========================================================
+       EKRAN 3: OYUN (mekanik 2. aşamada)
+       ========================================================= -->
+  <section id="oyun" class="ekran">
+    <div class="oyunUst">
+      <button class="ikonBtn" id="oyunGeri" aria-label="Haritaya dön"><svg><use href="#sGeri"/></svg></button>
+      <div class="sahaAdi" id="oyunSahaAdi">Şut Antrenmanı</div>
+      <div class="kademeCip" id="kademeCip">Kademe 1</div>
+      <div class="duelloSkor" id="duelloSkor"></div>
+      <div class="tabela"><span>MAÇ</span><div class="pozisyonlar" id="pozisyonlar"></div></div>
+      <div class="yildizSayac"><svg><use href="#sYildiz"/></svg><span id="oyunYildiz">0</span></div>
+    </div>
+    <svg id="oyunSaha" viewBox="0 0 1600 780">
+      <!-- tribün silueti -->
+      <g fill="#0e2742"><rect x="0" y="0" width="1600" height="130"/></g>
+      <g fill="#17395e">
+        <rect x="40" y="40" width="300" height="70" rx="10"/><rect x="380" y="25" width="380" height="85" rx="10"/><rect x="800" y="25" width="380" height="85" rx="10"/><rect x="1220" y="40" width="340" height="70" rx="10"/>
+      </g>
+      <g fill="#ffd23f" opacity=".55" id="seyirciler"></g>
+      <!-- çim şeritleri -->
+      <g fill="#277a3b"><rect x="0" y="132" width="200" height="648"/><rect x="400" y="132" width="200" height="648"/><rect x="800" y="132" width="200" height="648"/><rect x="1200" y="132" width="200" height="648"/></g>
+      <!-- saha çizgileri -->
+      <g fill="none" stroke="#eaf6ea" stroke-width="6" opacity=".9">
+        <rect x="60" y="160" width="1480" height="590"/>
+        <line x1="800" y1="160" x2="800" y2="750"/>
+        <circle cx="800" cy="455" r="90"/>
+        <rect x="1340" y="320" width="200" height="270"/>
+      </g>
+      <circle cx="800" cy="455" r="8" fill="#eaf6ea"/>
+      <!-- kale -->
+      <rect x="1540" y="380" width="44" height="150" fill="none" stroke="#fff" stroke-width="8"/>
+      <!-- 2. aşamada şut mekaniği buraya çizilecek -->
+      <g id="mekanikKatman"></g>
+    </svg>
+    <!-- Koç Pusula -->
+    <svg class="koc" viewBox="0 0 240 300" id="kocSvg">
+      <ellipse cx="120" cy="290" rx="80" ry="10" fill="rgba(0,0,0,.25)"/>
+      <!-- gövde: eşofman -->
+      <path d="M50 290 L60 190 Q120 165 180 190 L190 290 Z" fill="#3fa7ff"/>
+      <path d="M118 175 L122 290" stroke="#fff" stroke-width="6"/>
+      <path d="M60 205 Q40 240 52 268" stroke="#3fa7ff" stroke-width="24" stroke-linecap="round" fill="none"/>
+      <path d="M180 205 Q205 225 200 160" stroke="#3fa7ff" stroke-width="24" stroke-linecap="round" fill="none"/>
+      <circle cx="200" cy="150" r="15" fill="#f3c9a0"/>
+      <!-- düdük -->
+      <path d="M120 180 L150 150" stroke="#10233a" stroke-width="3"/>
+      <rect x="145" y="138" width="26" height="16" rx="7" fill="#c0c7d0" stroke="#10233a" stroke-width="3"/>
+      <!-- baş -->
+      <circle cx="120" cy="120" r="52" fill="#f3c9a0"/>
+      <ellipse cx="68" cy="125" rx="9" ry="13" fill="#e7b48a"/><ellipse cx="172" cy="125" rx="9" ry="13" fill="#e7b48a"/>
+      <!-- şapka -->
+      <path d="M68 105 Q70 58 120 58 Q170 58 172 105 Z" fill="#ff5a6a"/>
+      <path d="M120 100 L196 108 Q190 92 168 92" fill="#d9404f"/>
+      <circle cx="120" cy="60" r="7" fill="#d9404f"/>
+      <!-- yüz -->
+      <circle cx="102" cy="122" r="7" fill="#10233a"/><circle cx="138" cy="122" r="7" fill="#10233a"/>
+      <circle cx="104" cy="120" r="2.5" fill="#fff"/><circle cx="140" cy="120" r="2.5" fill="#fff"/>
+      <path d="M96 108 l14 -3 M144 105 l14 3" stroke="#7a4b2a" stroke-width="5" stroke-linecap="round"/>
+      <path d="M100 145 Q120 162 140 145" stroke="#10233a" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M92 140 Q120 156 148 140 Q140 136 120 140 Q100 136 92 140" fill="#7a4b2a"/>
+    </svg>
+    <div class="balon" id="kocBalon">Merhaba, ben Koç Pusula!</div>
+    <div class="taktikKart" id="taktikKart"><div class="ust">TAKTİK KARTI</div><div class="deger" id="taktikDeger">?</div></div>
+    <button class="btn" id="sutBtn">Şut! ⚽</button>
+    <div class="adimlar" id="adimlar">
+      <div class="adim" id="adim1"><i>1</i>Açıölçeri topa sürükle</div>
+      <div class="adim" id="adim2"><i>2</i>0 çizgisini kola hizala</div>
+      <div class="adim" id="adim3"><i>3</i>Açıyı oku ve seç</div>
+    </div>
+    <div id="secenekler"></div>
+    <div id="kaleler"></div>
+    <div id="duelloSonu"><div class="kutu"><h2>Kazandı!</h2><div class="skor"></div>
+      <div class="btnler"><button class="btn ikincil" id="duelloHarita">Haritaya dön</button><button class="btn" id="rovans">Rövanş!</button></div></div></div>
+  </section>
+
+  <!-- =========================================================
+       EKRAN 4: TUR SONU (MAÇ SONU)
+       ========================================================= -->
+  <section id="turSonu" class="ekran">
+    <div class="macSonuKart">
+      <h2 id="macSonuBaslik">Maç bitti!</h2>
+      <div class="skorBuyuk" id="macSonuAlt">Şut Antrenmanı</div>
+      <div class="kazanYildiz"><svg><use href="#sYildiz"/></svg><div class="sayi" id="kazanilanYildiz">+0</div></div>
+      <div class="turOzet" id="turOzet"></div>
+      <div class="acilmaBildirim" id="acilmaBildirim"></div>
+      <div class="merak">
+        <svg viewBox="0 0 120 120" id="merakSilu"></svg>
+        <div class="yazi"><small>Sıradaki ödül</small><span id="merakAd">???</span>
+          <div class="bar"><i id="merakBar" style="width:0%"></i></div>
+          <small id="merakKalan"></small>
+        </div>
+      </div>
+    </div>
+    <div class="turSonuBtnler">
+      <button class="btn ikincil" id="turSonuHarita">Haritaya dön</button>
+      <button class="btn" id="birMacDaha">Bir maç daha</button>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       EKRAN 6: TAKIMIM (yıldızlarla açılan kozmetik parçalar)
+       ========================================================= -->
+  <section id="takim" class="ekran">
+    <div class="takimUst">
+      <button class="ikonBtn" id="takimGeri" aria-label="Haritaya dön"><svg><use href="#sGeri"/></svg></button>
+      <h2>Takımım</h2>
+      <div class="yildizSayac"><svg><use href="#sYildiz"/></svg><span id="takimYildiz">0</span></div>
+    </div>
+    <svg id="takimSahne" viewBox="0 0 640 640"></svg>
+    <div class="formaKutu"><span>Forma rengi</span><div id="formaRenkleri"></div></div>
+    <div id="parcaKartlari"></div>
+    <div class="takimNot">Yıldızlar hiç harcanmaz; biriktikçe yeni parçalar kendiliğinden açılır.</div>
+    <div class="altbilgi">Sinan İnce 2026</div>
+  </section>
+
+  <!-- =========================================================
+       EKRAN 5: AYARLAR
+       ========================================================= -->
+  <section id="ayarlar" class="ekran">
+    <button class="ikonBtn" id="ayarGeri" aria-label="Geri"><svg><use href="#sGeri"/></svg></button>
+    <div class="ayarKart">
+      <h2>Ayarlar</h2>
+      <div class="ayarSatir"><span>Ses</span><button class="anahtar acik" id="sesAnahtar" aria-label="Ses"></button></div>
+      <div class="ayarSatir"><span>Tam ekran (akıllı tahta için)</span><button class="anahtar" id="tamEkranAnahtar" aria-label="Tam ekran"></button></div>
+      <div class="ayarSatir"><span>Tüm ilerlemeyi sıfırla</span><button class="btn kirmizi" id="sifirlaBtn" style="font-size:28px;min-height:70px">Sıfırla</button></div>
+      <div class="sifirOnay" id="sifirOnay">
+        <span style="flex:1">Tüm yıldızlar, sahalar ve rekor silinecek. Emin misin?</span>
+        <button class="btn ikincil" id="sifirVazgec" style="font-size:26px;min-height:70px">Vazgeç</button>
+        <button class="btn kirmizi" id="sifirEvet" style="font-size:26px;min-height:70px">Evet, sil</button>
+      </div>
+    </div>
+    <div class="altbilgi">Sinan İnce 2026</div>
+  </section>
+
+</div>
+
+<div id="cevirUyari">
+  <svg viewBox="0 0 100 100"><rect x="30" y="8" width="40" height="84" rx="8" fill="none" stroke="#ffd23f" stroke-width="6"/><circle cx="50" cy="80" r="4" fill="#ffd23f"/></svg>
+  Telefonunu yan çevir, maç yatay ekranda oynanır!
+</div>
+
+<script>
+/* =========================================================
+   A) SAHNE ÖLÇEKLEME (1600x900 → pencere)
+   ========================================================= */
+const app = document.getElementById('app');
+function olcekle(){
+  const s = Math.min(window.innerWidth/1600, window.innerHeight/900);
+  app.style.transform = `translate(-50%,-50%) scale(${s})`;
+}
+window.addEventListener('resize', olcekle);
+olcekle();
+
+/* =========================================================
+   B) SAHALAR (konu adaları) VE ÖDÜL PARÇALARI
+   ========================================================= */
+// sira: haritadaki ana yol sırası; bonus: her zaman açık ısınma sahası
+const SAHALAR = [
+  {id:'isinma', ad:'Isınma Sahası',   konu:'Nokta, doğru, ışın', bonus:true,  x:60,   y:170},
+  {id:'sut',    ad:'Şut Antrenmanı',  konu:'Açıyı kur',          sira:1,      x:120,  y:560},
+  {id:'olcum',  ad:'Ölçüm Sahası',    konu:'Açıyı ölç',          sira:2,      x:470,  y:200},
+  {id:'taktik', ad:'Taktik Tahtası',  konu:'Köşe, kol, ad',      sira:3,      x:760,  y:540},
+  {id:'ucgen',  ad:'Üçgen Pas',       konu:'Üçgen çeşitleri',    sira:4,      x:1180, y:200}
+];
+// Takıma yatırılan kozmetik parçalar (yıldız bedeli birikimli)
+const PARCALAR = [
+  {id:'forma',   ad:'Çizgili forma',      bedel:10},
+  {id:'krampon', ad:'Altın krampon',      bedel:25},
+  {id:'top',     ad:'Yıldızlı top',       bedel:45},
+  {id:'bayrak',  ad:'Tribün bayrakları',  bedel:70},
+  {id:'isik',    ad:'Stadyum ışıkları',   bedel:100},
+  {id:'atki',    ad:'Taraftar atkısı',    bedel:140},
+  {id:'kupa',    ad:'Altın kupa',         bedel:190},
+  {id:'tribun',  ad:'Coşkulu tribün',     bedel:250},
+  {id:'fisek',   ad:'Gol havai fişeği',   bedel:320}
+];
+const PARCA_ACIKLAMA = {
+  forma:'Formana çizgi gelir', krampon:'Kramponların altın olur', top:'Şutlarda yıldızlı top',
+  bayrak:'Tribünlerde bayraklar', isik:'Maçlarda projektörler yanar', atki:'Oyuncunun boynunda atkı',
+  kupa:'Takım odasında kupa', tribun:'Seyirciler gollerde coşar', fisek:'Gollerde havai fişek'
+};
+const FORMA_RENKLERI = ['#3fa7ff', '#ff5a6a', '#5fd47a', '#ffd23f', '#9b6bff', '#ff8a3d'];
+// Kazanım kodları (ustalık için): saha → kod
+const SAHA_KAZANIM = {sut:'M.4.2.3.2', olcum:'M.4.2.3.2', taktik:'M.4.2.3.1', ucgen:'M.4.2.1.3'};
+const sahipMi = id => K.parcalar.includes(id);
+
+/* =========================================================
+   C) KALICILIK (localStorage)
+   ========================================================= */
+const KAYIT_ANAHTAR = 'gol_acisi';
+function bosKayit(){
+  const sahalar = {};
+  SAHALAR.forEach(s => sahalar[s.id] = {acik: !!(s.bonus || s.sira===1), kademe:1, mac:0, yildiz:0});
+  return {v:1, sahalar, yildiz:0, parcalar:[], turDogru:{dar:0,dik:0,genis:0,dogru:0}, enIyi:0, ses:true,
+          formaRenk:'#3fa7ff', son3:{}, usta:[]};
+}
+function kayitYukle(){
+  try{
+    const ham = localStorage.getItem(KAYIT_ANAHTAR);
+    if(!ham) return bosKayit();
+    const k = JSON.parse(ham), b = bosKayit();
+    // eksik alanları tamamla (ileriki sürümler için)
+    for(const key in b) if(k[key]===undefined) k[key]=b[key];
+    SAHALAR.forEach(s => { if(!k.sahalar[s.id]) k.sahalar[s.id]=b.sahalar[s.id]; });
+    return k;
+  }catch(e){ return bosKayit(); }
+}
+function kaydet(){ try{ localStorage.setItem(KAYIT_ANAHTAR, JSON.stringify(K)); }catch(e){} }
+let K = kayitYukle();
+
+// Ortak site özeti: yalnızca kendi kaydını yazar
+function yerelTarih(){
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function ozetYaz(){
+  try{
+    const oz = JSON.parse(localStorage.getItem('sinanince_ozet') || '{}');
+    const onceki = oz['gol_acisi'] || {};
+    oz['gol_acisi'] = {son: yerelTarih(), enIyi: K.enIyi, usta: [...K.usta]};
+    localStorage.setItem('sinanince_ozet', JSON.stringify(oz));
+  }catch(e){}
+}
+
+/* =========================================================
+   D) SES (Web Audio) — 7. aşamada genişletilecek
+   ========================================================= */
+let ses = null;
+function sesBaslat(){ if(!ses){ try{ ses = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(ses && ses.state==='suspended') ses.resume(); }
+function ton(frek, sure=.09, tip='sine', hacim=.18, gecikme=0){
+  if(!K.ses || !ses) return;
+  const t = ses.currentTime + gecikme, o = ses.createOscillator(), g = ses.createGain();
+  o.type = tip; o.frequency.setValueAtTime(frek, t);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(hacim, t+.01); g.gain.exponentialRampToValueAtTime(.001, t+sure);
+  o.connect(g).connect(ses.destination); o.start(t); o.stop(t+sure+.02);
+}
+// Beyaz gürültü (file, tribün uğultusu)
+let gurultuTampon = null;
+function gurultu(sure=.4, hacim=.12, frek=1200, q=.8, gecikme=0){
+  if(!K.ses || !ses) return;
+  if(!gurultuTampon){
+    gurultuTampon = ses.createBuffer(1, ses.sampleRate * 1.5, ses.sampleRate);
+    const v = gurultuTampon.getChannelData(0); for(let i=0;i<v.length;i++) v[i] = Math.random()*2 - 1;
+  }
+  const t = ses.currentTime + gecikme, k = ses.createBufferSource(), f = ses.createBiquadFilter(), g = ses.createGain();
+  k.buffer = gurultuTampon; f.type = 'bandpass'; f.frequency.value = frek; f.Q.value = q;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(hacim, t + Math.min(.08, sure/3)); g.gain.exponentialRampToValueAtTime(.001, t + sure);
+  k.connect(f).connect(g).connect(ses.destination); k.start(t); k.stop(t + sure + .05);
+}
+const sesTik   = () => ton(660,.07,'triangle',.15);
+// iki kısa + bir uzun titreşimli düdük
+function sesDudük(){
+  if(!K.ses || !ses) return;
+  [[0,.12],[.18,.4]].forEach(([gec, sure]) => {
+    const t = ses.currentTime + gec, o = ses.createOscillator(), lfo = ses.createOscillator(), lg = ses.createGain(), g = ses.createGain();
+    o.type = 'square'; o.frequency.value = 2250; lfo.frequency.value = 38; lg.gain.value = 90;
+    lfo.connect(lg).connect(o.frequency);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.045, t+.02); g.gain.setValueAtTime(.045, t+sure-.04); g.gain.linearRampToValueAtTime(0, t+sure);
+    o.connect(g).connect(ses.destination); o.start(t); lfo.start(t); o.stop(t+sure+.02); lfo.stop(t+sure+.02);
+  });
+}
+const sesFile  = () => { gurultu(.35, .16, 900, .7); ton(110, .2, 'sine', .18); };
+const sesTribun= (guc=1) => { gurultu(1.1*guc, .09*guc, 650, .5); gurultu(.9*guc, .05*guc, 1500, .6, .1); };
+const sesAcildi= () => [523,659,784,1047].forEach((f,i)=>ton(f,.18,'triangle',.18,i*.1));
+
+/* =========================================================
+   E) SAHNE YÖNETİCİSİ
+   ========================================================= */
+const EKRANLAR = ['giris','harita','oyun','turSonu','ayarlar','takim'];
+let aktifEkran = null, ayarDonus = 'giris';
+const sahneGiris = {
+  giris(){},
+  harita(p){ haritaCiz(p && p.yeniAcilan); },
+  oyun(p){ oyunHazirla(p.saha); },
+  turSonu(p){ turSonuCiz(p); },
+  ayarlar(){ ayarCiz(); },
+  takim(){ takimCiz(); }
+};
+function goster(ad, p){
+  EKRANLAR.forEach(e => document.getElementById(e).classList.toggle('aktif', e===ad));
+  aktifEkran = ad;
+  sahneGiris[ad] && sahneGiris[ad](p || {});
+}
+// Her düğmeye dokunuşta ses bağlamını uyandır + tık sesi
+document.addEventListener('pointerdown', e => { sesBaslat(); if(e.target.closest('button')) sesTik(); });
+
+/* =========================================================
+   F) GİRİŞ EKRANI
+   ========================================================= */
+document.getElementById('basla').onclick = () => goster('oyun', {saha:'sut'});   // tek dokunuşla oyuna
+document.getElementById('girisHarita').onclick = () => goster('harita');
+document.getElementById('girisAyar').onclick = () => { ayarDonus='giris'; goster('ayarlar'); };
+
+/* =========================================================
+   G) HARİTA
+   ========================================================= */
+// Sahaların küçük resimleri (konuya göre)
+function sahaResmi(id){
+  const zemin = `<rect width="268" height="140" fill="#2f8f46"/><rect x="0" width="67" height="140" fill="#277a3b"/><rect x="134" width="67" height="140" fill="#277a3b"/>`;
+  const r = {
+    isinma: `${zemin}<line x1="20" y1="110" x2="248" y2="110" stroke="#fff" stroke-width="5"/><circle cx="60" cy="50" r="8" fill="#ffd23f"/>
+             <line x1="110" y1="40" x2="190" y2="40" stroke="#fff" stroke-width="5"/><circle cx="110" cy="40" r="6" fill="#fff"/><circle cx="190" cy="40" r="6" fill="#fff"/>
+             <line x1="120" y1="78" x2="236" y2="78" stroke="#ffd23f" stroke-width="5"/><circle cx="120" cy="78" r="6" fill="#ffd23f"/><path d="M236 70l12 8-12 8z" fill="#ffd23f"/>`,
+    sut:    `${zemin}<line x1="40" y1="112" x2="230" y2="112" stroke="#fff" stroke-width="6"/><line x1="40" y1="112" x2="190" y2="30" stroke="#ffd23f" stroke-width="6"/>
+             <path d="M100 112 A60 60 0 0 0 93 83" fill="none" stroke="#fff" stroke-width="4"/><text x="108" y="100" fill="#fff" font-size="22" font-weight="900">30°</text>
+             <circle cx="40" cy="112" r="14" fill="#fff" stroke="#10233a" stroke-width="3"/><rect x="200" y="14" width="56" height="40" fill="none" stroke="#fff" stroke-width="4"/>`,
+    olcum:  `${zemin}<path d="M44 118 A90 90 0 0 1 224 118 Z" fill="rgba(255,255,255,.85)" stroke="#3fa7ff" stroke-width="4"/>
+             <g stroke="#10233a" stroke-width="2">${[0,30,60,90,120,150,180].map(a=>{const r=Math.PI*a/180;return `<line x1="${134+80*Math.cos(r)}" y1="${118-80*Math.sin(r)}" x2="${134+90*Math.cos(r)}" y2="${118-90*Math.sin(r)}"/>`}).join('')}</g>
+             <line x1="134" y1="118" x2="${134+86*Math.cos(Math.PI*.33)}" y2="${118-86*Math.sin(Math.PI*.33)}" stroke="#ff8a3d" stroke-width="5"/><circle cx="134" cy="118" r="6" fill="#10233a"/>`,
+    taktik: `<rect width="268" height="140" fill="#1e3d2a"/><rect x="10" y="10" width="248" height="120" fill="none" stroke="#c9b48a" stroke-width="6"/>
+             <line x1="70" y1="100" x2="210" y2="100" stroke="#fff" stroke-width="5"/><line x1="70" y1="100" x2="170" y2="32" stroke="#fff" stroke-width="5"/>
+             <circle cx="70" cy="100" r="12" fill="#ff5a6a"/><circle cx="210" cy="100" r="12" fill="#3fa7ff"/><circle cx="170" cy="32" r="12" fill="#3fa7ff"/>
+             <text x="62" y="80" fill="#fff" font-size="20" font-weight="900">B</text><text x="218" y="92" fill="#fff" font-size="20" font-weight="900">C</text><text x="180" y="30" fill="#fff" font-size="20" font-weight="900">A</text>`,
+    ucgen:  `${zemin}<polygon points="70,112 200,112 135,26" fill="rgba(255,210,63,.25)" stroke="#ffd23f" stroke-width="5" stroke-dasharray="10 8"/>
+             <circle cx="70" cy="112" r="13" fill="#ff5a6a"/><circle cx="200" cy="112" r="13" fill="#ff5a6a"/><circle cx="135" cy="26" r="13" fill="#ff5a6a"/>`
+  };
+  return `<svg viewBox="0 0 268 140" font-family="Segoe UI,system-ui,sans-serif">${r[id]}</svg>`;
+}
+function sahaDurumMetni(s){
+  const d = K.sahalar[s.id];
+  if(!d.acik){
+    const onceki = SAHALAR.find(x => x.sira === s.sira-1);
+    return `Açmak için: ${onceki.ad}'nda 1 maç`;
+  }
+  return d.mac ? `${d.mac} maç · Kademe ${d.kademe}` : s.konu;
+}
+function haritaCiz(yeniAcilan){
+  document.getElementById('haritaYildiz').textContent = K.yildiz;
+  const kap = document.getElementById('sahalar');
+  kap.innerHTML = '';
+  SAHALAR.forEach(s => {
+    const d = K.sahalar[s.id];
+    const el = document.createElement('button');
+    el.className = 'saha' + (d.acik ? '' : ' kilitli') + (s.bonus ? ' bonus' : '') + (s.id===yeniAcilan ? ' yeniAcildi' : '');
+    el.style.left = s.x+'px'; el.style.top = s.y+'px';
+    el.innerHTML = `
+      ${s.sira ? `<div class="numara">${s.sira}</div>` : ''}
+      ${d.yildiz ? `<div class="yildizlar">★ ${d.yildiz}</div>` : ''}
+      ${SAHA_KAZANIM[s.id] && K.usta.includes(SAHA_KAZANIM[s.id]) && (K.son3[s.id]||[]).length === 3 && K.son3[s.id].every(o => o >= .8) ? '<div class="ustaRozet">🏅 Usta</div>' : ''}
+      <div class="resim">${sahaResmi(s.id)}</div>
+      <svg class="kilit"><use href="#sKilit"/></svg>
+      <div class="ad">${s.ad}</div>
+      <div class="durum">${sahaDurumMetni(s)}</div>
+      ${s.bonus ? '<div class="bonusEtiket">Tekrar · her zaman açık</div>' : ''}`;
+    el.onclick = () => {
+      if(d.acik) goster('oyun', {saha:s.id});
+      else kilitBalonGoster(el, s);
+    };
+    kap.appendChild(el);
+  });
+  if(yeniAcilan) setTimeout(sesAcildi, 300);
+}
+let balonZaman;
+function kilitBalonGoster(el, s){
+  const b = document.getElementById('kilitBalon');
+  const onceki = SAHALAR.find(x => x.sira === s.sira-1);
+  b.innerHTML = `🔒 <b>${s.ad}</b> yakında açılacak!<br>${onceki.ad}'nda bir maç bitir.`;
+  b.style.left = Math.min(s.x, 1600-460)+'px';
+  b.style.top = (s.y > 450 ? s.y - 150 : s.y + 262)+'px';
+  b.classList.add('gorunur');
+  clearTimeout(balonZaman);
+  balonZaman = setTimeout(()=>b.classList.remove('gorunur'), 2600);
+}
+document.getElementById('haritaAyar').onclick = () => { ayarDonus='harita'; goster('ayarlar'); };
+document.getElementById('duelloBtn').onclick = () => goster('oyun', {saha:'duello'});
+document.getElementById('takimBtn').onclick = () => goster('takim');
+
+/* =========================================================
+   H) OYUN EKRANI (iskelet) — mekanik 2. aşamada
+   ========================================================= */
+const POZ_SAYISI = 8;
+let oyunDurum = null;
+const SAHA_ADLARI = {duello:'Penaltı Düellosu'};
+const KOC_SOZLERI = {
+  isinma:'Isınalım! Saha çizgilerinde nokta, doğru ve ışın arayacağız.',
+  sut:'Oku sürükle, sayı büyüdükçe açı da büyür!',
+  olcum:'Açıölçeri topun olduğu köşeye götür, sonra oku.',
+  taktik:'Köşedeki oyuncuyu bul. Açının adında köşe hep ortada!',
+  ucgen:'Pas mesafelerine bak. Kaç kenar eşit?',
+  duello:'İki oyuncu sırayla şut atar, açıya en çok yaklaşan kazanır!'
+};
+function oyunHazirla(sahaId){
+  const s = SAHALAR.find(x => x.id===sahaId);
+  oyunDurum = {saha:sahaId, poz:0, gol:0, yildiz:0};
+  document.getElementById('oyunSahaAdi').textContent = s ? s.ad : SAHA_ADLARI[sahaId];
+  document.getElementById('kocBalon').textContent = KOC_SOZLERI[sahaId];
+  document.getElementById('taktikDeger').textContent = sahaId==='sut' ? '60°' : '?';
+  document.getElementById('oyunYildiz').textContent = K.yildiz;
+  tabelaCiz();
+  seyirciCiz();
+  const duelloModu = sahaId==='duello';
+  const sutModu = sahaId==='sut' || duelloModu, olcumModu = sahaId==='olcum', secimModu = SECIM_SAHALARI.includes(sahaId);
+  const hazir = sutModu || olcumModu || secimModu;
+  sutDurum = null; olcumDurum = null; secimDurum = null;
+  document.getElementById('sutBtn').style.display = sutModu ? '' : 'none';
+  document.getElementById('taktikKart').style.display = sutModu ? '' : 'none';
+  document.getElementById('adimlar').classList.remove('gorunur');
+  document.getElementById('secenekler').classList.remove('gorunur');
+  document.getElementById('kaleler').classList.remove('gorunur');
+  document.getElementById('kademeCip').style.display = hazir && !duelloModu ? '' : 'none';
+  document.querySelector('#oyun .tabela').style.display = duelloModu ? 'none' : '';
+  document.getElementById('duelloSkor').style.display = duelloModu ? 'block' : 'none';
+  document.getElementById('duelloSonu').classList.remove('gorunur');
+  const sb = document.getElementById('sutBtn'); sb.textContent = 'Şut! ⚽'; sb.style.background = ''; sb.style.color = '';
+  stadyumSusle();
+  document.getElementById('mekanikKatman').innerHTML = '';
+  if(sutModu) sutBaslat(duelloModu);
+  if(olcumModu) olcumBaslat();
+  if(secimModu) secimBaslat(sahaId);
+  setTimeout(sesDudük, 250);
+}
+function tabelaCiz(){
+  const p = document.getElementById('pozisyonlar');
+  p.innerHTML = '';
+  for(let i=0;i<POZ_SAYISI;i++){
+    const d = document.createElement('div');
+    d.className = 'poz' + (i<oyunDurum.gol ? ' gol' : (i===oyunDurum.poz ? ' simdi' : ''));
+    p.appendChild(d);
+  }
+}
+function seyirciCiz(){
+  const g = document.getElementById('seyirciler');
+  if(g.childNodes.length) return;
+  let h = '';
+  for(let i=0;i<120;i++){
+    const x = 50 + (i%40)*38 + (Math.floor(i/40)%2)*19, y = 50 + Math.floor(i/40)*22;
+    h += `<circle cx="${x}" cy="${y}" r="7"/>`;
+  }
+  g.innerHTML = h;
+}
+document.getElementById('oyunGeri').onclick = () => { sutDurum = null; olcumDurum = null; secimDurum = null; document.getElementById('duelloSonu').classList.remove('gorunur'); goster('harita'); };
+
+
+/* =========================================================
+   H2) ŞUT ANTRENMANI MEKANİĞİ
+   - Köşe = top (V). Sabit kol (taban) sağa ya da sola yatay.
+   - "kur" sorusu: şut oku sürüklenerek döndürülür, "Şut!" → ±2° içindeyse gol.
+   - "tur" sorusu: açı hazır çizilir, çocuk doğru kaleyi seçer (Dar/Dik/Geniş/Doğru).
+   ========================================================= */
+const NS = 'http://www.w3.org/2000/svg';
+const V = {x:780, y:640};          // açının köşesi (topun yeri)
+const R_KOL = 430, R_OLCER = 300, R_TUTAMAK = 380;
+const TOLERANS = 2;
+let sutDurum = null;
+
+function el(tag, attrs, ebeveyn){
+  const e = document.createElementNS(NS, tag);
+  for(const k in attrs) e.setAttribute(k, attrs[k]);
+  if(ebeveyn) ebeveyn.appendChild(e);
+  return e;
+}
+const rad = d => d*Math.PI/180;
+const nokta = (aci, r) => ({x: V.x + r*Math.cos(rad(aci)), y: V.y - r*Math.sin(rad(aci))});
+const turu = a => a<90 ? 'dar' : (a===90 ? 'dik' : (a<180 ? 'genis' : 'dogru'));
+const TUR_AD = {dar:'dar açı', dik:'dik açı', genis:'geniş açı', dogru:'doğru açı'};
+const rastgele = (min, max, adim) => min + adim * Math.floor(Math.random() * (Math.floor((max-min)/adim) + 1));
+
+/* ---------- Ortak: uyarlanır zorluk ----------
+   Son 3 soru ilk denemede doğru → bir üst kademe (en çok 3).
+   Art arda 2 yanlış deneme → sessizce bir alt kademe (en az 1). */
+function kademeIsle(d, dogruIlk){
+  if(dogruIlk){
+    d.yanlisSeri = 0; d.seri++;
+    if(d.seri >= 3 && d.kademe < 3){ d.kademe++; d.seri = 0; kademeCipGuncelle(d.kademe, true); }
+    else if(d.seri >= 3) d.seri = 0;
+  } else {
+    d.seri = 0; d.yanlisSeri++;
+    if(d.yanlisSeri >= 2){ d.yanlisSeri = 0; if(d.kademe > 1){ d.kademe--; kademeCipGuncelle(d.kademe, false); } }
+  }
+}
+function kademeCipGuncelle(k, yukseldi){
+  const c = document.getElementById('kademeCip');
+  c.textContent = 'Kademe ' + k;
+  if(yukseldi){
+    c.classList.remove('yukseldi'); void c.offsetWidth; c.classList.add('yukseldi');
+    [784, 988, 1175, 1568].forEach((f,i) => ton(f, .14, 'triangle', .14, .3 + i*.08));
+  }
+}
+// Yanlış cevaplanan soru, 2 pozisyon sonra aynı türden yeni sayılarla gelir
+function tekrarPlanla(d, sablon){
+  const hedef = d.i + 2;
+  if(hedef < POZ_SAYISI && !d.tekrar[hedef]) d.tekrar[hedef] = sablon;
+}
+
+/* ---------- Soru üretici ----------
+   Kademe 1: 10'un katları, taban sağda
+   Kademe 2: 5'in katları, taban sağda ya da solda
+   Kademe 3: 1'in katları, taban sağda ya da solda
+   Her 3. pozisyon "tur" (sınıflandırma) sorusu */
+function sutSoruUret(d, sablon){
+  const k = d.kademe;
+  const tip = sablon ? sablon.tip : ((d.i % 3 === 2) ? 'tur' : 'kur');
+  const taban = sablon ? sablon.taban : (k === 1 ? 0 : (Math.random() < .5 ? 0 : 180));
+  let aci, deneme = 0;
+  do {
+    if(tip === 'kur'){
+      aci = k === 1 ? rastgele(10, 170, 10) : (k === 2 ? rastgele(10, 170, 5) : rastgele(8, 172, 1));
+    } else {
+      // sınıflandırma: kademe büyüdükçe 90'a yakın açılar
+      const istenen = sablon ? sablon.sinif : ['dar','genis','dik','dar','genis'][Math.floor(Math.random()*5)];
+      if(istenen === 'dik') aci = 90;
+      else if(istenen === 'dogru') aci = 180;
+      else {
+        const uzak = k === 1 ? [20, 60] : (k === 2 ? [10, 25] : [2, 9]);
+        const fark = rastgele(uzak[0], uzak[1], k === 3 ? 1 : 5);
+        aci = istenen === 'dar' ? 90 - fark : 90 + fark;
+      }
+      if(!sablon && k < 3 && Math.random() < .12) aci = 180;   // ara sıra doğru açı (4. kale)
+    }
+    deneme++;
+  } while(deneme < 20 && d.gecmis.slice(-5).includes(aci + '/' + taban));
+  d.gecmis.push(aci + '/' + taban);
+  return {tip, taban, aci, sinif: turu(aci)};
+}
+const ilkSorular = [{tip:'kur', taban:0, aci:90}, {tip:'kur', taban:0, aci:30}, {tip:'tur', taban:0, aci:120}];
+
+/* ---------- Açıölçer (iki ölçekli: mavi 0 sağda, turuncu 0 solda) ---------- */
+function olcerCiz(g){
+  const sol = nokta(180, R_OLCER), sag = nokta(0, R_OLCER);
+  el('path', {d:`M${sol.x} ${sol.y} A${R_OLCER} ${R_OLCER} 0 0 1 ${sag.x} ${sag.y} Z`, fill:'rgba(255,255,255,.8)', stroke:'#3fa7ff', 'stroke-width':4}, g);
+  for(let a=0; a<=180; a++){
+    const uzun = a%10===0, orta = a%5===0;
+    const p1 = nokta(a, R_OLCER), p2 = nokta(a, R_OLCER - (uzun ? 24 : orta ? 14 : 7));
+    el('line', {x1:p1.x, y1:p1.y, x2:p2.x, y2:p2.y, stroke:'#10233a', 'stroke-width': uzun ? 3 : orta ? 1.6 : .9}, g);
+    if(uzun){
+      const dy = (a===0||a===180) ? -6 : 7;
+      const t1 = nokta(a, R_OLCER - 40), t2 = nokta(a, R_OLCER - 70);
+      const dis = el('text', {x:t1.x, y:t1.y+dy, 'text-anchor':'middle', 'font-size':19, 'font-weight':800, fill:'#e46a12', class:'disOlcek'}, g);
+      dis.textContent = 180 - a;
+      const ic = el('text', {x:t2.x, y:t2.y+dy, 'text-anchor':'middle', 'font-size':19, 'font-weight':800, fill:'#1f5fa8', class:'icOlcek'}, g);
+      ic.textContent = a;
+    }
+  }
+  el('line', {x1:V.x-R_OLCER, y1:V.y, x2:V.x+R_OLCER, y2:V.y, stroke:'#ff5a6a', 'stroke-width':4}, g);
+}
+function olcekVurgula(taban){
+  // taban sağdaysa mavi (iç), soldaysa turuncu (dış) ölçek okunur
+  const oku = taban === 0 ? 'icOlcek' : 'disOlcek', sol = taban === 0 ? 'disOlcek' : 'icOlcek';
+  document.querySelectorAll('#olcer .' + oku).forEach(t => { t.setAttribute('font-size', 23); t.setAttribute('font-weight', 900); t.removeAttribute('opacity'); });
+  document.querySelectorAll('#olcer .' + sol).forEach(t => { t.setAttribute('font-size', 19); t.setAttribute('opacity', .3); });
+}
+function olcekNormal(){
+  document.querySelectorAll('#olcer text').forEach(t => { t.setAttribute('font-size', 19); t.setAttribute('font-weight', 800); t.removeAttribute('opacity'); });
+}
+
+function sutBaslat(duello){
+  const g = document.getElementById('mekanikKatman');
+  g.innerHTML = '';
+  const kayit = K.sahalar.sut;
+  sutDurum = {i:0, yon:0, deneme:1, animasyon:false, sonuclar:[], gol:0, yildiz:0, tur:{dar:0,dik:0,genis:0,dogru:0}, kombo:0,
+              kademe:kayit.kademe, seri:0, yanlisSeri:0, tekrar:{}, gecmis:[], ilkMac: kayit.mac === 0};
+  kademeCipGuncelle(sutDurum.kademe, false);
+  // oyuncu avatarı topun arkasında
+  const av = el('g', {transform:`translate(${V.x - 80} ${V.y + 52})`, 'pointer-events':'none'}, g);
+  av.innerHTML = avatarSvg(.7);
+  olcerCiz(el('g', {id:'olcer'}, g));
+  el('path', {id:'aciYay', fill:'rgba(255,210,63,.35)', stroke:'#ffd23f', 'stroke-width':3}, g);
+  el('g', {id:'hayalet'}, g);
+  // sabit kol (taban ışını)
+  const kol = el('g', {id:'tabanKol'}, g);
+  el('line', {id:'tabanCizgi', x1:V.x, y1:V.y, x2:V.x+R_KOL, y2:V.y, stroke:'#ffffff', 'stroke-width':10, 'stroke-linecap':'round'}, kol);
+  el('path', {id:'tabanUc', d:'', fill:'#fff'}, kol);
+  // şut oku
+  const ok = el('g', {id:'sutOku'}, g);
+  el('line', {id:'okCizgi', x1:V.x, y1:V.y, x2:V.x+R_KOL, y2:V.y, stroke:'#ffd23f', 'stroke-width':12, 'stroke-linecap':'round'}, ok);
+  el('path', {id:'okUc', d:'', fill:'#ffd23f'}, ok);
+  const tut = el('g', {id:'tutamak', style:'cursor:grab'}, ok);
+  el('circle', {r:40, fill:'#ffd23f', stroke:'#c99a00', 'stroke-width':5}, tut);
+  el('path', {d:'M-14 -6 a16 16 0 1 1 4 16 M-14 -6 l-2 -12 M-14 -6 l12 0', fill:'none', stroke:'#10233a', 'stroke-width':5, 'stroke-linecap':'round'}, tut);
+  el('use', {id:'sutTop', href: sahipMi('top') ? '#sTopYildiz' : '#sTop', width:64, height:64, x:V.x-32, y:V.y-32}, g);
+  el('circle', {cx:V.x, cy:V.y, r:6, fill:'#ff5a6a'}, g);
+  el('g', {id:'efekt'}, g);
+  if(duello){
+    Object.assign(sutDurum, {duello:true, tur:0, puan:{kirmizi:0, mavi:0}});
+    duelloSoruHazirla(sutDurum);
+    document.getElementById('taktikDeger').textContent = sutDurum.soru.aci + '°';
+    document.getElementById('taktikDeger').classList.remove('kucuk');
+    duelloSkorYaz();
+    document.getElementById('hayalet').innerHTML = '';
+    // ilk çizim için tabanı ayarla
+    const tSon = nokta(sutDurum.soru.taban, R_KOL), tu = nokta(sutDurum.soru.taban, R_KOL + 18), yi = sutDurum.soru.taban === 0 ? 1 : -1;
+    document.getElementById('tabanCizgi').setAttribute('x2', tSon.x); document.getElementById('tabanCizgi').setAttribute('y2', tSon.y);
+    document.getElementById('tabanUc').setAttribute('d', `M${tu.x} ${tu.y} l${-26*yi} -16 v32 z`);
+    duelloSiraGoster();
+    return;
+  }
+  sutSoruGoster();
+}
+
+// yön (0..180, sağdan saat yönü tersine) ↔ açı (tabana göre)
+const yondenAci = (yon, taban) => taban === 0 ? yon : 180 - yon;
+const acidanYon = (aci, taban) => taban === 0 ? aci : 180 - aci;
+
+function sutSoruGoster(){
+  const d = sutDurum;
+  const sablon = d.tekrar[d.i];
+  d.soru = sablon ? sutSoruUret(d, sablon) : (d.ilkMac && d.i < 3 && d.kademe === 1 ? {...ilkSorular[d.i], sinif: turu(ilkSorular[d.i].aci)} : sutSoruUret(d));
+  const s = d.soru;
+  d.deneme = 1; d.animasyon = false;
+  // taban kolu
+  const tSon = nokta(s.taban, R_KOL), tu = nokta(s.taban, R_KOL + 18);
+  const tc = document.getElementById('tabanCizgi'); tc.setAttribute('x2', tSon.x); tc.setAttribute('y2', tSon.y);
+  const yonIsaret = s.taban === 0 ? 1 : -1;
+  document.getElementById('tabanUc').setAttribute('d', `M${tu.x} ${tu.y} l${-26*yonIsaret} -16 v32 z`);
+  document.getElementById('hayalet').innerHTML = '';
+  document.getElementById('efekt').innerHTML = '';
+  olcekNormal();
+  const top = document.getElementById('sutTop');
+  top.setAttribute('x', V.x-32); top.setAttribute('y', V.y-32);
+  const kart = document.getElementById('taktikDeger');
+  const kaleler = document.getElementById('kaleler');
+  if(s.tip === 'kur'){
+    kart.textContent = s.aci + '°'; kart.classList.remove('kucuk');
+    okGuncelle(s.taban, true);    // ok tabanın üstünde başlar (0°)
+    document.getElementById('tutamak').style.display = '';
+    document.getElementById('sutBtn').style.display = ''; document.getElementById('sutBtn').disabled = false;
+    kaleler.classList.remove('gorunur');
+    kocSoyle(d.i===0 && d.ilkMac ? 'Oku sürükle, sayı büyüdükçe açı da büyür!'
+      : (s.taban === 180 && d.kademe === 2 ? `Beyaz kol solda! ${s.aci}° için 0'ı beyaz kolda olan sayıları izle.` : `Şimdi ${s.aci}° açıyla şut çek!`));
+  } else {
+    kart.textContent = 'Hangi kale?'; kart.classList.add('kucuk');
+    okGuncelle(acidanYon(s.aci, s.taban), true);
+    document.getElementById('tutamak').style.display = 'none';
+    document.getElementById('sutBtn').style.display = 'none';
+    kaleler.innerHTML = '';
+    const turler = s.aci === 180 ? ['dar','dik','genis','dogru'] : ['dar','dik','genis'];
+    turler.forEach(t => {
+      const b = document.createElement('button'); b.className = 'kale';
+      b.innerHTML = `<svg viewBox="0 0 120 60"><rect x="6" y="6" width="108" height="50" fill="none" stroke="#fff" stroke-width="6"/><g stroke="rgba(255,255,255,.4)" stroke-width="2"><line x1="30" y1="6" x2="30" y2="56"/><line x1="60" y1="6" x2="60" y2="56"/><line x1="90" y1="6" x2="90" y2="56"/><line x1="6" y1="31" x2="114" y2="31"/></g></svg><span>${TUR_AD[t].replace(' açı','')}</span>`;
+      b.onclick = () => kaleSec(t, b);
+      kaleler.appendChild(b);
+    });
+    kaleler.classList.add('gorunur');
+    kocSoyle('Bu şut hangi açıyla gidiyor? Doğru kaleyi seç!');
+  }
+  oyunDurum.poz = d.i; tabelaGuncelle(d);
+}
+
+function okGuncelle(yon, sessiz){
+  const d = sutDurum, eski = d.yon;
+  d.yon = yon;
+  const uc = nokta(yon, R_KOL), t = nokta(yon, R_TUTAMAK);
+  const cz = document.getElementById('okCizgi');
+  cz.setAttribute('x2', uc.x); cz.setAttribute('y2', uc.y);
+  const u2 = nokta(yon, R_KOL+22), sol = {x: uc.x - 16*Math.sin(rad(yon)), y: uc.y - 16*Math.cos(rad(yon))}, sag = {x: uc.x + 16*Math.sin(rad(yon)), y: uc.y + 16*Math.cos(rad(yon))};
+  document.getElementById('okUc').setAttribute('d', `M${u2.x} ${u2.y} L${sol.x} ${sol.y} L${sag.x} ${sag.y} Z`);
+  document.getElementById('tutamak').setAttribute('transform', `translate(${t.x} ${t.y})`);
+  // açı yayı: taban ile ok arasında
+  const taban = d.soru ? d.soru.taban : 0, ry = 80;
+  const a1 = Math.min(taban, yon), a2 = Math.max(taban, yon), b = nokta(a1, ry), s2 = nokta(a2, ry);
+  document.getElementById('aciYay').setAttribute('d', a2 - a1 < 1 ? '' : `M${V.x} ${V.y} L${b.x} ${b.y} A${ry} ${ry} 0 0 0 ${s2.x} ${s2.y} Z`);
+  if(!sessiz && Math.floor(eski/10) !== Math.floor(yon/10)) ton(500 + yondenAci(yon, taban)*3, .04, 'triangle', .08);
+}
+
+// sürükleme: sahanın herhangi bir yerinden döndürülebilir (yalnızca "kur" sorusunda)
+function svgNokta(evt){
+  const svg = document.getElementById('oyunSaha');
+  const p = svg.createSVGPoint(); p.x = evt.clientX; p.y = evt.clientY;
+  return p.matrixTransform(svg.getScreenCTM().inverse());
+}
+function noktadanAci(p){
+  const dx = p.x - V.x, dy = V.y - p.y;
+  if(dy < 0) return dx >= 0 ? 0 : 180;
+  return Math.max(0, Math.min(180, Math.round(Math.atan2(dy, dx) * 180 / Math.PI)));
+}
+let suruklenen = false;
+const sahaSvg = document.getElementById('oyunSaha');
+const surulebilir = () => sutDurum && !sutDurum.animasyon && sutDurum.soru && sutDurum.soru.tip === 'kur' && aktifEkran === 'oyun';
+sahaSvg.addEventListener('pointerdown', e => {
+  if(olcumDurum) return olcumBas(e);
+  if(!surulebilir()) return;
+  suruklenen = true; sahaSvg.setPointerCapture(e.pointerId);
+  okGuncelle(noktadanAci(svgNokta(e)));
+});
+sahaSvg.addEventListener('pointermove', e => {
+  if(olcumDurum) return olcumSurukle(e);
+  if(!suruklenen || !surulebilir()) return;
+  okGuncelle(noktadanAci(svgNokta(e)));
+});
+const birak = e => { suruklenen = false; if(olcumDurum) olcumBirak(e); };
+sahaSvg.addEventListener('pointerup', birak);
+sahaSvg.addEventListener('pointercancel', birak);
+
+function kocSoyle(metin){
+  const b = document.getElementById('kocBalon');
+  b.innerHTML = metin;
+  b.classList.remove('vurgu'); void b.offsetWidth; b.classList.add('vurgu');
+}
+
+function topuGotur(yon, mesafe, bitince){
+  const top = document.getElementById('sutTop'), bas = performance.now(), sure = 650;
+  (function adim(t){
+    const k = Math.min(1, (t - bas)/sure), e = 1 - Math.pow(1-k, 3), p = nokta(yon, mesafe * e);
+    top.setAttribute('x', p.x-32); top.setAttribute('y', p.y-32);
+    if(k < 1) requestAnimationFrame(adim); else bitince();
+  })(bas);
+}
+
+// "kur" sorusu: Şut!
+document.getElementById('sutBtn').onclick = () => {
+  const d = sutDurum;
+  if(!d || d.animasyon || d.soru.tip !== 'kur') return;
+  d.animasyon = true;
+  document.getElementById('sutBtn').disabled = true;
+  const yon = d.yon, aci = yondenAci(yon, d.soru.taban), isabet = Math.abs(aci - d.soru.aci) <= TOLERANS;
+  ton(140, .12, 'sine', .3);
+  if(d.duello){ topuGotur(yon, R_KOL * .95, duelloAtis); return; }
+  topuGotur(yon, isabet ? R_KOL : R_KOL * .8, () => isabet ? sutGol(yon) : sutKacti(aci));
+};
+
+// "tur" sorusu: kale seçimi
+function kaleSec(tur, btn){
+  const d = sutDurum;
+  if(!d || d.animasyon) return;
+  if(tur === d.soru.sinif){
+    d.animasyon = true; btn.classList.add('dogru');
+    ton(140, .12, 'sine', .3);
+    topuGotur(d.yon, R_KOL, () => sutGol(d.yon));
+  } else {
+    btn.classList.add('soldu');
+    ton(220, .15, 'sawtooth', .08); ton(165, .25, 'sawtooth', .08, .12);
+    yanlisIsle(d);
+    // köşe bayrağı: 90° referansı tabanın üstüne bindirilir
+    const h = document.getElementById('hayalet'); h.innerHTML = '';
+    const ust = nokta(90, R_KOL * .85);
+    el('line', {x1:V.x, y1:V.y, x2:ust.x, y2:ust.y, stroke:'#fff', 'stroke-width':6, 'stroke-dasharray':'14 10'}, h);
+    const kx = d.soru.taban === 0 ? 1 : -1;
+    el('path', {d:`M${V.x + 34*kx} ${V.y} V${V.y - 34} H${V.x}`, fill:'none', stroke:'#fff', 'stroke-width':5}, h);
+    const bayrak = el('g', {transform:`translate(${ust.x} ${ust.y})`}, h);
+    el('line', {x1:0, y1:0, x2:0, y2:-60, stroke:'#fff', 'stroke-width':5}, bayrak);
+    el('path', {d:'M0 -60 l40 12 l-40 12 z', fill:'#ff5a6a'}, bayrak);
+    const a = d.soru.aci;
+    const msg = a === 90 ? 'Ok köşe bayrağıyla (90°) tam üst üste: <b>dik açı</b>!'
+      : a === 180 ? 'İki kol bir doğru gibi uzanıyor: <b>doğru açı</b> (180°)!'
+      : a < 90 ? 'Ok köşe bayrağından (90°) <b>daha dar</b> açılıyor. Dar mı, geniş mi?'
+      : 'Ok köşe bayrağını (90°) <b>geçiyor</b>. Bu açı 90°\'den büyük!';
+    kocSoyle(msg);
+  }
+}
+
+function yanlisIsle(d){
+  if(d.deneme === 1) tekrarPlanla(d, {tip: d.soru.tip, taban: d.soru.taban, sinif: d.soru.sinif});
+  d.deneme++; d.kombo = 0;
+  kademeIsle(d, false);
+}
+
+function sutGol(yon){
+  const d = sutDurum, ilk = d.deneme === 1;
+  d.kombo = ilk ? d.kombo + 1 : 0;
+  d.gol++;
+  d.yildiz += ilk ? 2 : 1;
+  if(ilk){ d.tur[d.soru.sinif]++; kademeIsle(d, true); }
+  d.sonuclar.push(ilk ? 'gol' : 'ikinci');
+  ton(90, .25, 'triangle', .3);
+  const kok = 523.25 * Math.pow(2, Math.min(d.kombo, 8)/12);
+  ton(kok, .18, 'triangle', .2, .05); ton(kok*1.5, .22, 'triangle', .16, .15);
+  const ef = document.getElementById('efekt'), p = nokta(yon, R_KOL);
+  for(let i=0;i<18;i++){
+    const a = Math.random()*Math.PI*2, r = 40 + Math.random()*80;
+    const c = el('circle', {cx:p.x, cy:p.y, r:6+Math.random()*6, fill:['#ffd23f','#ff5a6a','#3fa7ff','#5fd47a','#fff'][i%5]}, ef);
+    c.animate([{transform:'translate(0,0)', opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r}px)`, opacity:0}], {duration:900, easing:'ease-out', fill:'forwards'});
+  }
+  const yazi = el('text', {x:p.x, y:Math.max(60, p.y-50), 'text-anchor':'middle', 'font-size':64, fill:'#ffd23f', class:'sonucYazi'}, ef);
+  yazi.textContent = 'GOL!';
+  sesFile(); tribunCoskusu(); havaiFisek();
+  const s = d.soru;
+  kocSoyle(s.tip === 'tur'
+    ? (ilk ? `Evet, ${s.aci}° bir ${TUR_AD[s.sinif]}! +2 ★` : `Doğru kale: ${TUR_AD[s.sinif]}! +1 ★`)
+    : (ilk ? `Tam isabet! ${s.aci}° · +2 ★` : `Gol! Bu sefer buldun. +1 ★`));
+  document.getElementById('oyunYildiz').textContent = K.yildiz + d.yildiz;
+  oyunDurum.gol = d.gol; tabelaGuncelle(d);
+  setTimeout(sonrakiPozisyon, 1500);
+}
+
+function sutKacti(aci){
+  const d = sutDurum, s = d.soru;
+  yanlisIsle(d);
+  ton(220, .15, 'sawtooth', .08); ton(165, .25, 'sawtooth', .08, .12);
+  const h = document.getElementById('hayalet'); h.innerHTML = '';
+  const hy = acidanYon(s.aci, s.taban), hs = nokta(hy, R_KOL);
+  el('line', {x1:V.x, y1:V.y, x2:hs.x, y2:hs.y, stroke:'#fff', 'stroke-width':8, 'stroke-dasharray':'18 14', 'stroke-linecap':'round', opacity:.9}, h);
+  const ht = nokta(hy, R_KOL + 50);
+  const t = el('text', {x:ht.x, y:ht.y+10, 'text-anchor':'middle', 'font-size':34, fill:'#fff', class:'sonucYazi'}, h);
+  t.textContent = s.aci + '°';
+  olcekVurgula(s.taban);
+  const renk = s.taban === 0 ? 'mavi' : 'turuncu';
+  let mesaj = `Sen <b>${aci}°</b> yaptın, hedef <b>${s.aci}°</b>.`;
+  if(Math.abs((180 - aci) - s.aci) <= TOLERANS && s.aci !== 90) mesaj += ` Öteki sıradaki sayıyı izledin. Beyaz kolda 0 olan <b>${renk}</b> sayıları izle!`;
+  else mesaj += aci < s.aci ? ' Biraz daha aç!' : ' Biraz kapat!';
+  kocSoyle(mesaj + ' Tekrar dene.');
+  setTimeout(() => {
+    const top = document.getElementById('sutTop');
+    top.setAttribute('x', V.x-32); top.setAttribute('y', V.y-32);
+    d.animasyon = false;
+    document.getElementById('sutBtn').disabled = false;
+  }, 700);
+}
+
+function tabelaGuncelle(d){
+  d = d || sutDurum;
+  const p = document.getElementById('pozisyonlar').children;
+  d.sonuclar.forEach((s,i) => { p[i].className = 'poz ' + s; });
+  if(d.i < POZ_SAYISI && d.sonuclar.length === d.i) p[d.i].className = 'poz simdi';
+}
+
+function sonrakiPozisyon(){
+  const d = sutDurum;
+  if(!d || aktifEkran !== 'oyun') return;
+  d.i++;
+  if(d.i >= POZ_SAYISI){
+    const sonuc = {gol: d.sonuclar.filter(x=>x==='gol').length, yildiz: d.yildiz, tur: d.tur, kademe: d.kademe};
+    sutDurum = null;
+    document.getElementById('kaleler').classList.remove('gorunur');
+    macBitir(sonuc);
+    return;
+  }
+  sutSoruGoster();
+}
+
+/* =========================================================
+   H3) ÖLÇÜM SAHASI MEKANİĞİ
+   - Sahada bir pas açısı var: köşe = top, kollar = iki takım arkadaşına.
+   - Açıölçer sürüklenir, köşeye yaklaşınca mıknatısla oturur.
+   - Döndürme tutamağıyla 0 çizgisi kola hizalanır (5° içinde yapışır).
+   - Sonra 4 seçenekten açının ölçüsü seçilir.
+   ========================================================= */
+const V2 = {x:700, y:600}, R2_KOL = 340, R2_OLCER = 270;
+const OLCER_PARK = {x:1300, y:760};
+const MIKNATIS = 50, HIZA_TOL = 5;
+let olcumDurum = null;
+const pt = (merkez, aci, r) => ({x: merkez.x + r*Math.cos(rad(aci)), y: merkez.y - r*Math.sin(rad(aci))});
+const karistir = a => { for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+
+/* Ölçüm soru üretici (kademe):
+   1: taban sağda, 10'un katları · 2: taban sağda/solda, 5'in katları · 3: eğik taban, 1'in katları */
+function olcumSoruUret(d, sablon){
+  const k = d.kademe;
+  const tip = sablon ? sablon.tip : (k === 1 ? 'sag' : (k === 2 ? (Math.random() < .5 ? 'sag' : 'sol') : 'egik'));
+  let s, n = 0;
+  do {
+    if(tip === 'egik'){ const t = rastgele(10, 35, 5); s = {tip, taban:t, aci: rastgele(25, 150 - t, k === 3 ? 1 : 5)}; }
+    else s = {tip, taban: tip === 'sag' ? 0 : 180, aci: k === 1 ? rastgele(20, 160, 10) : (k === 2 ? rastgele(15, 165, 5) : rastgele(12, 168, 1))};
+    n++;
+  } while(n < 20 && d.gecmis.slice(-5).includes(s.aci));
+  d.gecmis.push(s.aci);
+  return s;
+}
+
+function oyuncuCiz(g, p, renk){
+  const o = el('g', {transform:`translate(${p.x} ${p.y})`}, g);
+  el('ellipse', {cx:0, cy:34, rx:26, ry:7, fill:'rgba(0,0,0,.25)'}, o);
+  el('path', {d:'M-20 32 L-16 2 Q0 -6 16 2 L20 32 Z', fill:renk, stroke:'#0b1d33', 'stroke-width':3}, o);
+  el('circle', {cx:0, cy:-14, r:15, fill:'#f3c9a0', stroke:'#0b1d33', 'stroke-width':3}, o);
+  return o;
+}
+
+function olcerSekli(g){
+  const r = R2_OLCER;
+  el('path', {d:`M${-r} 0 A${r} ${r} 0 0 1 ${r} 0 Z`, fill:'rgba(255,255,255,.7)', stroke:'#3fa7ff', 'stroke-width':4}, g);
+  for(let a=0;a<=180;a++){
+    const uzun = a%10===0, orta = a%5===0;
+    const p1 = {x:r*Math.cos(rad(a)), y:-r*Math.sin(rad(a))}, k = uzun ? 22 : orta ? 12 : 6;
+    el('line', {x1:p1.x, y1:p1.y, x2:p1.x*(r-k)/r, y2:p1.y*(r-k)/r, stroke:'#10233a', 'stroke-width': uzun?3:orta?1.5:.8}, g);
+    if(uzun){
+      const dis = r-38, ic = r-68, dy = (a===0||a===180) ? -8 : 6;
+      const t1 = el('text', {x:dis*Math.cos(rad(a)), y:-dis*Math.sin(rad(a))+dy, 'text-anchor':'middle', 'font-size':17, 'font-weight':800, fill:'#e46a12', class:'disOlcek'}, g);
+      t1.textContent = 180 - a;
+      const t2 = el('text', {x:ic*Math.cos(rad(a)), y:-ic*Math.sin(rad(a))+dy, 'text-anchor':'middle', 'font-size':17, 'font-weight':800, fill:'#1f5fa8', class:'icOlcek'}, g);
+      t2.textContent = a;
+    }
+  }
+  el('line', {x1:-r, y1:0, x2:r, y2:0, stroke:'#ff5a6a', 'stroke-width':4}, g);   // 0 çizgisi
+  el('circle', {cx:0, cy:0, r:7, fill:'#ff5a6a'}, g);
+  el('g', {class:'parlama'}, g);
+}
+
+function olcumBaslat(){
+  const g = document.getElementById('mekanikKatman'); g.innerHTML = '';
+  olcumDurum = {i:0, sonuclar:[], gol:0, yildiz:0, tur:{dar:0,dik:0,genis:0,dogru:0}, kombo:0,
+                kademe:K.sahalar.olcum.kademe, seri:0, yanlisSeri:0, tekrar:{}, gecmis:[]};
+  kademeCipGuncelle(olcumDurum.kademe, false);
+  el('g', {id:'aciKatman'}, g);
+  const tas = el('g', {id:'olcerTasi'}, g);
+  olcerSekli(el('g', {id:'olcerGovde'}, tas));
+  const don = el('g', {id:'olcerDondur', style:'cursor:grab'}, tas);
+  el('line', {x1:0, y1:-R2_OLCER, x2:0, y2:-R2_OLCER-40, stroke:'#3fa7ff', 'stroke-width':5}, don);
+  el('circle', {cx:0, cy:-R2_OLCER-58, r:30, fill:'#3fa7ff', stroke:'#1f5fa8', 'stroke-width':4}, don);
+  el('path', {d:`M-12 ${-R2_OLCER-62} a13 13 0 1 1 3 12 M-12 ${-R2_OLCER-62} l-1 -10 M-12 ${-R2_OLCER-62} l10 0`, fill:'none', stroke:'#fff', 'stroke-width':4, 'stroke-linecap':'round'}, don);
+  el('g', {id:'kolUst', 'pointer-events':'none'}, g);   // kollar açıölçerin üstünde de görünsün
+  el('g', {id:'efekt', 'pointer-events':'none'}, g);
+  adimMetin(['Açıölçeri topa sürükle', '0 çizgisini kola hizala', 'Açıyı oku ve seç']);
+  document.getElementById('adimlar').classList.add('gorunur');
+  olcumSoruGoster();
+}
+
+function olcerKonum(){
+  const d = olcumDurum;
+  document.getElementById('olcerTasi').setAttribute('transform', `translate(${d.ox} ${d.oy}) rotate(${-d.orot})`);
+}
+
+function olcumSoruGoster(){
+  const d = olcumDurum, s = olcumSoruUret(d, d.tekrar[d.i]);
+  d.soru = s; d.deneme = 1; d.yerde = false; d.hizali = false; d.mod = null; d.kilit = false;
+  d.ox = OLCER_PARK.x; d.oy = OLCER_PARK.y; d.orot = 0; olcerKonum();
+  // açı: köşe = top, kollar takım arkadaşlarına
+  const ak = document.getElementById('aciKatman'); ak.innerHTML = '';
+  const yon1 = s.taban, yon2 = s.taban === 180 ? 180 - s.aci : s.taban + s.aci;
+  s.yon2 = yon2;
+  const p1 = pt(V2, yon1, R2_KOL), p2 = pt(V2, yon2, R2_KOL);
+  el('line', {x1:V2.x, y1:V2.y, x2:p1.x, y2:p1.y, stroke:'#fff', 'stroke-width':9, 'stroke-linecap':'round'}, ak);
+  el('line', {x1:V2.x, y1:V2.y, x2:p2.x, y2:p2.y, stroke:'#ffd23f', 'stroke-width':9, 'stroke-linecap':'round', id:'ikinciKol'}, ak);
+  // açı yayı
+  const ry = 60, a1 = Math.min(yon1, yon2), a2 = Math.max(yon1, yon2), b = pt(V2, a1, ry), c = pt(V2, a2, ry);
+  el('path', {d:`M${V2.x} ${V2.y} L${b.x} ${b.y} A${ry} ${ry} 0 0 0 ${c.x} ${c.y} Z`, fill:'rgba(255,210,63,.35)'}, ak);
+  const ku = document.getElementById('kolUst'); ku.innerHTML = '';
+  el('line', {x1:V2.x, y1:V2.y, x2:p1.x, y2:p1.y, stroke:'#fff', 'stroke-width':3, opacity:.9}, ku);
+  el('line', {x1:V2.x, y1:V2.y, x2:p2.x, y2:p2.y, stroke:'#ff8a3d', 'stroke-width':3.5}, ku);
+  oyuncuCiz(ak, pt(V2, yon1, R2_KOL+30), '#3fa7ff');
+  d.alici = oyuncuCiz(ak, pt(V2, yon2, R2_KOL+30), '#ff5a6a');
+  el('use', {id:'olcumTop', href:'#sTop', width:56, height:56, x:V2.x-28, y:V2.y-28}, ak);
+  el('circle', {cx:V2.x, cy:V2.y, r:6, fill:'#ff5a6a'}, ak);
+  document.querySelector('#olcerTasi .parlama').innerHTML = '';
+  document.getElementById('efekt').innerHTML = '';
+  document.getElementById('secenekler').classList.remove('gorunur');
+  adimGuncelle();
+  kocSoyle(d.i===0 ? 'Bu pas açısı kaç derece? Önce açıölçeri topa sürükle!' : 'Yeni pas! Açıölçeri topa götür.');
+  oyunDurum.poz = d.i; tabelaGuncelle(d);
+}
+
+function adimGuncelle(){
+  const d = olcumDurum;
+  const durum = [d.yerde, d.yerde && d.hizali, false];
+  const simdi = !d.yerde ? 0 : (!d.hizali ? 1 : 2);
+  ['adim1','adim2','adim3'].forEach((id,i) => {
+    const e = document.getElementById(id);
+    e.classList.toggle('tamam', durum[i]); e.classList.toggle('simdi', i===simdi);
+  });
+  document.getElementById('adimlar').classList.toggle('gorunur', simdi < 2);
+  if(simdi === 2 && !document.getElementById('secenekler').classList.contains('gorunur')) seceneklerGoster();
+}
+
+// --- sürükleme ve döndürme
+function olcumBas(e){
+  const d = olcumDurum;
+  if(d.kilit) return;
+  const p = svgNokta(e);
+  if(e.target.closest('#olcerDondur')){ d.mod = 'dondur'; }
+  else if(e.target.closest('#olcerTasi')){ d.mod = 'tasi'; d.dx = d.ox - p.x; d.dy = d.oy - p.y; d.yerde = false; d.hizali = false; adimGuncelle(); }
+  else return;
+  sahaSvg.setPointerCapture(e.pointerId);
+}
+function olcumSurukle(e){
+  const d = olcumDurum;
+  if(!d.mod) return;
+  const p = svgNokta(e);
+  if(d.mod === 'tasi'){
+    d.ox = p.x + d.dx; d.oy = p.y + d.dy;
+  } else {
+    let a = Math.atan2(d.oy - p.y, p.x - d.ox) * 180/Math.PI - 90;   // tutamak 90° yönünde
+    if(a > 180) a -= 360; if(a < -180) a += 360;
+    const eski = d.orot; d.orot = Math.round(a);
+    if(Math.floor(eski/10) !== Math.floor(d.orot/10)) ton(500, .03, 'triangle', .06);
+    d.hizali = false;
+  }
+  olcerKonum();
+}
+function olcumBirak(){
+  const d = olcumDurum;
+  if(!d || !d.mod) return;
+  const mod = d.mod; d.mod = null;
+  if(mod === 'tasi'){
+    if(Math.hypot(d.ox - V2.x, d.oy - V2.y) < MIKNATIS){
+      d.ox = V2.x; d.oy = V2.y; d.yerde = true;
+      ton(880, .06, 'square', .08); ton(1320, .08, 'triangle', .12, .05);   // klik
+    }
+  }
+  // hizalama: 0 çizgisi taban kolu ile (her iki uç da sayılır)
+  if(d.yerde){
+    for(const hedef of [d.soru.taban, d.soru.taban - 180, d.soru.taban + 180]){
+      if(Math.abs(d.orot - hedef) <= HIZA_TOL){
+        if(d.orot !== hedef || !d.hizali){ d.orot = hedef > 180 ? hedef - 360 : hedef; }
+        d.hizali = true; ton(1046, .08, 'triangle', .12);
+        break;
+      }
+    }
+  }
+  olcerKonum();
+  adimGuncelle();
+  if(d.yerde && !d.hizali) kocSoyle('Güzel! Şimdi mavi tutamakla döndür, kırmızı 0 çizgisi beyaz kolun üstüne gelsin.');
+  if(d.yerde && d.hizali) kocSoyle('Hizalandı! 0 hangi taraftaysa o sıradaki sayıları izle.');
+}
+
+function seceneklerGoster(){
+  const d = olcumDurum, x = d.soru.aci;
+  const set = new Set([x]);
+  if(180 - x !== x) set.add(180 - x);
+  for(const c of karistir([x+10, x-10, x+20, x-20])){ if(set.size >= 4) break; if(c >= 10 && c <= 170) set.add(c); }
+  const kap = document.getElementById('secenekler'); kap.innerHTML = '';
+  karistir([...set]).forEach(v => {
+    const b = document.createElement('button'); b.textContent = v + '°';
+    b.onclick = () => olcumCevap(v, b);
+    kap.appendChild(b);
+  });
+  kap.classList.add('gorunur');
+}
+
+// Okunması gereken ölçek: taban kolu üzerinde iç ölçeğin 0'ı varsa mavi, yoksa turuncu
+function dogruOlcek(){
+  const d = olcumDurum;
+  const icSifirYon = ((d.orot % 360) + 360) % 360, taban = ((d.soru.taban % 360) + 360) % 360;
+  return Math.abs(icSifirYon - taban) < 1 ? 'icOlcek' : 'disOlcek';
+}
+
+function olcumCevap(v, btn){
+  const d = olcumDurum;
+  if(d.kilit) return;
+  if(v === d.soru.aci){
+    d.kilit = true; btn.classList.add('dogru');
+    const ilk = d.deneme === 1;
+    d.kombo = ilk ? d.kombo + 1 : 0; d.gol++;
+    d.yildiz += ilk ? 2 : 1;
+    if(ilk){ d.tur[turu(d.soru.aci)]++; kademeIsle(d, true); }
+    d.sonuclar.push(ilk ? 'gol' : 'ikinci');
+    const kok = 523.25 * Math.pow(2, Math.min(d.kombo, 8)/12);
+    ton(kok, .18, 'triangle', .2); ton(kok*1.5, .22, 'triangle', .16, .1);
+    kocSoyle(ilk ? `Doğru: ${d.soru.aci}°! Pas ayağına gitti. +2 ★` : `Evet, ${d.soru.aci}°! +1 ★`);
+    // pas animasyonu: top ikinci kol boyunca alıcıya
+    const top = document.getElementById('olcumTop'), bas = performance.now(), sure = 600;
+    (function adim(t){
+      const k = Math.min(1, (t-bas)/sure), e2 = 1 - Math.pow(1-k, 3), p = pt(V2, d.soru.yon2, R2_KOL * e2);
+      top.setAttribute('x', p.x-28); top.setAttribute('y', p.y-28);
+      if(k < 1) requestAnimationFrame(adim);
+    })(bas);
+    document.getElementById('oyunYildiz').textContent = K.yildiz + d.yildiz;
+    tabelaGuncelle(d);
+    setTimeout(olcumSonraki, 1700);
+  } else {
+    if(d.deneme === 1) tekrarPlanla(d, {tip: d.soru.tip});
+    d.deneme++; d.kombo = 0;
+    kademeIsle(d, false);
+    btn.classList.add('soldu');
+    ton(220, .15, 'sawtooth', .08); ton(165, .25, 'sawtooth', .08, .12);
+    // doğru ölçeği parlat, ikinci kolun ölçekle kesiştiği yeri işaretle
+    const sinif = dogruOlcek();
+    document.querySelectorAll('#olcerTasi .' + sinif).forEach(t => { t.setAttribute('font-size', 21); t.setAttribute('font-weight', 900); });
+    document.querySelectorAll('#olcerTasi .' + (sinif==='icOlcek' ? 'disOlcek' : 'icOlcek')).forEach(t => t.setAttribute('opacity', .25));
+    const ef = document.getElementById('efekt'); ef.innerHTML = '';
+    const p = pt(V2, d.soru.yon2, R2_OLCER + 6);
+    const halka = el('circle', {cx:p.x, cy:p.y, r:22, fill:'none', stroke:'#ffd23f', 'stroke-width':6}, ef);
+    halka.animate([{opacity:1, r:16},{opacity:.4, r:30},{opacity:1, r:16}], {duration:900, iterations:Infinity});
+    const renk = sinif === 'icOlcek' ? 'mavi' : 'turuncu';
+    let mesaj = `${v}° değil. Beyaz kolda <b>${renk}</b> sayılar 0'dan başlıyor, onları izle!`;
+    if(v === 180 - d.soru.aci) mesaj = `Öteki sıradaki sayıyı okudun. Beyaz kolda 0 olan <b>${renk}</b> sayıları izle!`;
+    kocSoyle(mesaj);
+  }
+}
+
+function olcumSonraki(){
+  const d = olcumDurum;
+  if(!d || aktifEkran !== 'oyun') return;
+  d.i++;
+  if(d.i >= POZ_SAYISI){
+    const sonuc = {gol: d.sonuclar.filter(x=>x==='gol').length, yildiz: d.yildiz, tur: d.tur, kademe: d.kademe};
+    olcumDurum = null;
+    macBitir(sonuc);
+    return;
+  }
+  document.querySelectorAll('#olcerTasi text').forEach(t => { t.removeAttribute('opacity'); t.setAttribute('font-size', 17); t.setAttribute('font-weight', 800); });
+  olcumSoruGoster();
+}
+
+/* =========================================================
+   H4) DOKUNMA SAHALARI: Isınma Sahası, Taktik Tahtası, Üçgen Pas
+   Ortak akış: 8 pozisyon, ilk denemede doğru +2★, sonra +1★,
+   uyarlanır kademe (kademeIsle) ve 2 pozisyon sonra tekrar (tekrarPlanla).
+   ========================================================= */
+let secimDurum = null;
+const SECIM_SAHALARI = ['isinma', 'taktik', 'ucgen'];
+
+function adimMetin(metinler){
+  ['adim1','adim2','adim3'].forEach((id,i) => { document.getElementById(id).innerHTML = `<i>${i+1}</i>${metinler[i]}`; });
+}
+function kartYaz(metin){
+  const k = document.getElementById('taktikDeger'); k.innerHTML = metin; k.classList.add('kucuk');
+  document.getElementById('taktikKart').style.display = '';
+}
+function listeGoster(secenekler, tikla){
+  const kap = document.getElementById('kaleler'); kap.innerHTML = '';
+  secenekler.forEach(s => {
+    const b = document.createElement('button'); b.className = 'kale secim';
+    b.innerHTML = s.html; b.dataset.deger = s.deger;
+    b.onclick = () => tikla(s.deger, b);
+    kap.appendChild(b);
+  });
+  kap.classList.add('gorunur');
+}
+function patlama(p){
+  const ef = document.getElementById('efekt');
+  for(let i=0;i<16;i++){
+    const a = Math.random()*Math.PI*2, r = 40 + Math.random()*70;
+    const c = el('circle', {cx:p.x, cy:p.y, r:5+Math.random()*6, fill:['#ffd23f','#ff5a6a','#3fa7ff','#5fd47a','#fff'][i%5]}, ef);
+    c.animate([{transform:'translate(0,0)', opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r}px)`, opacity:0}], {duration:850, easing:'ease-out', fill:'forwards'});
+  }
+}
+function sallaVeSoldur(elm){
+  if(!elm) return;
+  elm.animate([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'translateX(0)'}], {duration:300});
+  elm.style.opacity = .35;
+}
+
+function secimBaslat(saha){
+  const g = document.getElementById('mekanikKatman'); g.innerHTML = '';
+  el('g', {id:'secimSahne'}, g);
+  el('g', {id:'efekt', 'pointer-events':'none'}, g);
+  secimDurum = {saha, i:0, sonuclar:[], gol:0, yildiz:0, kombo:0, tur:{},
+                kademe:K.sahalar[saha].kademe, seri:0, yanlisSeri:0, tekrar:{}, gecmis:[]};
+  kademeCipGuncelle(secimDurum.kademe, false);
+  secimSoruGoster();
+}
+function secimSoruGoster(){
+  const d = secimDurum;
+  d.deneme = 1; d.kilit = false;
+  document.getElementById('secimSahne').innerHTML = '';
+  document.getElementById('efekt').innerHTML = '';
+  document.getElementById('kaleler').classList.remove('gorunur');
+  document.getElementById('adimlar').classList.remove('gorunur');
+  ({isinma: isinmaSoru, taktik: taktikSoru, ucgen: ucgenSoru})[d.saha](d, d.tekrar[d.i]);
+  oyunDurum.poz = d.i; tabelaGuncelle(d);
+}
+// Doğru cevap: ödül, kademe, sonraki pozisyon
+function secimDogru(nerede, mesaj, turAnahtar){
+  const d = secimDurum;
+  if(d.kilit) return;
+  d.kilit = true;
+  const ilk = d.deneme === 1;
+  d.kombo = ilk ? d.kombo + 1 : 0; d.gol++;
+  d.yildiz += ilk ? 2 : 1;
+  if(ilk){ d.tur[turAnahtar] = (d.tur[turAnahtar] || 0) + 1; kademeIsle(d, true); }
+  d.sonuclar.push(ilk ? 'gol' : 'ikinci');
+  const kok = 523.25 * Math.pow(2, Math.min(d.kombo, 8)/12);
+  ton(kok, .18, 'triangle', .2); ton(kok*1.5, .22, 'triangle', .16, .1);
+  patlama(nerede); tribunCoskusu();
+  kocSoyle(mesaj + (ilk ? ' +2 ★' : ' +1 ★'));
+  document.getElementById('oyunYildiz').textContent = K.yildiz + d.yildiz;
+  tabelaGuncelle(d);
+  setTimeout(secimSonraki, 1600);
+}
+// Yanlış deneme: ceza yok, ipucu açılır, soru sonra tekrar gelir
+function secimYanlis(sablon, mesaj){
+  const d = secimDurum;
+  if(d.deneme === 1) tekrarPlanla(d, sablon);
+  d.deneme++; d.kombo = 0;
+  kademeIsle(d, false);
+  ton(220, .15, 'sawtooth', .08); ton(165, .25, 'sawtooth', .08, .12);
+  kocSoyle(mesaj);
+}
+function secimSonraki(){
+  const d = secimDurum;
+  if(!d || aktifEkran !== 'oyun') return;
+  d.i++;
+  if(d.i >= POZ_SAYISI){
+    const etiket = {
+      isinma: [['nokta','Nokta'],['dogru','Doğru'],['parca','Doğru parçası'],['isin','Işın']],
+      taktik: [['kose','Köşe bulma'],['kol','Kolları bulma'],['ad','Adlandırma']],
+      ucgen:  [['eskenar','Eşkenar'],['ikizkenar','İkizkenar'],['cesitkenar','Çeşitkenar']]
+    }[d.saha];
+    const sonuc = {gol: d.sonuclar.filter(x=>x==='gol').length, yildiz: d.yildiz, tur: {}, kademe: d.kademe,
+                   ozet: etiket.map(([k, ad]) => ({ad, sayi: d.tur[k] || 0}))};
+    secimDurum = null;
+    document.getElementById('kaleler').classList.remove('gorunur');
+    macBitir(sonuc);
+    return;
+  }
+  secimSoruGoster();
+}
+
+/* ---------- ISINMA SAHASI: nokta, doğru, doğru parçası, ışın ----------
+   K1: adıyla sor, düz çizimler · K2: adıyla sor, çizimler döndürülmüş
+   K3: özelliğiyle sor ("İki yönde sınırsız uzayan hangisi?") */
+const NESNE_AD = {nokta:'nokta', dogru:'doğru', parca:'doğru parçası', isin:'ışın'};
+const NESNE_OZELLIK = {
+  nokta: 'Yer belirtir, eni boyu yoktur. Hangisi?',
+  dogru: 'İki yönde sınırsız uzar. Hangisi?',
+  parca: 'İki ucu da noktayla biter, uzunluğu ölçülür. Hangisi?',
+  isin:  'Bir başlangıç noktası var, tek yönde sınırsız uzar. Hangisi?'
+};
+const NESNE_ACIKLAMA = {
+  nokta: 'Bu bir <b>nokta</b>: yalnızca yer belirtir.',
+  dogru: 'Bu bir <b>doğru</b>: iki ucunda da ok var, iki yönde sınırsız uzar.',
+  parca: 'Bu bir <b>doğru parçası</b>: iki ucu da noktayla biter.',
+  isin:  'Bu bir <b>ışın</b>: bir noktadan başlar, tek yönde sınırsız uzar.'
+};
+function isinmaSoru(d, sablon){
+  let hedef;
+  do { hedef = sablon ? sablon.hedef : ['nokta','dogru','parca','isin'][Math.floor(Math.random()*4)]; }
+  while(!sablon && d.gecmis.slice(-1)[0] === hedef);
+  d.gecmis.push(hedef);
+  d.soru = {hedef};
+  const harfler = karistir(['A','B','C','D','E','K','L','M','N','P','R','S']);
+  const hucreler = karistir([{x:620, y:300}, {x:1020, y:300}, {x:620, y:580}, {x:1020, y:580}]);
+  const sahne = document.getElementById('secimSahne');
+  ['nokta','dogru','parca','isin'].forEach((tip, n) => {
+    const h = hucreler[n], aci = d.kademe === 1 ? 0 : rastgele(-40, 40, 5) + (Math.random() < .5 ? 0 : 180);
+    const g = el('g', {class:'nesne', style:'cursor:pointer'}, sahne);
+    el('rect', {x:h.x-185, y:h.y-120, width:370, height:240, rx:26, fill:'rgba(255,255,255,.08)', stroke:'rgba(255,255,255,.25)', 'stroke-width':3, class:'nesneKutu'}, g);
+    const ic = el('g', {transform:`translate(${h.x} ${h.y}) rotate(${-aci})`}, g);
+    const h1 = harfler[2*n], h2 = harfler[2*n+1];
+    const etiket = (x, y, harf) => { const t = el('text', {x, y:y-22, 'text-anchor':'middle', 'font-size':30, 'font-weight':900, fill:'#fff', transform:`rotate(${aci} ${x} ${y-32})`}, ic); t.textContent = harf; };
+    const cizgi = (x1, x2) => el('line', {x1, y1:0, x2, y2:0, stroke:'#fff', 'stroke-width':7, 'stroke-linecap':'round'}, ic);
+    const okUcu = (x, yon) => el('path', {d:`M${x + 18*yon} 0 l${-26*yon} -15 v30 z`, fill:'#fff'}, ic);
+    const nok = x => el('circle', {cx:x, cy:0, r:10, fill:'#ffd23f'}, ic);
+    if(tip === 'nokta'){ nok(0); etiket(0, 0, h1); }
+    if(tip === 'parca'){ cizgi(-120, 120); nok(-120); nok(120); etiket(-120, 0, h1); etiket(120, 0, h2); }
+    if(tip === 'dogru'){ cizgi(-140, 140); okUcu(-150, -1); okUcu(150, 1); nok(-60); nok(60); etiket(-60, 0, h1); etiket(60, 0, h2); }
+    if(tip === 'isin'){ cizgi(-130, 140); okUcu(150, 1); nok(-130); nok(30); etiket(-130, 0, h1); etiket(30, 0, h2); }
+    g.addEventListener('click', () => isinmaCevap(tip, g, h));
+  });
+  kartYaz(d.kademe === 3 ? 'Özelliğe bak' : NESNE_AD[hedef].replace(/^./, c => c.toUpperCase()) + ' bul!');
+  kocSoyle(d.kademe === 3 ? NESNE_OZELLIK[hedef] : `Sahadaki <b>${NESNE_AD[hedef]}</b> hangisi? Üstüne dokun!`);
+}
+function isinmaCevap(tip, g, h){
+  const d = secimDurum;
+  if(!d || d.kilit) return;
+  if(tip === d.soru.hedef){
+    g.querySelector('.nesneKutu').setAttribute('stroke', '#5fd47a');
+    g.querySelector('.nesneKutu').setAttribute('fill', 'rgba(95,212,122,.25)');
+    secimDogru(h, `Evet! ${NESNE_ACIKLAMA[tip]}`, tip);
+  } else {
+    sallaVeSoldur(g);
+    secimYanlis({hedef: d.soru.hedef}, `${NESNE_ACIKLAMA[tip]} Biz <b>${NESNE_AD[d.soru.hedef]}</b> arıyoruz.`);
+  }
+}
+
+/* ---------- TAKTİK TAHTASI: köşe, kollar, açının adı ----------
+   Adımlar: 1) köşeye dokun 2) iki kola dokun 3) adı seç
+   K1: A, B, C harfleri, köşe B, taban yatay · K2: rastgele harfler ve köşe, döndürülmüş
+   K3: tahtada bir oyuncu ve bir pas çizgisi daha (çeldirici) */
+function taktikSoru(d){
+  const k = d.kademe;
+  const havuz = k === 1 ? ['A','B','C'] : karistir(['A','B','C','D','E','K','L','M','N','P','R','S','T']).slice(0, 4);
+  const [x, kose, y] = k === 1 ? ['A','B','C'] : [havuz[0], havuz[1], havuz[2]];
+  const taban = k === 1 ? 0 : rastgele(-30, 30, 5) + (Math.random() < .5 ? 0 : 180);
+  const acik = k === 1 ? rastgele(40, 140, 10) : rastgele(35, 145, 5);
+  const merkez = {x:800, y:450}, R = 200;
+  const pX = pt(merkez, taban, R), pY = pt(merkez, taban + acik, R);
+  d.soru = {x, kose, y, adim:1, kollar:new Set()};
+  const sahne = document.getElementById('secimSahne');
+  // tahta
+  el('rect', {x:400, y:160, width:800, height:580, rx:22, fill:'#1e3d2a', stroke:'#c9b48a', 'stroke-width':12}, sahne);
+  el('rect', {x:420, y:180, width:760, height:540, rx:12, fill:'none', stroke:'rgba(255,255,255,.12)', 'stroke-width':3}, sahne);
+  // çeldirici (K3): dördüncü oyuncu ve köşeye bağlı olmayan pas çizgisi
+  let pZ = null;
+  if(k === 3){
+    pZ = pt(merkez, taban + acik + rastgele(60, 120, 10), R * .9);
+    pZ.x = Math.max(450, Math.min(1150, pZ.x)); pZ.y = Math.max(210, Math.min(700, pZ.y));
+    // köşeye 70'ten yakın geçmeyen bir pas çizgisi seç (kol uzantısı gibi görünmesin)
+    const uzaklik = (p, a, b) => { const dx = b.x-a.x, dy = b.y-a.y, t = Math.max(0, Math.min(1, ((p.x-a.x)*dx + (p.y-a.y)*dy)/(dx*dx+dy*dy))); return Math.hypot(a.x + t*dx - p.x, a.y + t*dy - p.y); };
+    const hedefP = [pX, pY].find(q => uzaklik(merkez, pZ, q) > 70);
+    if(hedefP){
+      el('line', {x1:pZ.x, y1:pZ.y, x2:hedefP.x, y2:hedefP.y, stroke:'rgba(255,255,255,.55)', 'stroke-width':5, 'stroke-dasharray':'12 10'}, sahne);
+      const tz = el('line', {x1:pZ.x, y1:pZ.y, x2:hedefP.x, y2:hedefP.y, stroke:'transparent', 'stroke-width':44, style:'cursor:pointer'}, sahne);
+      tz.addEventListener('click', () => taktikKol(null, tz));
+    }
+  }
+  // kollar (ışınlar): köşeden oyunculara ve ötesine
+  const kolCiz = (yon, harf) => {
+    const uc = pt(merkez, yon, R + 60), okU = pt(merkez, yon, R + 80);
+    const g = el('g', {class:'kol', style:'cursor:pointer'}, sahne);
+    el('line', {x1:merkez.x, y1:merkez.y, x2:uc.x, y2:uc.y, stroke:'#fff', 'stroke-width':6, class:'kolCizgi'}, g);
+    const sol = {x: uc.x - 14*Math.sin(rad(yon)), y: uc.y - 14*Math.cos(rad(yon))}, sag = {x: uc.x + 14*Math.sin(rad(yon)), y: uc.y + 14*Math.cos(rad(yon))};
+    el('path', {d:`M${okU.x} ${okU.y} L${sol.x} ${sol.y} L${sag.x} ${sag.y} Z`, fill:'#fff', class:'kolUc'}, g);
+    el('line', {x1:merkez.x, y1:merkez.y, x2:uc.x, y2:uc.y, stroke:'transparent', 'stroke-width':48}, g);
+    g.addEventListener('click', () => taktikKol(harf, g));
+  };
+  kolCiz(taban, x); kolCiz(taban + acik, y);
+  const ry = 56, a1 = pt(merkez, taban, ry), a2 = pt(merkez, taban + acik, ry);
+  el('path', {d:`M${merkez.x} ${merkez.y} L${a1.x} ${a1.y} A${ry} ${ry} 0 0 0 ${a2.x} ${a2.y} Z`, fill:'rgba(255,210,63,.3)', 'pointer-events':'none'}, sahne);
+  // oyuncular (harfli pullar)
+  const pul = (p, harf, renk, rol) => {
+    const g = el('g', {transform:`translate(${p.x} ${p.y})`, style:'cursor:pointer', class:'pul'}, sahne);
+    el('circle', {r:34, fill:renk, stroke:'#fff', 'stroke-width':5}, g);
+    const t = el('text', {y:12, 'text-anchor':'middle', 'font-size':34, 'font-weight':900, fill:'#fff'}, g); t.textContent = harf;
+    g.addEventListener('click', () => taktikPul(rol, g, harf));
+    return g;
+  };
+  pul(pX, x, '#3fa7ff', 'uc'); pul(pY, y, '#3fa7ff', 'uc');
+  if(pZ) pul(pZ, havuz[3], '#3fa7ff', 'cel');
+  d.soru.kosePul = pul(merkez, kose, '#3fa7ff', 'kose');
+  d.soru.merkez = merkez;
+  adimMetin(['Köşedeki oyuncuya dokun', 'Açının iki koluna dokun', 'Açının adını seç']);
+  taktikAdim();
+  document.getElementById('taktikKart').style.display = 'none';
+  kocSoyle(d.i === 0 ? 'Açının köşesi, iki kolun birleştiği yerdir. Köşedeki oyuncuya dokun!' : 'Önce köşedeki oyuncuyu bul!');
+}
+function taktikAdim(){
+  const d = secimDurum, a = d.soru.adim;
+  ['adim1','adim2','adim3'].forEach((id,i) => {
+    const e = document.getElementById(id);
+    e.classList.toggle('tamam', i < a - 1); e.classList.toggle('simdi', i === a - 1);
+  });
+  document.getElementById('adimlar').classList.toggle('gorunur', a < 3);
+}
+function taktikSablon(){ return {}; }
+function taktikPul(rol, g, harf){
+  const d = secimDurum;
+  if(!d || d.kilit) return;
+  const s = d.soru;
+  if(s.adim !== 1){ if(s.adim === 2) kocSoyle('Şimdi oyunculara değil, <b>kollara</b> (beyaz çizgilere) dokun.'); return; }
+  if(rol === 'kose'){
+    g.querySelector('circle').setAttribute('stroke', '#5fd47a'); g.querySelector('circle').setAttribute('fill', '#ff5a6a');
+    ton(880, .08, 'triangle', .14);
+    s.adim = 2; taktikAdim();
+    kocSoyle(`Evet, köşe <b>${s.kose}</b>. Şimdi açının iki koluna dokun.`);
+  } else {
+    sallaVeSoldur(g); setTimeout(() => g.style.opacity = 1, 600);
+    s.kosePul.animate([{transform:`translate(${s.merkez.x}px,${s.merkez.y}px) scale(1)`},{transform:`translate(${s.merkez.x}px,${s.merkez.y}px) scale(1.3)`},{transform:`translate(${s.merkez.x}px,${s.merkez.y}px) scale(1)`}], {duration:500, iterations:3});
+    secimYanlis(taktikSablon(), `<b>${harf}</b> kolun ucunda duruyor. Köşe, iki kolun <b>birleştiği</b> oyuncudur.`);
+  }
+}
+function taktikKol(harf, g){
+  const d = secimDurum;
+  if(!d || d.kilit) return;
+  const s = d.soru;
+  if(s.adim !== 2){ if(s.adim === 1) kocSoyle('Önce köşedeki oyuncuya dokun.'); return; }
+  if(harf === null){
+    secimYanlis(taktikSablon(), 'O kesik çizgi köşeden çıkmıyor. Açının kolları <b>köşeden başlar</b>.');
+    return;
+  }
+  if(s.kollar.has(harf)) return;
+  s.kollar.add(harf);
+  g.querySelector('.kolCizgi').setAttribute('stroke', '#ffd23f'); g.querySelector('.kolUc').setAttribute('fill', '#ffd23f');
+  ton(988, .08, 'triangle', .14);
+  if(s.kollar.size === 2){
+    s.adim = 3; taktikAdim();
+    kocSoyle(`Kollar: <b>[${s.kose}${s.x}</b> ve <b>[${s.kose}${s.y}</b>. Şimdi açının adını seç!`);
+    const dogru = `∠${s.x}${s.kose}${s.y}`;
+    const yanlis = karistir([`∠${s.kose}${s.x}${s.y}`, `∠${s.x}${s.y}${s.kose}`, `∠${s.kose}${s.y}${s.x}`]).slice(0, 2);
+    listeGoster(karistir([dogru, ...yanlis]).map(v => ({deger:v, html:`<span class="aciAdi">${v}</span>`})), taktikAd);
+  } else kocSoyle('Bir kol daha!');
+}
+function taktikAd(v, btn){
+  const d = secimDurum;
+  if(!d || d.kilit) return;
+  const s = d.soru;
+  if(v === `∠${s.x}${s.kose}${s.y}`){
+    btn.classList.add('dogru');
+    secimDogru(s.merkez, `Doğru! Köşe <b>${s.kose}</b> ortada: ${v}.`, 'ad');
+    // köşe/kol sayaçları da ilk denemede başarıysa artar
+    if(d.deneme === 1){ d.tur.kose = (d.tur.kose||0) + 1; d.tur.kol = (d.tur.kol||0) + 1; }
+  } else {
+    btn.classList.add('soldu');
+    secimYanlis(taktikSablon(), `Bu adda ortadaki harf <b>${v[2]}</b>. Açının adında <b>köşe hep ortada</b> yazılır: köşe ${s.kose}.`);
+  }
+}
+
+/* ---------- ÜÇGEN PAS: kenar uzunluklarına göre üçgenler ----------
+   K1: belirgin farklı kenarlar · K2: birbirine yakın sayılar (8, 8, 9 gibi)
+   K3: ters soru: istenen üçgeni üç kart arasından seç */
+const UCGEN_AD = {eskenar:'eşkenar', ikizkenar:'ikizkenar', cesitkenar:'çeşitkenar'};
+function kenarUret(tur, k){
+  for(let n=0; n<200; n++){
+    let a, b, c;
+    if(tur === 'eskenar'){ a = b = c = rastgele(4, 12, 1); }
+    else if(tur === 'ikizkenar'){ a = b = rastgele(4, 12, 1); c = k === 1 ? rastgele(3, 2*a - 1, 1) : a + (Math.random() < .5 ? -1 : 1) * rastgele(1, 2, 1); if(Math.abs(c - a) < (k === 1 ? 3 : 1)) continue; }
+    else { if(k === 1){ a = rastgele(3, 6, 1); b = a + rastgele(2, 4, 1); c = b + rastgele(2, 3, 1); } else { a = rastgele(5, 10, 1); b = a + 1; c = a + 2; } }
+    if(a + b > c && a + c > b && b + c > a && Math.max(a,b,c) <= 14 && Math.min(a,b,c) >= 3) return karistir([a, b, c]);
+  }
+  return [6, 6, 6];
+}
+// Üç kenardan köşe noktaları (ölçekli, kutuya sığar)
+function ucgenNoktalar(kenarlar, kutu){
+  const [a, b, c] = kenarlar;          // a: BC, b: AC, c: AB
+  const A = {x:0, y:0}, B = {x:c, y:0};
+  const cx = (b*b + c*c - a*a) / (2*c), cy = Math.sqrt(Math.max(0, b*b - cx*cx));
+  const C = {x:cx, y:-cy};
+  const xs = [A.x, B.x, C.x], ys = [A.y, B.y, C.y];
+  const w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys);
+  const olcek = Math.min(kutu.w / w, kutu.h / h);
+  const ox = kutu.x + (kutu.w - w*olcek)/2 - Math.min(...xs)*olcek, oy = kutu.y + kutu.h - (kutu.h - h*olcek)/2 - Math.max(...ys)*olcek;
+  return [A, B, C].map(p => ({x: ox + p.x*olcek, y: oy + p.y*olcek}));
+}
+function ucgenCiz(g, kenarlar, kutu, opt){
+  const [A, B, C] = ucgenNoktalar(kenarlar, kutu);
+  const kenar = [[B, C, kenarlar[0]], [A, C, kenarlar[1]], [A, B, kenarlar[2]]];
+  el('polygon', {points:`${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}`, fill:'rgba(255,210,63,.18)', stroke:'#ffd23f', 'stroke-width':opt.kalinlik, 'stroke-dasharray':opt.kesik ? '14 10' : '', 'stroke-linejoin':'round'}, g);
+  const orta = {x:(A.x+B.x+C.x)/3, y:(A.y+B.y+C.y)/3};
+  kenar.forEach(([p, q, uz], n) => {
+    const m = {x:(p.x+q.x)/2, y:(p.y+q.y)/2}, dx = m.x - orta.x, dy = m.y - orta.y, l = Math.hypot(dx, dy) || 1;
+    const t = el('text', {x: m.x + dx/l*opt.etiketMesafe, y: m.y + dy/l*opt.etiketMesafe + opt.yazi/3, 'text-anchor':'middle', 'font-size':opt.yazi, 'font-weight':900, fill:'#fff', class:'sonucYazi kenarYazi', 'data-k':n}, g);
+    t.textContent = uz + ' m';
+  });
+  return {A, B, C, orta, kenar};
+}
+function ucgenSoru(d, sablon){
+  const k = d.kademe;
+  let tur;
+  do { tur = sablon ? sablon.tur : ['eskenar','ikizkenar','cesitkenar','ikizkenar','cesitkenar'][Math.floor(Math.random()*5)]; }
+  while(!sablon && d.gecmis.slice(-2).every(x => x === tur) && d.gecmis.length >= 2);
+  d.gecmis.push(tur);
+  d.soru = {tur};
+  const sahne = document.getElementById('secimSahne');
+  if(k < 3){
+    const kenarlar = kenarUret(tur, k);
+    d.soru.kenarlar = kenarlar;
+    const u = ucgenCiz(sahne, kenarlar, {x:520, y:200, w:560, h:460}, {kalinlik:7, kesik:true, etiketMesafe:46, yazi:38});
+    d.soru.cizim = u;
+    [u.A, u.B, u.C].forEach(p => { const o = oyuncuCiz(sahne, {x:p.x, y:p.y - 10}, '#ff5a6a'); });
+    el('use', {href:'#sTop', width:44, height:44, x:u.A.x - 22, y:u.A.y + 4}, sahne);
+    kartYaz('Pas üçgeni');
+    kocSoyle(d.i === 0 ? 'Pas mesafelerine bak. Kaç kenar eşit? Üçgenin türünü seç!' : 'Bu pas üçgeni hangi tür?');
+    listeGoster(['eskenar','ikizkenar','cesitkenar'].map(t => ({deger:t, html:`<span class="ucgenSecim">${UCGEN_AD[t]}</span>`})), ucgenCevap);
+  } else {
+    // K3: üç kart, biri istenen türde
+    const turler = karistir(['eskenar','ikizkenar','cesitkenar']);
+    d.soru.kartlar = turler.map(t => ({t, kenarlar: kenarUret(t, 2)}));
+    kartYaz(UCGEN_AD[tur].replace(/^./, c => c.toUpperCase()) + '?');
+    kocSoyle(`<b>${UCGEN_AD[tur]}</b> üçgeni bul! Kenar sayılarını karşılaştır.`);
+    const kutular = [{x:470, y:230}, {x:740, y:230}, {x:1010, y:230}];
+    d.soru.kartlar.forEach((kart, n) => {
+      const b = kutular[n];
+      const g = el('g', {style:'cursor:pointer', class:'ucgenKart'}, sahne);
+      el('rect', {x:b.x, y:b.y, width:240, height:320, rx:24, fill:'rgba(10,22,38,.55)', stroke:'rgba(255,255,255,.3)', 'stroke-width':3, class:'kartKutu'}, g);
+      kart.cizim = ucgenCiz(g, kart.kenarlar, {x:b.x+52, y:b.y+56, w:136, h:170}, {kalinlik:5, kesik:false, etiketMesafe:34, yazi:26});
+      g.addEventListener('click', () => ucgenKart(kart, g));
+    });
+  }
+}
+function esitIsaretle(cizim, kenarlar, g){
+  // eşit kenarlara aynı renk çentik ve sayı rengi
+  const renk = ['#5fd47a', '#3fa7ff', '#ff8a3d'];
+  const say = {};
+  kenarlar.forEach(v => say[v] = (say[v] || 0) + 1);
+  cizim.kenar.forEach(([p, q, uz], n) => {
+    if(say[uz] < 2) return;
+    const m = {x:(p.x+q.x)/2, y:(p.y+q.y)/2}, dx = q.x - p.x, dy = q.y - p.y, l = Math.hypot(dx, dy);
+    const nx = -dy/l*14, ny = dx/l*14;
+    el('line', {x1:m.x - nx, y1:m.y - ny, x2:m.x + nx, y2:m.y + ny, stroke:renk[0], 'stroke-width':6}, g);
+  });
+  g.querySelectorAll('.kenarYazi').forEach(t => { const v = kenarlar[+t.dataset.k]; if(say[v] >= 2) t.setAttribute('fill', renk[0]); });
+}
+function ucgenAciklama(kenarlar){
+  const farkli = new Set(kenarlar).size;
+  return farkli === 1 ? `Üç kenar da ${kenarlar[0]} m: <b>eşkenar</b>.`
+       : farkli === 2 ? `İki kenar eşit, biri farklı: <b>ikizkenar</b>.`
+       : `Üç kenar da farklı: <b>çeşitkenar</b>.`;
+}
+function ucgenCevap(v, btn){
+  const d = secimDurum;
+  if(!d || d.kilit) return;
+  const s = d.soru;
+  if(v === s.tur){
+    btn.classList.add('dogru');
+    secimDogru(s.cizim.orta, ucgenAciklama(s.kenarlar), s.tur);
+  } else {
+    btn.classList.add('soldu');
+    esitIsaretle(s.cizim, s.kenarlar, document.getElementById('secimSahne'));
+    const farkli = new Set(s.kenarlar).size;
+    secimYanlis({tur: s.tur}, `Eşit kenarları say: ${farkli === 1 ? 'üçü de eşit' : farkli === 2 ? '<b>2</b> kenar eşit' : 'hiçbiri eşit değil'}. ${UCGEN_AD[v]} değil, tekrar dene!`);
+  }
+}
+function ucgenKart(kart, g){
+  const d = secimDurum;
+  if(!d || d.kilit) return;
+  if(kart.t === d.soru.tur){
+    g.querySelector('.kartKutu').setAttribute('stroke', '#5fd47a');
+    secimDogru(kart.cizim.orta, ucgenAciklama(kart.kenarlar), kart.t);
+  } else {
+    esitIsaretle(kart.cizim, kart.kenarlar, g);
+    sallaVeSoldur(g);
+    secimYanlis({tur: d.soru.tur}, `${ucgenAciklama(kart.kenarlar)} Biz <b>${UCGEN_AD[d.soru.tur]}</b> arıyoruz.`);
+  }
+}
+
+/* =========================================================
+   H5) OYUNCU AVATARI (takım parçalarıyla giydirilir)
+   ========================================================= */
+function avatarSvg(olcek){
+  const renk = K.formaRenk, cizgili = sahipMi('forma'), altin = sahipMi('krampon'), atki = sahipMi('atki');
+  const koyu = '#0b1d33';
+  return `<g transform="scale(${olcek})">
+    <ellipse cx="0" cy="118" rx="46" ry="9" fill="rgba(0,0,0,.25)"/>
+    <rect x="-24" y="62" width="18" height="46" rx="8" fill="#f3c9a0"/><rect x="6" y="62" width="18" height="46" rx="8" fill="#f3c9a0"/>
+    <rect x="-26" y="74" width="22" height="22" rx="4" fill="#fff"/><rect x="4" y="74" width="22" height="22" rx="4" fill="#fff"/>
+    <path d="M-32 108h30v10h-34z M2 108h30l4 10H2z" fill="${altin ? '#ffd23f' : '#222'}" stroke="${koyu}" stroke-width="2"/>
+    <rect x="-28" y="52" width="56" height="24" rx="6" fill="${koyu}"/>
+    <path d="M-30 -6 L30 -6 L36 56 L-36 56 Z" fill="${renk}" stroke="${koyu}" stroke-width="3"/>
+    ${cizgili ? `<g fill="rgba(255,255,255,.55)"><rect x="-18" y="-6" width="8" height="62"/><rect x="-2" y="-6" width="8" height="62"/><rect x="14" y="-6" width="8" height="62"/></g>` : ''}
+    <path d="M-30 -4 L-50 30 L-38 36 L-22 10 Z M30 -4 L50 30 L38 36 L22 10 Z" fill="${renk}" stroke="${koyu}" stroke-width="3"/>
+    <circle cx="-44" cy="38" r="8" fill="#f3c9a0"/><circle cx="44" cy="38" r="8" fill="#f3c9a0"/>
+    <text x="0" y="36" text-anchor="middle" font-size="26" font-weight="900" fill="#fff" stroke="${koyu}" stroke-width="1.5">4</text>
+    ${atki ? `<path d="M-22 -10 Q0 4 22 -10 L22 -2 Q0 12 -22 -2 Z" fill="#ff5a6a" stroke="${koyu}" stroke-width="2"/><rect x="10" y="-4" width="10" height="30" fill="#ff5a6a" stroke="${koyu}" stroke-width="2"/><rect x="10" y="6" width="10" height="5" fill="#fff"/>` : ''}
+    <circle cx="0" cy="-32" r="26" fill="#f3c9a0" stroke="${koyu}" stroke-width="3"/>
+    <path d="M-26 -38 Q-24 -62 0 -62 Q26 -62 26 -38 Q14 -48 0 -46 Q-14 -48 -26 -38Z" fill="#5a3a22"/>
+    <circle cx="-9" cy="-32" r="4" fill="${koyu}"/><circle cx="9" cy="-32" r="4" fill="${koyu}"/>
+    <path d="M-10 -20 Q0 -12 10 -20" stroke="${koyu}" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </g>`;
+}
+// Oyun sahasına parçaların etkileri: ışıklar, bayraklar, top görünümü
+function stadyumSusle(){
+  const svg = document.getElementById('oyunSaha');
+  let sus = document.getElementById('stadyumSus');
+  if(!sus){ sus = el('g', {id:'stadyumSus', 'pointer-events':'none'}); svg.insertBefore(sus, document.getElementById('mekanikKatman')); }
+  let h = '';
+  if(sahipMi('isik')) h += [120, 1480].map(x => `<polygon points="${x-20},0 ${x+20},0 ${x+260*(x<800?1:-1)},780 ${x-140*(x<800?1:-1)},780" fill="#fff8c8" opacity=".09"/><rect x="${x-30}" y="4" width="60" height="22" rx="5" fill="#fff8c8"/>`).join('');
+  if(sahipMi('bayrak')) for(let i=0;i<8;i++){ const x = 90 + i*200; h += `<line x1="${x}" y1="120" x2="${x}" y2="70" stroke="#fff" stroke-width="3"/><path d="M${x} 70 l34 9 l-34 9z" fill="${FORMA_RENKLERI[i%6]}"/>`; }
+  sus.innerHTML = h;
+  document.getElementById('seyirciler').classList.toggle('cosku', false);
+}
+function tribunCoskusu(){
+  sesTribun(sahipMi('tribun') ? 1.4 : 1);
+  if(!sahipMi('tribun')) return;
+  const g = document.getElementById('seyirciler');
+  g.animate([{transform:'translateY(0)'},{transform:'translateY(-8px)'},{transform:'translateY(0)'},{transform:'translateY(-6px)'},{transform:'translateY(0)'}], {duration:700});
+}
+function havaiFisek(){
+  if(!sahipMi('fisek')) return;
+  const ef = document.getElementById('efekt'); if(!ef) return;
+  [300, 800, 1300].forEach((x, n) => {
+    for(let i=0;i<14;i++){
+      const a = i/14*Math.PI*2;
+      const c = el('circle', {cx:x, cy:80, r:5, fill:FORMA_RENKLERI[(i+n)%6]}, ef);
+      c.animate([{transform:'translate(0,0)', opacity:1},{transform:`translate(${Math.cos(a)*90}px,${Math.sin(a)*90}px)`, opacity:0}], {duration:1100, delay:n*180, easing:'ease-out', fill:'forwards'});
+    }
+  });
+  ton(1200, .3, 'triangle', .06); ton(1500, .3, 'triangle', .05, .2);
+}
+
+/* =========================================================
+   H6) PENALTI DÜELLOSU (2 kişi, akıllı tahta)
+   Kırmızı ve Mavi sırayla aynı açıya şut çeker; hedefe en yakın olan puanı alır.
+   İkisi de ±2° içindeyse ikisi de puan alır. 5 tur.
+   ========================================================= */
+const DUELLO_TUR = 5;
+const TAKIM = {kirmizi:{ad:'Kırmızı', renk:'#ff5a6a'}, mavi:{ad:'Mavi', renk:'#3fa7ff'}};
+function duelloSkorYaz(){
+  const d = sutDurum;
+  document.getElementById('duelloSkor').innerHTML =
+    `<span style="color:${TAKIM.kirmizi.renk}">Kırmızı ${d.puan.kirmizi}</span> – <span style="color:${TAKIM.mavi.renk}">${d.puan.mavi} Mavi</span> <small>· Tur ${Math.min(d.tur + 1, DUELLO_TUR)}/${DUELLO_TUR}</small>`;
+}
+function duelloSoruHazirla(d){
+  const aci = rastgele(15, 165, 5), taban = d.tur % 2 === 0 ? 0 : 180;
+  d.soru = {tip:'kur', taban, aci, sinif: turu(aci)};
+  d.sira = d.tur % 2 === 0 ? 'kirmizi' : 'mavi';    // her tur farklı takım başlar
+  d.atislar = {};
+  document.getElementById('hayalet').innerHTML = '';
+}
+function duelloSiraGoster(){
+  const d = sutDurum, s = d.soru, t = TAKIM[d.sira];
+  const tSon = nokta(s.taban, R_KOL), tu = nokta(s.taban, R_KOL + 18), yi = s.taban === 0 ? 1 : -1;
+  document.getElementById('tabanCizgi').setAttribute('x2', tSon.x); document.getElementById('tabanCizgi').setAttribute('y2', tSon.y);
+  document.getElementById('tabanUc').setAttribute('d', `M${tu.x} ${tu.y} l${-26*yi} -16 v32 z`);
+  document.getElementById('okCizgi').setAttribute('stroke', t.renk);
+  document.getElementById('okUc').setAttribute('fill', t.renk);
+  document.querySelector('#tutamak circle').setAttribute('fill', t.renk);
+  const top = document.getElementById('sutTop');
+  top.setAttribute('x', V.x-32); top.setAttribute('y', V.y-32);
+  okGuncelle(s.taban, true);
+  d.animasyon = false;
+  const b = document.getElementById('sutBtn');
+  b.disabled = false; b.textContent = `${t.ad} şut! ⚽`;
+  b.style.background = t.renk; b.style.color = '#fff';
+  kocSoyle(`<b style="color:${t.renk}">${t.ad}</b> takımın sırası! ${s.aci}° açıyla şut çek.`);
+}
+function duelloAtis(){
+  const d = sutDurum;
+  const aci = yondenAci(d.yon, d.soru.taban);
+  d.atislar[d.sira] = {aci, yon: d.yon};
+  // atışı kalıcı renkli çizgiyle göster
+  const h = document.getElementById('hayalet'), p = nokta(d.yon, R_KOL);
+  el('line', {x1:V.x, y1:V.y, x2:p.x, y2:p.y, stroke:TAKIM[d.sira].renk, 'stroke-width':7, opacity:.85, 'stroke-linecap':'round'}, h);
+  const digeri = d.sira === 'kirmizi' ? 'mavi' : 'kirmizi';
+  if(!d.atislar[digeri]){ d.sira = digeri; setTimeout(duelloSiraGoster, 700); return; }
+  // ikisi de attı: karşılaştır
+  const hy = acidanYon(d.soru.aci, d.soru.taban), hs = nokta(hy, R_KOL + 20);
+  el('line', {x1:V.x, y1:V.y, x2:hs.x, y2:hs.y, stroke:'#fff', 'stroke-width':6, 'stroke-dasharray':'16 12'}, h);
+  const ht = nokta(hy, R_KOL + 60), t = el('text', {x:ht.x, y:ht.y+10, 'text-anchor':'middle', 'font-size':34, fill:'#fff', class:'sonucYazi'}, h); t.textContent = d.soru.aci + '°';
+  const fk = Math.abs(d.atislar.kirmizi.aci - d.soru.aci), fm = Math.abs(d.atislar.mavi.aci - d.soru.aci);
+  let mesaj;
+  if(fk <= TOLERANS && fm <= TOLERANS){ d.puan.kirmizi++; d.puan.mavi++; mesaj = 'İkisi de tam isabet! İki takıma da gol!'; }
+  else if(fk === fm){ d.puan.kirmizi++; d.puan.mavi++; mesaj = `Berabere! İkisi de ${fk}° uzakta.`; }
+  else {
+    const kazanan = fk < fm ? 'kirmizi' : 'mavi';
+    d.puan[kazanan]++;
+    mesaj = `<b style="color:${TAKIM[kazanan].renk}">${TAKIM[kazanan].ad}</b> daha yakın! Kırmızı ${d.atislar.kirmizi.aci}°, Mavi ${d.atislar.mavi.aci}°.`;
+  }
+  ton(90, .25, 'triangle', .3); ton(660, .18, 'triangle', .2, .05); ton(990, .22, 'triangle', .16, .15);
+  tribunCoskusu();
+  kocSoyle(mesaj);
+  d.tur++;
+  duelloSkorYaz();
+  setTimeout(() => {
+    if(!sutDurum || aktifEkran !== 'oyun') return;
+    if(d.tur >= DUELLO_TUR) return duelloBitti();
+    duelloSoruHazirla(d); document.getElementById('taktikDeger').textContent = d.soru.aci + '°';
+    duelloSiraGoster();
+  }, 2600);
+}
+function duelloBitti(){
+  const d = sutDurum, k = d.puan.kirmizi, m = d.puan.mavi;
+  const ust = document.getElementById('duelloSonu');
+  const kazanan = k === m ? null : (k > m ? 'kirmizi' : 'mavi');
+  ust.querySelector('h2').innerHTML = kazanan ? `<span style="color:${TAKIM[kazanan].renk}">${TAKIM[kazanan].ad}</span> kazandı!` : 'Berabere!';
+  ust.querySelector('.skor').textContent = `Kırmızı ${k} – ${m} Mavi`;
+  ust.classList.add('gorunur');
+  havaiFisek(); sesAcildi();
+}
+document.getElementById('rovans').onclick = () => { document.getElementById('duelloSonu').classList.remove('gorunur'); goster('oyun', {saha:'duello'}); };
+document.getElementById('duelloHarita').onclick = () => { document.getElementById('duelloSonu').classList.remove('gorunur'); sutDurum = null; goster('harita'); };
+
+/* =========================================================
+   H7) TAKIMIM EKRANI
+   ========================================================= */
+function takimCiz(){
+  document.getElementById('takimYildiz').textContent = K.yildiz;
+  // sahne: stadyum + avatar + kupa
+  const sahne = document.getElementById('takimSahne');
+  sahne.innerHTML = `
+    <rect width="640" height="640" rx="36" fill="#12304f"/>
+    ${sahipMi('isik') ? '<polygon points="60,0 110,0 330,640 120,640" fill="#fff8c8" opacity=".12"/><polygon points="530,0 580,0 520,640 310,640" fill="#fff8c8" opacity=".12"/>' : ''}
+    <rect y="140" width="640" height="90" fill="#0e2742"/>
+    ${Array.from({length:30}, (_, i) => `<circle cx="${20 + (i%15)*42 + (i>=15?21:0)}" cy="${170 + (i>=15?30:0)}" r="9" fill="${sahipMi('tribun') ? FORMA_RENKLERI[i%6] : '#ffd23f'}" opacity="${sahipMi('tribun') ? .9 : .4}"/>`).join('')}
+    ${sahipMi('bayrak') ? [80,240,400,560].map((x,i) => `<line x1="${x}" y1="140" x2="${x}" y2="90" stroke="#fff" stroke-width="3"/><path d="M${x} 90 l34 9 l-34 9z" fill="${FORMA_RENKLERI[i]}"/>`).join('') : ''}
+    <rect y="230" width="640" height="410" fill="#2f8f46"/><rect x="0" y="230" width="128" height="410" fill="#277a3b"/><rect x="256" y="230" width="128" height="410" fill="#277a3b"/><rect x="512" y="230" width="128" height="410" fill="#277a3b"/>
+    <ellipse cx="320" cy="560" rx="220" ry="40" fill="none" stroke="#eaf6ea" stroke-width="5"/>
+    <g transform="translate(320 400)">${avatarSvg(2.1)}</g>
+    <use href="${sahipMi('top') ? '#sTopYildiz' : '#sTop'}" x="420" y="540" width="70" height="70"/>
+    ${sahipMi('kupa') ? `<g transform="translate(90 430) scale(.9)" fill="#ffd23f" stroke="#c99a00" stroke-width="3">${parcaSilueti('kupa')}</g>` : ''}`;
+  // forma rengi
+  const rk = document.getElementById('formaRenkleri'); rk.innerHTML = '';
+  FORMA_RENKLERI.forEach(r => {
+    const b = document.createElement('button'); b.className = 'renkSec' + (r === K.formaRenk ? ' secili' : '');
+    b.style.background = r; b.setAttribute('aria-label', 'Forma rengi');
+    b.onclick = () => { K.formaRenk = r; kaydet(); takimCiz(); };
+    rk.appendChild(b);
+  });
+  // parça kartları
+  const kap = document.getElementById('parcaKartlari'); kap.innerHTML = '';
+  const sirada = PARCALAR.find(p => !sahipMi(p.id));
+  PARCALAR.forEach(p => {
+    const var_ = sahipMi(p.id), siradaki = sirada && sirada.id === p.id;
+    const onceki = PARCALAR[PARCALAR.indexOf(p) - 1], taban = onceki ? onceki.bedel : 0;
+    const oran = Math.max(0, Math.min(1, (K.yildiz - taban) / (p.bedel - taban)));
+    const k = document.createElement('div');
+    k.className = 'parcaKart' + (var_ ? ' var' : '') + (siradaki ? ' siradaki' : '');
+    k.innerHTML = `<svg viewBox="0 0 120 120"><g fill="${var_ ? '#ffd23f' : '#2d4a6a'}" ${var_ ? 'stroke="#c99a00" stroke-width="3"' : ''}>${parcaSilueti(p.id)}</g>${var_ ? '' : '<text x="60" y="74" text-anchor="middle" font-size="40" font-weight="900" fill="#8fa6bf">?</text>'}</svg>
+      <b>${var_ || siradaki ? p.ad : '???'}</b>
+      <small>${var_ ? PARCA_ACIKLAMA[p.id] : `★ ${p.bedel}`}</small>
+      ${siradaki ? `<div class="miniBar"><i style="width:${oran*100}%"></i></div>` : ''}`;
+    kap.appendChild(k);
+  });
+}
+document.getElementById('takimGeri').onclick = () => goster('harita');
+
+/* =========================================================
+   I) MAÇ SONU: yıldız ekle, kilit aç, rekor, özet
+   ========================================================= */
+function macBitir(sonuc){
+  const sahaId = oyunDurum.saha;
+  let yeniAcilan = null;
+  K.yildiz += sonuc.yildiz;
+  if(K.sahalar[sahaId]){
+    const d = K.sahalar[sahaId];
+    d.mac++; d.yildiz += sonuc.yildiz;
+    if(sonuc.kademe) d.kademe = sonuc.kademe;
+    // sıradaki sahayı aç
+    const s = SAHALAR.find(x => x.id===sahaId);
+    if(s.sira){
+      const sonraki = SAHALAR.find(x => x.sira === s.sira+1);
+      if(sonraki && !K.sahalar[sonraki.id].acik){ K.sahalar[sonraki.id].acik = true; yeniAcilan = sonraki.id; }
+    }
+  }
+  for(const t in sonuc.tur) K.turDogru[t] = (K.turDogru[t] || 0) + sonuc.tur[t];
+  const rekor = sonuc.yildiz > K.enIyi;
+  if(rekor) K.enIyi = sonuc.yildiz;
+  // parça kazanımı
+  const yeniParcalar = PARCALAR.filter(p => !K.parcalar.includes(p.id) && K.yildiz >= p.bedel);
+  yeniParcalar.forEach(p => K.parcalar.push(p.id));
+  const yeniParca = yeniParcalar[0];
+  // ustalık: aynı sahada art arda 3 maçta ilk denemede en az 7/8 (%80+) → kazanım kodu usta listesine
+  let yeniUsta = null;
+  if(SAHA_KAZANIM[sahaId]){
+    const liste = (K.son3[sahaId] = [...(K.son3[sahaId] || []), sonuc.gol / POZ_SAYISI].slice(-3));
+    const kod = SAHA_KAZANIM[sahaId];
+    if(liste.length === 3 && liste.every(o => o >= .8) && !K.usta.includes(kod)){ K.usta.push(kod); yeniUsta = kod; }
+  }
+  kaydet(); ozetYaz();
+  goster('turSonu', {sahaId, sonuc, yeniAcilan, rekor, yeniParca, yeniUsta});
+}
+let sonTurParams = null;
+function parcaSilueti(id){
+  const s = {
+    forma:  '<path d="M30 20l16-8h28l16 8 20 18-12 16-12-8v56H34V46l-12 8L10 38z"/>',
+    krampon:'<path d="M14 70c10 0 22-6 30-20l14-24h22l6 30c14 4 26 10 26 22v8H14z"/>',
+    top:    '<circle cx="60" cy="60" r="46"/>',
+    bayrak: '<path d="M30 10h6v100h-6z M36 14h60l-14 20 14 20H36z"/>',
+    isik:   '<path d="M56 50h8v64h-8z M22 10h76v40H22z"/>',
+    atki:   '<path d="M20 30h80v20H20z M30 50h16v56H30z M74 50h16v46H74z"/>',
+    tribun: '<path d="M8 100h104V84H8z M16 84h88V68H16z M24 68h72V52H24z M34 40a8 8 0 1 0 0.1 0z M60 36a8 8 0 1 0 0.1 0z M86 40a8 8 0 1 0 0.1 0z"/>',
+    fisek:  '<path d="M60 10l6 22 22-6-16 16 16 16-22-6-6 22-6-22-22 6 16-16-16-16 22 6z M56 80h8v34h-8z"/>',
+    kupa:   '<path d="M34 12h52v24a26 26 0 0 1-52 0z M18 16h16v12H22a10 10 0 0 0 8 14v8c-14-2-20-14-12-34z M102 16H86v12h12a10 10 0 0 1-8 14v8c14-2 20-14 12-34z M54 62h12v26H54z M36 90h48v16H36z"/>'
+  };
+  return s[id] || s.kupa;
+}
+function turSonuCiz(p){
+  sonTurParams = p;
+  const s = SAHALAR.find(x => x.id===p.sahaId);
+  document.getElementById('macSonuBaslik').textContent = p.rekor ? 'Yeni rekor! 🏆' : (p.sonuc.gol >= 6 ? 'Harika maç!' : 'Maç bitti!');
+  document.getElementById('macSonuAlt').textContent = `${s ? s.ad : SAHA_ADLARI[p.sahaId]} · ilk denemede ${p.sonuc.gol} / ${POZ_SAYISI} gol`;
+  document.getElementById('kazanilanYildiz').textContent = '+' + p.sonuc.yildiz;
+  const t = p.sonuc.tur;
+  const kutular = p.sonuc.ozet || [{ad:'Dar açı', sayi:t.dar}, {ad:'Dik açı', sayi:t.dik}, {ad:'Geniş açı', sayi:t.genis}];
+  document.getElementById('turOzet').innerHTML =
+    kutular.map(k => `<div class="kutu"><b>${k.sayi}</b><span>${k.ad}</span></div>`).join('') +
+    `<div class="kutu"><b>${p.sonuc.gol}</b><span>İlk denemede gol</span></div>`;
+  const yeni = p.yeniAcilan ? SAHALAR.find(x => x.id===p.yeniAcilan) : null;
+  document.getElementById('acilmaBildirim').textContent =
+    (p.yeniParca ? `🎁 Takımına yeni parça: ${p.yeniParca.ad}!  ` : '') + (yeni ? `🔓 Yeni saha açıldı: ${yeni.ad}  ` : '') +
+    (p.yeniUsta ? `🏅 Usta oldun: ${p.yeniUsta}` : '');
+  // merak kancası: sıradaki parça silueti + ilerleme
+  const sirada = PARCALAR.find(x => !K.parcalar.includes(x.id));
+  const svg = document.getElementById('merakSilu');
+  if(sirada){
+    const onceki = PARCALAR[PARCALAR.indexOf(sirada)-1];
+    const taban = onceki ? onceki.bedel : 0;
+    const oran = Math.max(0, Math.min(1, (K.yildiz - taban)/(sirada.bedel - taban)));
+    svg.innerHTML = `<g fill="#2d4a6a">${parcaSilueti(sirada.id)}</g><text x="60" y="72" text-anchor="middle" font-size="38" font-weight="900" fill="#ffd23f">?</text>`;
+    document.getElementById('merakAd').textContent = sirada.ad;
+    document.getElementById('merakBar').style.width = (oran*100)+'%';
+    document.getElementById('merakKalan').textContent = `${sirada.bedel - K.yildiz} yıldız kaldı`;
+  } else {
+    svg.innerHTML = `<g fill="#ffd23f">${parcaSilueti('kupa')}</g>`;
+    document.getElementById('merakAd').textContent = 'Tüm parçalar senin!';
+    document.getElementById('merakBar').style.width = '100%';
+    document.getElementById('merakKalan').textContent = '';
+  }
+  setTimeout(sesDudük, 200);
+}
+document.getElementById('turSonuHarita').onclick = () => goster('harita', {yeniAcilan: sonTurParams && sonTurParams.yeniAcilan});
+document.getElementById('birMacDaha').onclick = () => goster('oyun', {saha: sonTurParams.sahaId});
+
+/* =========================================================
+   J) AYARLAR
+   ========================================================= */
+function ayarCiz(){
+  document.getElementById('sesAnahtar').classList.toggle('acik', K.ses);
+  document.getElementById('tamEkranAnahtar').classList.toggle('acik', !!document.fullscreenElement);
+  document.getElementById('sifirOnay').classList.remove('gorunur');
+}
+document.getElementById('sesAnahtar').onclick = () => { K.ses = !K.ses; kaydet(); ayarCiz(); };
+document.getElementById('tamEkranAnahtar').onclick = () => {
+  try{ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); }catch(e){}
+  setTimeout(ayarCiz, 300);
+};
+document.addEventListener('fullscreenchange', () => { olcekle(); if(aktifEkran === 'ayarlar') ayarCiz(); });
+document.getElementById('sifirlaBtn').onclick = () => document.getElementById('sifirOnay').classList.add('gorunur');
+document.getElementById('sifirVazgec').onclick = () => document.getElementById('sifirOnay').classList.remove('gorunur');
+document.getElementById('sifirEvet').onclick = () => {
+  const sesTercih = K.ses;
+  K = bosKayit(); K.ses = sesTercih; kaydet();
+  try{ const oz = JSON.parse(localStorage.getItem('sinanince_ozet')||'{}'); delete oz['gol_acisi']; localStorage.setItem('sinanince_ozet', JSON.stringify(oz)); }catch(e){}
+  goster(ayarDonus);
+};
+document.getElementById('ayarGeri').onclick = () => goster(ayarDonus);
+
+/* =========================================================
+   K) BAŞLAT
+   ========================================================= */
+goster('giris');
+</script>
+</body>
+</html>
