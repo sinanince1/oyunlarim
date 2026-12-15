@@ -2017,6 +2017,51 @@ const categories = [
     lineColor: "linear-gradient(90deg, #4CAF50, #00C9A7)",
     games: [
       {
+        name: "Bakış Açısı Gözlüğü",
+        file: "bakis_acisi_gozlugu.html",
+        desc: "Kırmızı Başlıklı Kız masalına herkesin gözünden bak! Gözlüğü tak, karakterin ne gördüğünü, ne hissettiğini ve ne istediğini bul. 👓",
+        sinif: "2. Sınıf — Masal kahramanlarının bakış açıları",
+        beceri: "Bakış açısı",
+        grades: [2],
+        eklenme: "2026-12-16",
+        thumbBg: "linear-gradient(180deg,#CFEFC2 0%,#FFF1D6 100%)",
+        customThumb: `
+<div class="bakis-gozlugu-thumb">
+<svg viewBox="0 0 240 150" xmlns="http://www.w3.org/2000/svg">
+  <g fill="#7CC36A"><circle cx="20" cy="112" r="26"/><circle cx="222" cy="108" r="28"/><circle cx="196" cy="124" r="20"/></g>
+  <g fill="#8B5A3C"><rect x="17" y="112" width="6" height="30"/><rect x="219" y="110" width="6" height="32"/></g>
+  <path d="M0 140 Q120 118 240 140 V150 H0 Z" fill="#E8C99A"/>
+  <g class="bg-dusunce">
+    <circle cx="150" cy="40" r="3" fill="#fff"/><circle cx="158" cy="30" r="4.5" fill="#fff"/>
+    <rect x="164" y="6" width="58" height="26" rx="13" fill="#fff" stroke="#E0D5C3" stroke-width="1.5"/>
+    <text x="193" y="25" text-anchor="middle" font-family="Nunito, Segoe UI, sans-serif" font-size="16" font-weight="900" fill="#C62828">?!</text>
+  </g>
+  <g class="bg-gozluk">
+    <path d="M60 52 Q40 40 30 48" fill="none" stroke="#3B2417" stroke-width="5" stroke-linecap="round"/>
+    <path d="M180 52 Q200 40 210 48" fill="none" stroke="#3B2417" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="88" cy="78" r="34" fill="#FFCDD2" stroke="#D32F2F" stroke-width="8"/>
+    <circle cx="152" cy="78" r="34" fill="#CFD8DC" stroke="#616161" stroke-width="8"/>
+    <path d="M114 70 Q120 60 126 70" fill="none" stroke="#3B2417" stroke-width="6" stroke-linecap="round"/>
+    <g transform="translate(88 82)">
+      <path d="M-18 14 Q-20 -14 0 -18 Q20 -14 18 14 Z" fill="#D32F2F"/>
+      <circle cx="0" cy="0" r="10" fill="#F6C9A0"/>
+      <circle cx="-3.5" cy="-1" r="1.4" fill="#3B2417"/><circle cx="3.5" cy="-1" r="1.4" fill="#3B2417"/>
+      <path d="M-3 4 Q0 6.5 3 4" fill="none" stroke="#3B2417" stroke-width="1.4" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(152 84)">
+      <path d="M-13 -6 L-9 -22 L-2 -10 Z M13 -6 L9 -22 L2 -10 Z" fill="#8D8D8D"/>
+      <ellipse cx="0" cy="0" rx="14" ry="12" fill="#9E9E9E"/>
+      <ellipse cx="0" cy="6" rx="7" ry="5" fill="#E0E0E0"/>
+      <circle cx="-5" cy="-2" r="1.6" fill="#3B2417"/><circle cx="5" cy="-2" r="1.6" fill="#3B2417"/>
+      <circle cx="0" cy="4" r="2" fill="#3B2417"/>
+    </g>
+    <g class="bg-parilti" fill="#fff" opacity=".8"><ellipse cx="74" cy="62" rx="7" ry="4" transform="rotate(-35 74 62)"/><ellipse cx="138" cy="62" rx="7" ry="4" transform="rotate(-35 138 62)"/></g>
+  </g>
+</svg>
+</div>
+`,
+      },
+      {
         name: "Güvenli Adımlar",
         file: "guvenli_adimlar.html",
         desc: "Okul yolunda trafik levhalarını tanı, acil durumda 112'ye sakin ve net anlat! Öğretmen için Derste Kullan bölümü de var. 🚦",
