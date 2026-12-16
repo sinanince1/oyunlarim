@@ -1031,3 +1031,14 @@
 @keyframes oasoru { 0%,40% { opacity: 1; } 50%,95% { opacity: 0; } 100% { opacity: 1; } }
 @keyframes oakristal { 50% { transform: translateY(-5px); } }
 @media (prefers-reduced-motion: reduce) { .oruntu-adasi-thumb * { animation: none !important; } .oa-cevap { opacity: 1; } .oa-soru { opacity: 0; } }
+
+/* ---- Bakış Açısı Gözlüğü kart animasyonu ---- */
+.bakis-gozlugu-thumb { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.bakis-gozlugu-thumb svg { width: 100%; height: 100%; }
+.bg-gozluk { transform-box: fill-box; transform-origin: center; animation: bgGozluk 3.2s ease-in-out infinite; }
+@keyframes bgGozluk { 0%,100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-4px) rotate(-3deg); } 75% { transform: translateY(-2px) rotate(3deg); } }
+.bg-parilti { animation: bgParilti 3.2s ease-in-out infinite; }
+@keyframes bgParilti { 0%,60%,100% { opacity: .25; } 75% { opacity: .95; } }
+.bg-dusunce { transform-box: fill-box; transform-origin: left bottom; animation: bgDusunce 3.2s ease-in-out infinite; }
+@keyframes bgDusunce { 0%,20% { opacity: 0; transform: scale(.4); } 35%,85% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(.4); } }
+@media (prefers-reduced-motion: reduce) { .bakis-gozlugu-thumb * { animation: none !important; } .bg-dusunce { opacity: 1; } }
