@@ -416,8 +416,7 @@ Object.keys(NEDEN).forEach(id => { const n = NEDEN[id]; Object.keys(n).forEach(k
 const ADIM_NEDEN = { k:"neden", ic:"🧠", soru:"Neden böyle hissediyorum?" };
 const ADIMLAR = [
   { k:"gor",  ic:"👀", soru:"Ne görüyorum?",    bos:"Ne görüyorum?" },
-  { k:"his",  ic:"💗", soru:"Ne hissediyorum?", bos:"Ne hissediyorum?" },
-  { k:"iste", ic:"⭐", soru:"Ne istiyorum?",    bos:"Ne istiyorum?" }
+  { k:"his",  ic:"💗", soru:"Ne hissediyorum?", bos:"Ne hissediyorum?" }
 ];
 
 // "Kim Düşünüyor?" hızlı turu için birinci ağızdan düşünceler
@@ -439,7 +438,7 @@ const DUSUNCELER = [
  { an:8, k:"anlatici",  t:"Acaba bunu kim demişti? Tabii ki ben!" },
  { an:8, k:"kbk",       t:"Bir daha asla patikadan ayrılmayacağım." }
 ];
-const HIZLI_SORU = 8;
+const HIZLI_SORU = 5;
 
 // Haritadaki düğüm konumları (1280x720 sahnede)
 const NODE_POS = [[150,560],[330,430],[470,600],[640,450],[800,600],[950,430],[1100,580],[1170,330]];
@@ -451,6 +450,9 @@ const KEY = "bakis_acisi_gozlugu";
 const DOSYA = "bakis_acisi_gozlugu.html";
 let save = { ses:true, tamam:[], enIyi:0, kademe:1, tekrar:[], kartlar:{}, hizliRekor:0 };
 try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch(e) {}
+// Kısaltılmış sürüm: gözlükte yalnız "gör" ve "his" soruluyor, hızlı tur 5 soru
+save.tekrar = (save.tekrar || []).filter(t => t.adim === "gor" || t.adim === "his");
+save.hizliRekor = Math.min(save.hizliRekor || 0, HIZLI_SORU);
 function kaydet() {
   try {
     localStorage.setItem(KEY, JSON.stringify(save));
@@ -586,11 +588,11 @@ function gozlukTak(k) {
 }
 
 /* =========================================================
-   7b. GÖZLÜK EKRANI — Ne görüyorum / hissediyorum / istiyorum (/ neden)
+   7b. GÖZLÜK EKRANI — Ne görüyorum / Ne hissediyorum (gözlük başına 2 soru)
    ---------------------------------------------------------
    Kademe 1: 2 kart (doğru + ilgisiz)
    Kademe 2: 3 kart (doğru + diğer karakterin bakışı + ilgisiz)
-   Kademe 3: 3 kart + 4. soru "Neden böyle hissediyorum?"
+   Kademe 3: 3 kart (kısaltılmış sürümde "Neden?" sorusu sorulmuyor)
    Geçiş: son 3 soru ilk denemede doğru → üst kademe;
           art arda 2 yanlış dokunuş → sessizce alt kademe.
    ========================================================= */
@@ -627,7 +629,7 @@ function yanlisKaydet() {
 function gozlukBasla(k, tekrarSoru) {
   const c = CHARS[k], an = tekrarSoru ? ANLAR.find(x => x.id === tekrarSoru.an) : aktifAn;
   const adimlar = tekrarSoru ? [adimBul(tekrarSoru.adim)]
-                : (save.kademe >= 3 ? [...ADIMLAR, ADIM_NEDEN] : [...ADIMLAR]);
+                : [...ADIMLAR];
   gz = { k, an, adimlar, adim:0, cevap:{}, kombo:0, hata:0, tekrarModu: !!tekrarSoru };
   $("gz-bg").style.backgroundImage = `url(${IMG[an.bg]})`;
   $("gz-tint").style.background = c.tint;
@@ -832,7 +834,7 @@ function konfeti(n = 120) {
 }
 
 /* =========================================================
-   7g. KİM DÜŞÜNÜYOR? — hızlı tur (8 düşünce, süre yok)
+   7g. KİM DÜŞÜNÜYOR? — hızlı tur (5 düşünce, süre yok)
    ========================================================= */
 let hz = null;
 function hizliBasla() {

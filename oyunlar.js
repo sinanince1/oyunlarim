@@ -2019,7 +2019,7 @@ const categories = [
       {
         name: "Bakış Açısı Gözlüğü",
         file: "bakis_acisi_gozlugu.html",
-        desc: "Kırmızı Başlıklı Kız masalına herkesin gözünden bak! Gözlüğü tak, karakterin ne gördüğünü, ne hissettiğini ve ne istediğini bul. 👓",
+        desc: "Kırmızı Başlıklı Kız masalına herkesin gözünden bak! Gözlüğü tak, karakterin ne gördüğünü ve ne hissettiğini bul. 👓",
         sinif: "2. Sınıf — Masal kahramanlarının bakış açıları",
         beceri: "Bakış açısı",
         grades: [2],
