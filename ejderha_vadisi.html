@@ -480,6 +480,13 @@ h1,h2,p{margin:0}
   .tuslar [data-tus="0"]{order:1} .tuslar .sil{order:2} .tuslar .tamam-tus{order:3}
   .tuslar button{font-size:22px} .tuslar .tamam-tus{font-size:15px}
 }
+/* Site penceresinde açılınca sağ üstteki tam ekran ve kapat düğmelerine yer bırakılır (ölçüyü cerceveOlc verir) */
+.cerceve #ustbar{height:var(--c-bar); padding-top:0; padding-bottom:0; padding-right:var(--c-sag)}
+.cerceve #ustbar .hap, .cerceve .birimler, .cerceve .ucus-ust .hap{height:var(--c-hap)}
+.cerceve #ustbar .hap.kare{width:var(--c-hap)}
+.cerceve .ic{padding-top:var(--c-ic)}
+.cerceve .ucus-ust{top:4px; right:var(--c-sag)}
+.cerceve.c-dar .birim:not(#yok){padding:0 3px; gap:3px}
 @media (prefers-reduced-motion:reduce){ *{animation:none !important; transition:none !important} }
 </style>
 </head>
@@ -997,6 +1004,18 @@ function git(ad,p){
   if(ad==="yuva") yuvaYerlestir();
   requestAnimationFrame(()=>requestAnimationFrame(()=>{ if(aktif===ad) yeni.classList.add("gorunur"); }));
 }
+/* Sitenin oyun penceresindeki düğmelerin yerini ölçer, üst çubuğu ona göre ayarlar */
+function cerceveOlc(){
+  if(window.parent===window) return;
+  let r; try{ r=parent.document.querySelector(".modal-controls").getBoundingClientRect(); }catch(e){ return; }
+  if(!r.width) return;
+  const ust=r.top, k=document.documentElement, sigar=ust>=46, bar=sigar?Math.min(70,ust-1):70;
+  k.classList.add("cerceve"); k.classList.toggle("c-dar",!sigar);
+  k.style.setProperty("--c-bar",bar+"px"); k.style.setProperty("--c-hap",Math.min(56,bar-6)+"px");
+  k.style.setProperty("--c-sag",sigar?"12px":innerWidth-r.left+8+"px");
+  k.style.setProperty("--c-ic",(innerWidth<1400?Math.max(74,r.bottom+6):74)+"px");
+}
+cerceveOlc(); addEventListener("resize",()=>{ cerceveOlc(); setTimeout(cerceveOlc,300); });
 function birimleriGoster(ziplat){
   $("#birimler").innerHTML=Object.entries(BIRIMLER).map(([b,ad])=>`<div class="birim${ziplat===b?" zipla":""}" title="${ad}" aria-label="${ad}: ${K.birim[b]}">${IKON[b]}<span>${K.birim[b]}</span></div>`).join("");
 }
