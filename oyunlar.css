@@ -459,6 +459,23 @@
 .okk-harf { animation: okkHarf 3.6s ease-out infinite; opacity: 0; }
 @keyframes okkHarf { 0% { transform: translate(0,0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(4px,-46px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .okk-thumb * { animation: none !important; } .okk-kabarcik, .okk-harf { opacity: 0; } }
+
+/* Ejderha Vadisi küçük resmi */
+.ejv-thumb { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.ejv-thumb svg { width: 100%; height: 100%; }
+.ejv-ejder { animation: ejvSuz 3s ease-in-out infinite; }
+@keyframes ejvSuz { 0%,100% { transform: translate(0,3px); } 50% { transform: translate(5px,-5px); } }
+.ejv-kanat { transform-box: fill-box; transform-origin: 100% 100%; animation: ejvKanat .9s ease-in-out infinite alternate; }
+@keyframes ejvKanat { 0% { transform: rotate(8deg) scaleY(1); } 100% { transform: rotate(-12deg) scaleY(.72); } }
+.ejv-alev { transform-box: fill-box; transform-origin: 0% 50%; animation: ejvAlev 2.6s ease-in-out infinite; }
+@keyframes ejvAlev { 0%,45%,100% { transform: scale(0); opacity: 0; } 58%,82% { transform: scale(1); opacity: 1; } 70% { transform: scale(1.12,.9); opacity: 1; } }
+.ejv-isaret { transform-box: fill-box; transform-origin: center; animation: ejvZipla 2.2s ease-in-out infinite; }
+@keyframes ejvZipla { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.ejv-hale { transform-box: fill-box; transform-origin: center; animation: ejvHale 2.8s ease-in-out infinite; }
+@keyframes ejvHale { 0%,100% { transform: scale(.9); } 50% { transform: scale(1.12); } }
+.ejv-bulut { animation: ejvBulut 10s ease-in-out infinite alternate; }
+@keyframes ejvBulut { 0% { transform: translateX(-10px); } 100% { transform: translateX(16px); } }
+@media (prefers-reduced-motion: reduce) { .ejv-thumb * { animation: none !important; } }
 .orl-thumb { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .orl-thumb svg { width: 100%; height: 100%; }
 .orl-sehir { animation: orlKay 9s linear infinite; }

@@ -909,6 +909,57 @@ const categories = [
     lineColor: "linear-gradient(90deg, #FF6B35, #FFD600)",
     games: [
       {
+        name: "Ejderha Vadisi",
+        file: "ejderha_vadisi.html",
+        desc: "Köylülerin toplama ve çıkarma problemlerini çöz, yumurtandan ejderhanı çıkar! Onu büyüt, süsle, vadide uçur ve galeride arkadaşlarına göster. 🐉",
+        sinif: "2-3. Sınıf — Toplama ve çıkarma problemleri",
+        beceri: "Toplama-çıkarma problemleri",
+        grades: [2, 3],
+        eklenme: "2026-12-24",
+        isSpecial: true,
+        ozelEtiket: "⭐ ÖZEL OYUN",
+        thumbBg: "linear-gradient(180deg,#5B3FA6 0%,#F08A6B 50%,#2C7049 100%)",
+        customThumb: `
+<div class="ejv-thumb">
+<svg viewBox="0 0 240 150" xmlns="http://www.w3.org/2000/svg" font-family="Nunito,Segoe UI,sans-serif">
+  <defs>
+    <linearGradient id="ejvGok" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5B3FA6"/><stop offset=".5" stop-color="#F08A6B"/><stop offset="1" stop-color="#FFD98A"/></linearGradient>
+    <linearGradient id="ejvGovde" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5CD6A0"/><stop offset="1" stop-color="#1E9E78"/></linearGradient>
+    <linearGradient id="ejvAlev" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFF3B0"/><stop offset=".5" stop-color="#FFB02E"/><stop offset="1" stop-color="#FF5A36"/></linearGradient>
+  </defs>
+  <rect width="240" height="150" fill="url(#ejvGok)"/>
+  <circle cx="196" cy="52" r="19" fill="#FFF3C4"/><circle class="ejv-hale" cx="196" cy="52" r="29" fill="#FFF3C4" opacity=".28"/>
+  <g class="ejv-bulut" fill="#fff" opacity=".6"><ellipse cx="30" cy="26" rx="20" ry="7"/><ellipse cx="42" cy="21" rx="12" ry="7"/></g>
+  <g class="ejv-bulut" fill="#fff" opacity=".45" style="animation-delay:-5s"><ellipse cx="150" cy="18" rx="17" ry="6"/><ellipse cx="141" cy="14" rx="10" ry="6"/></g>
+  <path d="M0 108 L34 66 L58 94 L92 56 L128 100 L160 70 L196 104 L222 80 L240 98 V150 H0 Z" fill="#7A4B93" opacity=".65"/>
+  <path d="M0 122 Q40 98 84 116 Q130 96 172 116 Q210 102 240 116 V150 H0 Z" fill="#3F8F5F"/>
+  <path d="M0 138 Q60 124 120 134 Q180 142 240 130 V150 H0 Z" fill="#2C7049"/>
+  <g transform="translate(20 100)"><path d="M0 26 V8 L11 -2 L22 8 V26 Z" fill="#FFF1D6"/><path d="M-4 9 L11 -5 L26 9 Z" fill="#D9583B"/><rect x="8" y="15" width="7" height="11" rx="2" fill="#8A5530"/></g>
+  <g transform="translate(206 104)"><path d="M0 24 V8 L10 -1 L20 8 V24 Z" fill="#FFF1D6"/><path d="M-4 9 L10 -4 L24 9 Z" fill="#4A7BD0"/><rect x="7" y="14" width="6" height="10" rx="2" fill="#8A5530"/></g>
+  <g class="ejv-ejder">
+    <path d="M70 92 Q46 100 32 84 Q42 88 50 82 Q62 76 74 80 Z" fill="#1E9E78"/><path d="M34 86 L22 78 L25 92 Z" fill="#FFC93C"/>
+    <g class="ejv-kanat"><path d="M92 74 Q74 34 40 30 Q50 42 48 52 Q60 50 62 62 Q74 60 78 74 Z" fill="#FF9F43" stroke="#C9691A" stroke-width="1.6" stroke-linejoin="round"/></g>
+    <ellipse cx="90" cy="84" rx="28" ry="19" fill="url(#ejvGovde)"/>
+    <path d="M70 94 Q90 108 110 92 Q92 98 70 94 Z" fill="#FFF0B8"/>
+    <path d="M102 84 Q118 78 118 58 L134 62 Q134 86 112 96 Z" fill="#35B788"/>
+    <path d="M118 42 L112 26 L126 36 Z M130 38 L132 22 L140 38 Z" fill="#FFC93C"/>
+    <ellipse cx="131" cy="52" rx="20" ry="16" fill="#5CD6A0"/><ellipse cx="146" cy="57" rx="11" ry="9" fill="#7CE3B6"/>
+    <circle cx="133" cy="48" r="5.6" fill="#fff"/><circle cx="135" cy="48.6" r="3.3" fill="#2B2140"/><circle cx="136.2" cy="47.2" r="1.1" fill="#fff"/>
+    <circle cx="151" cy="54" r="1.3" fill="#1E7A5C"/><path d="M139 62 Q147 66 154 61" fill="none" stroke="#1E7A5C" stroke-width="1.7" stroke-linecap="round"/><circle cx="127" cy="58" r="3.4" fill="#FF8FA3" opacity=".6"/>
+    <g fill="#1E9E78"><ellipse cx="78" cy="103" rx="8" ry="5"/><ellipse cx="102" cy="102" rx="8" ry="5"/></g>
+    <g class="ejv-kanat" style="animation-delay:.08s"><path d="M96 76 Q90 36 62 18 Q70 34 66 46 Q78 46 78 60 Q88 60 88 76 Z" fill="#FFB85C" stroke="#C9691A" stroke-width="1.6" stroke-linejoin="round"/></g>
+    <path class="ejv-alev" d="M158 58 Q172 48 190 58 Q180 60 192 66 Q174 72 158 62 Z" fill="url(#ejvAlev)"/>
+  </g>
+  <g font-weight="900" text-anchor="middle">
+    <g class="ejv-isaret"><circle cx="176" cy="104" r="13" fill="#fff"/><path d="M176 97 V111 M169 104 H183" stroke="#2E9E6B" stroke-width="4.4" stroke-linecap="round"/></g>
+    <g class="ejv-isaret" style="animation-delay:1.1s"><circle cx="136" cy="122" r="11" fill="#fff"/><path d="M130 122 H142" stroke="#E0553A" stroke-width="4.2" stroke-linecap="round"/></g>
+    <g class="ejv-isaret" style="animation-delay:.6s"><rect x="58" y="116" width="26" height="20" rx="6" fill="#FFF6DC"/><text x="71" y="131" font-size="14" fill="#5B3FA6">27</text></g>
+  </g>
+</svg>
+</div>
+`,
+      },
+      {
         name: "Tahmin Dedektifi",
         file: "tahmin_dedektifi.html",
         desc: "Saymadan tahmin et, kanıtla! Kanıt kutusuyla karşılaştır, fener sönmeden tahminini ver, davaları çöz. Rozet topla, dedektifini giydir, büronu geliştir. İki Dedektif modu da var! 🔍",
