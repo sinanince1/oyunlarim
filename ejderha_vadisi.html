@@ -230,6 +230,56 @@ h1,h2,p{margin:0}
 .altalta .bir{color:var(--kor-koyu)}
 .altalta .cizgi{grid-column:1/-1; height:4px; border-radius:4px; background:var(--murekkep); margin:.08em 0}
 .altalta .bozuk{text-decoration:line-through; text-decoration-thickness:.09em; opacity:.6}
+/* Basamak basamak toplama: solda alt alta işlem, sağda tuşlar ya da elde sahnesi */
+.gorev-duzen:has(.sutunlu){width:min(100%, 1400px); grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+.sutun-sag .tuslar{grid-template-columns:repeat(4, minmax(0,1fr)); width:100%}
+.sutun-sag .tamam-tus{font-size:clamp(14px, 2.3vmin, 26px)}
+.sutunlu{display:flex; gap:clamp(12px, 2.4vmin, 28px); align-items:center; justify-content:center}
+.toplam{flex:none; position:relative; display:grid; grid-template-columns:.95em 1.5em 1.5em; justify-items:center; align-items:center; font-weight:1000; font-size:clamp(30px, 5.4vmin, 60px); line-height:1.15; background:var(--krem); border-radius:.4em; padding:.12em .25em .25em .1em; font-variant-numeric:tabular-nums}
+.toplam>*{position:relative; z-index:1}
+.toplam .serit-on,.toplam .serit-bir{position:static; z-index:0; grid-row:1/8; align-self:stretch; justify-self:stretch; margin:.02em .06em; border-radius:.3em; transition:background .3s}
+.toplam .serit-on{grid-column:2} .toplam .serit-bir{grid-column:3}
+.toplam.a0 .serit-bir{background:#FFE3D6} .toplam.a1 .serit-on{background:#DCE8FF}
+.toplam .bas{grid-row:1; font-size:max(12px, .3em); line-height:1.7; font-weight:900}
+.toplam .on{color:var(--gok-koyu)} .toplam .bir{color:var(--kor-koyu)}
+.toplam .soluk{opacity:.38}
+.elde{grid-row:2; grid-column:2; width:1.35em; height:1.35em; font-size:.56em; border-radius:50%; display:grid; place-items:center; color:transparent; line-height:1}
+.elde.var{background:var(--bal); color:var(--murekkep); box-shadow:0 .09em 0 #C98F16}
+.elde.geldi{animation:eldeGeldi .7s cubic-bezier(.3,1.6,.5,1)}
+.elde.vurgu{animation:eldeVur 1.3s ease-in-out infinite}
+.elde.unutma{animation:salla2 .45s 2}
+@keyframes eldeGeldi{0%{transform:scale(.2)}45%{transform:scale(1.7); box-shadow:0 0 0 .45em rgba(255,200,60,.4)}100%{transform:none}}
+@keyframes eldeVur{50%{transform:scale(1.16); box-shadow:0 .09em 0 #C98F16, 0 0 0 .22em rgba(255,200,60,.45)}}
+.toplam .cizgi{grid-row:5; grid-column:1/-1; justify-self:stretch; height:5px; border-radius:5px; background:var(--murekkep); margin:.08em 0 .12em .15em}
+.hane{grid-row:6; width:1.22em; height:1.25em; border-radius:.26em; border:3px dashed #CDBF9C; background:#fff; display:grid; place-items:center; line-height:1}
+.hane.simdi{border:3px solid var(--kor)}
+.hane.tamam{border:3px solid var(--cayir); background:#D9F2DE; animation:haneGel .35s}
+@keyframes haneGel{0%{transform:scale(1.35)}}
+.toplam.yeni .ust-sayi{animation:sayiIn .45s both} .toplam.yeni .alt-sayi{animation:sayiIn .45s .18s both}
+@keyframes sayiIn{from{opacity:0; transform:translateY(-.8em)}}
+.sutun-sag{flex:1 1 0; min-width:0; max-width:460px; display:flex; flex-direction:column; gap:clamp(8px, 1.6vmin, 16px)}
+.ara-islem{display:flex; justify-content:center; align-items:center; gap:.28em; font-size:clamp(24px, 4vmin, 44px); font-weight:1000; font-variant-numeric:tabular-nums; white-space:nowrap}
+.ara-islem .kutu{min-height:0; width:1.7em; height:1.45em}
+.ara-islem .elde-sayi{background:var(--bal); border-radius:50%; width:1.35em; height:1.35em; display:grid; place-items:center; font-size:.8em}
+.ara-islem .on{color:var(--gok-koyu)} .ara-islem .bir{color:var(--kor-koyu)}
+/* Elde sahnesi: birlik küpleri 10'lu çubuğa dönüşür */
+.elde-sahne{position:relative; height:clamp(176px, 27vmin, 280px)}
+.kup{position:absolute; border-radius:22%; box-shadow:inset 0 -3px 0 rgba(0,0,0,.16); transition:left .6s cubic-bezier(.4,.1,.2,1), top .6s cubic-bezier(.4,.1,.2,1), background .35s, border-radius .3s; animation:kupIn .25s both}
+@keyframes kupIn{from{opacity:0; transform:scale(.2)}}
+.kup.k1{background:#5C9BEF} .kup.k2{background:#F28A5A} .kup.onda{background:var(--bal); border-radius:8%}
+.kup-etiket{position:absolute; font-weight:1000; font-size:clamp(17px, 2.5vmin, 26px); white-space:nowrap; line-height:1.1; animation:belir .3s both}
+.kup-etiket b{font-size:1.25em}
+.cubuk-ucan{position:fixed; z-index:56; pointer-events:none; display:flex; border-radius:6px; overflow:hidden; box-shadow:0 0 0 3px #fff, 0 6px 16px rgba(43,42,74,.35)}
+.cubuk-ucan i{flex:1; background:var(--bal); box-shadow:inset -2px 0 0 rgba(0,0,0,.14)}
+.rakam-ucan{position:fixed; z-index:56; pointer-events:none; font-weight:1000; line-height:1; color:var(--kor-koyu)}
+.isilti{position:fixed; z-index:57; width:10px; height:10px; border-radius:50%; background:var(--bal); pointer-events:none}
+.kup-yardim{display:flex; flex-wrap:wrap; gap:.7em; align-items:center; margin-bottom:.6em}
+.kup-yardim span{display:grid; grid-template-columns:repeat(5, 1fr); gap:4px}
+.kup-yardim span i{width:clamp(18px, 2.8vmin, 28px); aspect-ratio:1; border-radius:22%; box-shadow:inset 0 -3px 0 rgba(0,0,0,.16)}
+.kup-yardim span.on10{display:flex; gap:7px}
+.kup-yardim span.on10 i{width:clamp(12px, 1.8vmin, 18px); aspect-ratio:auto; height:clamp(56px, 9vmin, 92px); border-radius:5px; background:repeating-linear-gradient(to bottom, transparent 0 calc(10% - 2px), rgba(0,0,0,.2) calc(10% - 2px) 10%), var(--r)}
+.kup-yardim b{font-size:1.4em}
+
 .adimlar{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:.4em; font-weight:800; line-height:1.3}
 .adim{animation:belir .4s both}
 @keyframes belir{from{opacity:0; transform:translateY(8px)}}
@@ -425,7 +475,14 @@ h1,h2,p{margin:0}
   .izgara-duzen{flex-direction:column}
   .izgara-bilgi{width:100%; max-width:620px}
   .izgara{width:min(100%, 620px, 66vh)}
-  .gorev-duzen{grid-template-columns:1fr; max-width:680px}
+  .gorev-duzen, .gorev-duzen:has(.sutunlu){grid-template-columns:1fr; max-width:680px}
+}
+@media (max-width:480px){
+  .sutunlu{flex-direction:column; gap:10px}
+  .toplam{font-size:32px}
+  .sutun-sag{width:100%; flex:none}
+  .sutun-sag .tamam-tus{font-size:1.05em}
+  .elde-sahne{height:190px}
 }
 @media (max-width:480px){
   .birim{padding:0 3px; gap:3px}
@@ -466,6 +523,14 @@ h1,h2,p{margin:0}
   .buyume{flex-direction:row; width:100%}
   .oneriler, .galeri-ust{display:none}
   .islem{align-self:start; position:sticky; top:0; gap:6px}
+  .toplam{font-size:28px}
+  .sutunlu{gap:8px}
+  .sutun-sag{gap:6px}
+  .gorev-duzen:has(.sutunlu){grid-template-columns:minmax(0,1fr) minmax(0,1.6fr); gap:8px}
+  .sutun-sag .tuslar{grid-template-columns:repeat(5, minmax(0,1fr)) minmax(0,1.6fr); gap:5px}
+  .sutun-sag .tuslar button{min-height:48px}
+  .sutun-sag .tamam-tus{font-size:12px}
+  .elde-sahne{height:150px}
   .kart:has(#problem){min-height:270px}
   .buyume h2{font-size:1.4em}
   .sekmeler{display:grid; grid-template-columns:repeat(7,auto); margin-bottom:6px; gap:4px}
@@ -1213,11 +1278,12 @@ function gorevCiz(id){
   if(K.destek.ipucuSeri>=2||(g.id[0]==="d"&&!eski&&g.id.slice(1)%5===1)) seritAc();
 }
 function yardimKapat(){ $("#yardim").hidden=true; $("#yardim").innerHTML=""; }
-function adimSifirla(){ Object.assign(S,{kutu:[null,null],isaret:"",yazilan:"",yanlis:0,kapali:"",cozum:false,hazir:false}); }
+function adimSifirla(){ Object.assign(S,{kutu:[null,null],isaret:"",yazilan:"",yanlis:0,kapali:"",cozum:false,hazir:false,sutun:null}); }
 const isaretYaz=i=>i==="-"?"−":i;
 const sayiDeger=k=>k==="@"?S.biten.sonuc:S.n[k];
 const araSoru=()=>S.cift&&!S.adim&&(satirNo(seciliGorev)===0||S.yanlis>0);     // ilk satırda hep, sonra yalnızca yanlışta
 function islemCiz(){
+  if(S.sutun){ sutunCiz(); return; }
   const hazir=S.hazir, eksikSayi=S.kutu.includes(null), B=S.biten;
   const deger=i=>S.kutu[i]===null?"":sayiDeger(S.kutu[i]);
   const simdi=S.kutu[0]===null?0:S.kutu[1]===null?1:-1;
@@ -1229,7 +1295,7 @@ function islemCiz(){
       <button class="kutu isaret${S.isaret?" dolu":!eksikSayi?" simdi":""}" data-yer="isaret" aria-label="İşlem işareti">${isaretYaz(S.isaret)}</button>
       <button class="kutu${deger(1)!==""?" dolu":simdi===1?" simdi":""}" data-yer="1" aria-label="İkinci sayı">${deger(1)}</button>
       <span>=</span><span class="kutu${hazir?" simdi":""}" id="sonuc-kutu" aria-live="polite">${S.yazilan}</span></div>
-    ${hazir?`<div class="tuslar">${[1,2,3,"sil",4,5,6,0,7,8,9,"tamam"].map(t=>t==="sil"?`<button class="sil" data-tus="sil" aria-label="Sil">${IKON.sil}</button>`:t==="tamam"?`<button class="tamam-tus" data-tus="tamam" ${S.yazilan?"":"disabled"}>Tamam</button>`:`<button data-tus="${t}">${t}</button>`).join("")}</div>`
+    ${hazir?tusTakimi()
       :`<div class="isaretler">${[["+","arti","Topla"],["-","eksi","Çıkar"]].map(([i,c,ad])=>`<button class="${c}" data-isaret="${i}" ${S.kapali===i?"disabled":""}><b>${isaretYaz(i)}</b>${ad}</button>`).join("")}</div>`}`;
   document.querySelectorAll("#s-gorev .sayi").forEach(d=>{ const k=d.dataset.sayi; d.disabled=S.kutu.includes(k); d.classList.toggle("cagir",!d.disabled&&eksikSayi&&(k==="@"||!K.cozulen)); });
 }
@@ -1275,7 +1341,9 @@ function islemDenetle(){
   if(S.kutu.includes(null)||!S.isaret||S.hazir) return;
   const [l,r]=S.kutu, o=S.isaret, g=islemGecerli(l,o,r), ters=o==="+"?"-":"+";
   const temizle=(m,ses=true)=>{ S.kutu=[null,null]; S.isaret=""; if(ses) Ses.yanlis(); islemCiz(); sallaKutular(); yonerge(m); };
-  if(g){ S.hazir=true; S.gecis=g; S.a=sayiDeger(l); S.b=sayiDeger(r); S.islem=o; S.cevap=hesap(S.a,o,S.b); islemCiz(); return; }
+  if(g){ S.hazir=true; S.gecis=g; S.a=sayiDeger(l); S.b=sayiDeger(r); S.islem=o; S.cevap=hesap(S.a,o,S.b);
+    if(o==="+"&&S.a>9&&S.b>9) S.sutun={adim:0,elde:0,birler:"",onlar:"",yanlis:0,yeni:true};      // iki basamaklı + iki basamaklı: basamak basamak
+    islemCiz(); if(S.sutun) kaydir(); return; }
   if(o==="-"&&islemGecerli(r,o,l)){              // çıkarmada ters sıra: hata sayılmaz, yalnızca hatırlatılır
     S.kutu=[null,null]; Ses.yanlis(); islemCiz(); sallaKutular(); yonerge("Çıkarmada önce büyük sayıyı yaz."); return; }
   if(S.biten&&l!=="@"&&r!=="@"){ temizle("Az önce bulduğun sonucu da kullan."); return; }      // hata sayılmaz
@@ -1342,9 +1410,19 @@ function tusBas(t){
   Ses.tik(); $("#sonuc-kutu").textContent=S.yazilan; $(".tamam-tus").disabled=!S.yazilan;
 }
 function sonucDenetle(){
+  if(S.sutun){ sutunDenetle(); return; }
   const n=+S.yazilan;
   if(n===S.cevap){
-    $("#sonuc-kutu").className="kutu tamam"; yonerge("Doğru!");
+    $("#sonuc-kutu").className="kutu tamam"; islemDogru(); return;
+  }
+  yanlisSay(); S.yazilan=""; Ses.yanlis();
+  $("#sonuc-kutu").textContent=""; $(".tamam-tus").disabled=true; sallaKutular();
+  if(S.yanlis<2){ yonerge("İpucuna bak, bir daha dene."); yardimAc(`<div class="altalta-duzen">${altAlta(false)}<p class="yardim-yazi">${bitisik(ipucuYazisi(n))}</p></div>`); }
+  else{ yonerge("Birlikte çözelim, sonucu sen yaz."); if(!S.cozum){ S.cozum=true; yardimAc(`<div class="altalta-duzen">${altAlta(true)}<ol class="adimlar">${cozumAdimlari().map((x,i)=>`<li class="adim" style="animation-delay:${i*.7}s">${bitisik(x)}</li>`).join("")}</ol></div>`); } }
+}
+// İşlemin sonucu bulundu: ikinci işleme ya da görev sonuna geçer
+function islemDogru(){
+    yonerge("Doğru!");
     if(S.gecis.kalan.length){                       // birinci işlem bitti: sonucu ikinci işlemde kullanılacak
       S.bitti=true; Ses.dogru(K.destek.dogruSeri); const bu=S;
       setTimeout(()=>{ if(S!==bu||aktif!=="gorev") return; S.bitti=false; S.biten={a:S.a,b:S.b,islem:S.islem,sonuc:S.cevap}; S.adim=1; S.terim=[{k:"@",i:S.gecis.isaret},...S.gecis.kalan]; adimSifirla(); yardimKapat(); islemCiz(); kaydir(); if(K.destek.ipucuSeri>=2) seritAc(); },750);
@@ -1354,12 +1432,102 @@ function sonucDenetle(){
     const yildiz=S.toplamYanlis===0?3:S.toplamYanlis<=(S.cift?2:1)?2:1;
     Ses.dogru(yildiz===3?K.destek.dogruSeri:0);
     const bu=S; setTimeout(()=>{ if(S===bu&&aktif==="gorev") gorevBitir(yildiz); },750);
+}
+/* =========================================================
+   BASAMAK BASAMAK TOPLAMA (iki basamaklı + iki basamaklı)
+   Önce birlikler, sonra onluklar. Birlikler 10 ya da daha büyükse 10 küp bir onluğa dönüşür ve elde olarak yukarı çıkar.
+   ========================================================= */
+const azHareket=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
+const basamak=()=>({x:S.a%10,y:S.b%10,X:Math.floor(S.a/10),Y:Math.floor(S.b/10)});
+function tusTakimi(){ return `<div class="tuslar">${[1,2,3,"sil",4,5,6,0,7,8,9,"tamam"].map(t=>t==="sil"?`<button class="sil" data-tus="sil" aria-label="Sil">${IKON.sil}</button>`:t==="tamam"?`<button class="tamam-tus" data-tus="tamam" ${S.yazilan?"":"disabled"}>Tamam</button>`:`<button data-tus="${t}">${t}</button>`).join("")}</div>`; }
+function sutunCiz(){
+  const T=S.sutun, B=S.biten, {x,y,X,Y}=basamak(), bir=T.adim===0;
+  const hane=(tur,d,simdi)=>`<span class="hane ${tur}${d!==""?" tamam":simdi?" simdi":""}" id="hane-${tur}" style="grid-column:${tur==="on"?2:3}">${d}</span>`;
+  $("#islem").innerHTML=`${B?`<div class="kutular biten"><span>${B.a} ${isaretYaz(B.islem)} ${B.b} =</span><span>${B.sonuc}</span></div>`:""}
+    <p class="yonerge" aria-live="polite">${bitisik(bir?`Birliklerden başla: ${x} + ${y} kaç eder?`:T.elde?"Onlukları topla. Eldeyi de ekle!":"Şimdi onlukları topla!")}</p>
+    <div class="sutunlu" id="kutular">
+      <div class="toplam a${T.adim}${T.yeni?" yeni":""}" role="img" aria-label="${S.a} artı ${S.b}, alt alta">
+        <i class="serit-on"></i><i class="serit-bir"></i>
+        <span class="bas on" style="grid-column:2">Onluk</span><span class="bas bir" style="grid-column:3">Birlik</span>
+        <span class="elde${T.elde?" var":""}${T.elde&&T.adim===1?" vurgu":""}" id="elde">${T.elde||"1"}</span>
+        <span class="on ust-sayi${bir?" soluk":""}" style="grid-row:3;grid-column:2">${X}</span><span class="bir ust-sayi${bir?"":" soluk"}" style="grid-row:3;grid-column:3">${x}</span>
+        <span style="grid-row:4;grid-column:1">+</span><span class="on alt-sayi${bir?" soluk":""}" style="grid-row:4;grid-column:2">${Y}</span><span class="bir alt-sayi${bir?"":" soluk"}" style="grid-row:4;grid-column:3">${y}</span>
+        <i class="cizgi"></i>${hane("on",T.onlar,!bir)}${hane("bir",T.birler,bir)}
+      </div>
+      <div class="sutun-sag" id="sutun-sag">
+        <div class="ara-islem">${bir?`<span class="bir">${x}</span><span>+</span><span class="bir">${y}</span>`:`${T.elde?'<span class="elde-sayi">1</span><span>+</span>':""}<span class="on">${X}</span><span>+</span><span class="on">${Y}</span>`}<span>=</span><span class="kutu simdi" id="sonuc-kutu" aria-live="polite">${S.yazilan}</span></div>
+        ${tusTakimi()}
+      </div>
+    </div>`;
+  T.yeni=false;
+  document.querySelectorAll("#s-gorev .sayi").forEach(d=>{ d.disabled=S.kutu.includes(d.dataset.sayi); d.classList.remove("cagir"); });
+}
+// Bir öğeyi yay çizerek hedefe götürür
+function yayUcur(e,k,h,sure,bitince,orta="scale(1)",uc="scale(1)"){
+  const dx=h.left+h.width/2-k.left-k.width/2, dy=h.top+h.height/2-k.top-k.height/2;
+  e.style.left=k.left+"px"; e.style.top=k.top+"px"; document.body.append(e);
+  e.animate([{transform:"translate(0,0) "+(uc==="scale(1)"?"scale(1)":"rotate(0deg) scale(1,1)")},{transform:`translate(${dx*.45}px,${Math.min(dy,0)-46}px) ${orta}`,offset:.55},{transform:`translate(${dx}px,${dy}px) ${uc}`}],{duration:azHareket()?1:sure,easing:"ease-in-out"}).onfinish=()=>{ e.remove(); bitince(); };
+}
+function rakamUcur(kaynak,rakam,hedef,bitince){
+  const e=document.createElement("span"), k=kaynak.getBoundingClientRect(); e.className="rakam-ucan"; e.textContent=rakam;
+  e.style.fontSize=getComputedStyle(hedef).fontSize; if(hedef.classList.contains("on")) e.style.color="var(--gok-koyu)";
+  document.body.append(e); const w=e.getBoundingClientRect();
+  yayUcur(e,{left:k.left+k.width/2-w.width/2,top:k.top+k.height/2-w.height/2,width:w.width,height:w.height},hedef.getBoundingClientRect(),480,bitince);
+}
+function haneYaz(tur,d){ const h=$("#hane-"+tur); h.textContent=d; h.className=`hane ${tur} tamam`; Ses.otur(); }
+function isiltiSac(el){
+  if(azHareket()) return; const r=el.getBoundingClientRect();
+  for(let i=0;i<12;i++){ const p=document.createElement("i"), a=i*Math.PI/6, u=r.width*(1.1+Math.random()*.7); p.className="isilti"; p.style.left=r.left+r.width/2-5+"px"; p.style.top=r.top+r.height/2-5+"px"; document.body.append(p);
+    p.animate([{transform:"scale(1)",opacity:1},{transform:`translate(${Math.cos(a)*u}px,${Math.sin(a)*u}px) scale(.2)`,opacity:0}],{duration:650,easing:"ease-out"}).onfinish=()=>p.remove(); }
+}
+function sutunDenetle(){
+  const T=S.sutun, n=+S.yazilan, {x,y,X,Y}=basamak(), bu=S, dogru=T.adim?X+Y+T.elde:x+y;
+  const sonra=(ms,is)=>setTimeout(()=>{ if(S===bu&&aktif==="gorev") is(); },ms);
+  if(n===dogru){
+    const kutu=$("#sonuc-kutu"); kutu.className="kutu tamam"; document.querySelectorAll("#sutun-sag .tuslar button").forEach(b=>b.disabled=true); S.bitti=true; yardimKapat();
+    const birOver=()=>{ T.adim=1; T.yanlis=0; S.yazilan=""; S.bitti=false; islemCiz(); kaydir(); };
+    if(T.adim){ yonerge("Doğru!"); Ses.tik(); rakamUcur(kutu,n,$("#hane-on"),()=>{ if(S!==bu) return; T.onlar=n; haneYaz("on",n); $("#elde").classList.remove("vurgu"); sonra(250,islemDogru); }); return; }
+    Ses.dogru(0);
+    if(n>9){ yonerge(`${n} birlik oldu. 10 tanesi bir onluk yapar!`); sonra(450,()=>eldeSahnesi(n,sonra,birOver)); return; }
+    rakamUcur(kutu,n,$("#hane-bir"),()=>{ if(S!==bu) return; T.birler=n; haneYaz("bir",n); sonra(450,birOver); });
     return;
   }
-  yanlisSay(); S.yazilan=""; Ses.yanlis();
-  $("#sonuc-kutu").textContent=""; $(".tamam-tus").disabled=true; sallaKutular();
-  if(S.yanlis<2){ yonerge("İpucuna bak, bir daha dene."); yardimAc(`<div class="altalta-duzen">${altAlta(false)}<p class="yardim-yazi">${bitisik(ipucuYazisi(n))}</p></div>`); }
-  else{ yonerge("Birlikte çözelim, sonucu sen yaz."); if(!S.cozum){ S.cozum=true; yardimAc(`<div class="altalta-duzen">${altAlta(true)}<ol class="adimlar">${cozumAdimlari().map((x,i)=>`<li class="adim" style="animation-delay:${i*.7}s">${bitisik(x)}</li>`).join("")}</ol></div>`); } }
+  S.yazilan=""; $("#sonuc-kutu").textContent=""; $(".tamam-tus").disabled=true; Ses.yanlis(); sallaKutular();
+  if(!T.adim&&n===S.cevap){ yonerge("Acele etme! Önce yalnızca birlikleri topla."); return; }      // hata sayılmaz
+  yanlisSay(); T.yanlis++;
+  const kupler=(a,s)=>`<span>${`<i style="background:${s}"></i>`.repeat(a)}</span>`, cubuk=(a,s)=>`<span class="on10" style="--r:${s}">${"<i></i>".repeat(a)}</span>`;
+  if(!T.adim){
+    const tam=10-x;
+    yonerge(bitisik(dogru>9&&n===dogru-10?`${x} + ${y}, 10 ya da daha büyük. Tamamını yaz!`:`Küpleri say: ${x} + ${y} kaç eder?`));
+    yardimAc(`<div class="kup-yardim" aria-hidden="true">${kupler(x,"#5C9BEF")}<b>+</b>${kupler(y,"#F28A5A")}</div><p class="yardim-yazi">${bitisik(T.yanlis<2?"Önce mavi küpleri, sonra turuncu küpleri say.":dogru>9?`${x} + ${tam} = 10. ${dogru-10?`${dogru-10} tane daha var, ${dogru} eder.`:"Tam 10 eder."}`:`${x} + ${y} = ${dogru}. Şimdi sen yaz!`)}</p>`);
+  }else{
+    const unuttu=T.elde&&n===X+Y; if(unuttu){ const e=$("#elde"); e.classList.remove("vurgu","unutma"); void e.offsetWidth; e.classList.add("unutma"); setTimeout(()=>{ e.classList.remove("unutma"); e.classList.add("vurgu"); },950); }
+    yonerge(unuttu?"Eldeyi unuttun! Yukarıdaki 1'i de ekle.":"Onluk çubuklarını say!");
+    yardimAc(`<div class="kup-yardim" aria-hidden="true">${T.elde?cubuk(1,"var(--bal)")+"<b>+</b>":""}${cubuk(X,"#5C9BEF")}<b>+</b>${cubuk(Y,"#F28A5A")}</div><p class="yardim-yazi">${bitisik(T.yanlis<2?(T.elde?"Sarı çubuk eldeki onluk. Hepsini birlikte say.":"Her çubuk bir onluk. Hepsini say."):`${T.elde?"1 + ":""}${X} + ${Y} = ${dogru}. Şimdi sen yaz!`)}</p>`);
+  }
+}
+/* Elde animasyonu: küpler dizilir, 10 tanesi birleşip onluk çubuğu olur, çubuk yukarı uçup "1" olur, kalanlar aşağı yazılır */
+function eldeSahnesi(n,sonra,bitince){
+  const T=S.sutun, {x}=basamak(), sag=$("#sutun-sag"), kalan=n-10, yuk=sag.offsetHeight;
+  sag.innerHTML=`<div class="elde-sahne" id="elde-sahne" aria-hidden="true"></div>`;
+  const alan=$("#elde-sahne"); if(yuk) alan.style.height=yuk+"px";
+  const W=alan.clientWidth, H=alan.clientHeight, c=Math.floor(Math.min(42,(W-8)/11.4,H/5.2)), ara=Math.max(2,c*.12), sol=(W-(c*10))/2, ust=H*.1;
+  const kup=[];
+  for(let i=0;i<n;i++){ const ilk=i<x, k=document.createElement("i"), sira=ilk?i:i-x; k.className="kup "+(ilk?"k1":"k2"); k.style.cssText=`width:${c}px;height:${c}px;left:${sol+sira*(c+ara)}px;top:${ust+(ilk?0:c*1.5)}px;animation-delay:${i*.035}s`; alan.append(k); kup.push(k); }
+  const etiket=(ic,l,t,renk)=>{ const e=document.createElement("div"); e.className="kup-etiket"; e.innerHTML=ic; e.style.cssText=`left:${l}px;top:${t}px;color:${renk}`; alan.append(e); return e; };
+  let tekLe;
+  sonra(1000,()=>{                                   // 10 küp yan yana gelir, kalanlar alta iner
+    kup.forEach((k,i)=>{ k.style.animation="none"; if(i<10){ k.style.left=sol+i*c+"px"; k.style.top=ust+"px"; } else { k.style.left=sol+(i-10)*(c+ara)+"px"; k.style.top=ust+c*2.9+"px"; } }); Ses.kilit();
+  });
+  sonra(1700,()=>{ kup.slice(0,10).forEach(k=>k.classList.add("onda")); Ses.dogru(3);
+    etiket("<b>1</b> onluk",sol,ust+c*1.25,"#8A5B00"); tekLe=etiket(`<b>${kalan}</b> birlik`,sol+(kalan?kalan*(c+ara)+6:0),ust+c*2.9,"var(--kor-koyu)"); yonerge(`${n} = 1 onluk ve ${kalan} birlik`); });
+  sonra(2900,()=>{ yonerge(`${kalan} birliği alta yaz.`);
+    kup.slice(10).forEach(k=>{ k.style.transition="opacity .3s"; k.style.opacity=0; });
+    rakamUcur(tekLe.querySelector("b"),kalan,$("#hane-bir"),()=>{ if(!T||S.sutun!==T) return; T.birler=kalan; haneYaz("bir",kalan); tekLe.style.opacity=0; tekLe.style.animation="none"; }); });
+  sonra(3900,()=>{ yonerge("1 onluğu elde olarak yukarı al!");
+    const k=kup[0].getBoundingClientRect(), e=document.createElement("div"); e.className="cubuk-ucan"; e.innerHTML="<i></i>".repeat(10); e.style.width=c*10+"px"; e.style.height=c+"px";
+    kup.slice(0,10).forEach(q=>q.remove()); alan.querySelector(".kup-etiket")?.remove(); Ses.cik();
+    yayUcur(e,{left:k.left,top:k.top,width:c*10,height:c},$("#elde").getBoundingClientRect(),900,()=>{ if(S.sutun!==T) return; T.elde=1; const d=$("#elde"); d.textContent="1"; d.classList.add("var","geldi"); Ses.dogru(5); isiltiSac(d); sonra(900,bitince); },"rotate(-60deg) scale(.6,.8)",`rotate(-90deg) scale(${(($("#elde").offsetHeight*1.5)/(c*10)).toFixed(3)},.36)`); });
 }
 // Sesli okuma (cihazın Türkçe sesi)
 function sus(){ try{ speechSynthesis.cancel(); }catch(e){} document.querySelector(".dinle.okuyor")?.classList.remove("okuyor"); }
