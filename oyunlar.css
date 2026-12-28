@@ -1059,3 +1059,16 @@
 .bg-dusunce { transform-box: fill-box; transform-origin: left bottom; animation: bgDusunce 3.2s ease-in-out infinite; }
 @keyframes bgDusunce { 0%,20% { opacity: 0; transform: scale(.4); } 35%,85% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(.4); } }
 @media (prefers-reduced-motion: reduce) { .bakis-gozlugu-thumb * { animation: none !important; } .bg-dusunce { opacity: 1; } }
+.hat-thumb { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.hat-thumb svg { width: 100%; height: 100%; }
+.hat-kar { animation: hatKar 6s linear infinite; }
+@keyframes hatKar { to { transform: translate(8px,160px); } }
+.hat-ampul { animation: hatAmpul 1.6s steps(1) infinite; }
+@keyframes hatAmpul { 50% { opacity: .35; } }
+.hat-paket { animation: hatPaket 3.6s ease-in-out infinite; }
+@keyframes hatPaket { 0%,100% { transform: translateY(2px); } 50% { transform: translateY(-3px); } }
+.hat-kurdele { transform-box: fill-box; transform-origin: center; animation: hatKurdele 3.6s ease-in-out infinite; }
+@keyframes hatKurdele { 0%,12% { transform: scaleX(0); } 24% { transform: scaleX(1.06); } 30%,92% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+.hat-elde { transform-box: fill-box; transform-origin: center; animation: hatElde 3.6s ease-in-out infinite; }
+@keyframes hatElde { 0%,36% { transform: scale(0); } 46% { transform: scale(1.35); } 54%,92% { transform: scale(1); } 100% { transform: scale(0); } }
+@media (prefers-reduced-motion: reduce) { .hat-thumb * { animation: none !important; } .hat-kar { opacity: 0; } }
