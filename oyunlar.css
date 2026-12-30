@@ -1073,17 +1073,15 @@
 @keyframes hatElde { 0%,36% { transform: scale(0); } 46% { transform: scale(1.35); } 54%,92% { transform: scale(1); } 100% { transform: scale(0); } }
 @media (prefers-reduced-motion: reduce) { .hat-thumb * { animation: none !important; } .hat-kar { opacity: 0; } }
 
-/* Elf Şekercisi: deste açılır, 10 baston birliklere dökülür */
-.est-thumb { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-.est-thumb svg { width: 100%; height: 100%; }
-.est-kurdele { transform-box: fill-box; transform-origin: center; animation: estKurdele 5s ease-in infinite; }
-@keyframes estKurdele { 0%,20% { transform: none; opacity: 1; } 28%,94% { transform: translateY(40px) rotate(18deg) scale(.8); opacity: 0; } 100% { transform: none; opacity: 1; } }
-.est-deste { animation: estDeste 5s linear infinite; }
-@keyframes estDeste { 0%,29% { opacity: 1; } 32%,94% { opacity: 0; } 100% { opacity: 1; } }
-.est-bas { animation: estBas 5s ease-in-out infinite backwards; }
-@keyframes estBas { 0%,28% { transform: translate(calc(var(--x) + 14px), -44px); opacity: 0; } 31% { opacity: 1; } 42%,86% { transform: none; opacity: 1; } 91%,100% { transform: none; opacity: 0; } }
-.est-ust { animation: estUst 5s linear infinite; }
-@keyframes estUst { 0%,50% { opacity: 0; } 54%,90% { opacity: 1; } 95%,100% { opacity: 0; } }
-.est-elf { transform-box: fill-box; transform-origin: 50% 100%; animation: estElf 2.5s ease-in-out infinite; }
-@keyframes estElf { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
-@media (prefers-reduced-motion: reduce) { .est-thumb * { animation: none !important; } .est-bas { opacity: 0; } }
+/* Abi, Yardım Et!: abi tableti kırar, 10 parça kardeşe geçer */
+.ayt-thumb { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.ayt-thumb svg { width: 100%; height: 100%; }
+.ayt-balon { transform-box: fill-box; transform-origin: 10% 100%; animation: aytBalon 5s ease infinite; }
+@keyframes aytBalon { 0%,4% { transform: scale(0); } 9%,34% { transform: scale(1); } 39%,100% { transform: scale(0); } }
+.ayt-kap { animation: aytKap 5s linear infinite; }
+@keyframes aytKap { 0%,38% { opacity: 1; } 40%,94% { opacity: 0; } 98%,100% { opacity: 1; } }
+.ayt-p { animation: aytP 5s ease-in-out infinite; animation-delay: var(--d); }
+@keyframes aytP { 0%,38% { transform: none; opacity: 1; } 56%,88% { transform: translate(var(--x), var(--y)); opacity: 1; } 91% { transform: translate(var(--x), var(--y)); opacity: 0; } 92% { transform: none; opacity: 0; } 97%,100% { transform: none; opacity: 1; } }
+.ayt-kardes { animation: aytKardes 5s ease-in-out infinite; }
+@keyframes aytKardes { 0%,56%,72%,100% { transform: none; } 60%,68% { transform: translateY(-5px); } 64% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ayt-thumb * { animation: none !important; } }
